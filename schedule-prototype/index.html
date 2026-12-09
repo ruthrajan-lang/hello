@@ -249,6 +249,35 @@ button{font:inherit;cursor:pointer}
 .sendb{background:var(--brand);color:#fff;border:0;border-radius:6px;padding:4px 10px;letter-spacing:.06em;margin-left:16px}
 .stsel{background:#eceef1;border-radius:4px;padding:6px 10px;display:flex;justify-content:space-between;min-width:180px}
 @media (max-width:1000px){.lg-body{grid-template-columns:1fr}.lg-side{display:none}.lsearch{width:100%}.ldrop{width:calc(100vw - 32px);max-width:none}.lveh{grid-template-columns:1fr}.lg-top .lg-pill,.lg-avail{display:none}}
+
+/* ---------- customer panel ---------- */
+.cwrap{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:24px}
+.cpanel{background:#fff;border-radius:10px;width:min(880px,100%);max-height:calc(100vh - 48px);overflow:auto;box-shadow:0 16px 48px rgba(0,0,0,.25)}
+.chead{display:flex;align-items:center;gap:14px;padding:20px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.chead .avatar{width:44px;height:44px;font-size:15px}
+.chead h2{margin:0;font-size:20px}.chead p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.cact{display:flex;gap:8px;margin-left:auto}
+.cact button{display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;font-size:13px;color:var(--ink)}
+.cact button .ms{font-size:18px;color:var(--brand)}
+.cbody{padding:16px 24px 8px}
+.clabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:8px 0 10px}
+.appt{display:grid;grid-template-columns:96px 1fr auto;gap:16px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.appt .when{border-right:1px solid var(--line);padding-right:12px}
+.appt .when b{display:block;font-size:18px}.appt .when span{color:var(--muted);font-size:12px}
+.appt .what b{font-size:15px}.appt .what div{color:var(--muted);font-size:13px;margin-top:2px}
+.appt .acts{display:flex;gap:8px;align-items:center}
+.stat{display:inline-block;font-size:12px;border-radius:4px;padding:2px 8px;margin-left:8px;font-weight:700;vertical-align:1px}
+.stat.sch{background:var(--brand-50);color:var(--brand)}.stat.done{background:#eceef1;color:var(--muted)}.stat.ns{background:var(--err-bg);color:var(--err)}
+.past{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.prow{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:13px}
+.prow:first-child{border-top:0}.prow .k{color:var(--muted)}
+.cfoot{display:flex;align-items:center;gap:12px;padding:16px 24px;border-top:1px solid var(--line);background:#fafbfc;flex-wrap:wrap;position:sticky;bottom:0}
+.cfoot .field{min-width:260px}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:14px 16px;margin-bottom:10px}
+.lcust.click{cursor:pointer}.lcust.click:hover{background:#555}
+.namelink{border:0;background:none;padding:0;color:var(--brand);font:inherit;text-decoration:underline;text-underline-offset:2px}
+.banner.info{background:var(--info-bg);border-color:var(--info-line)}
+.banner.flag{border:2px solid var(--err-line)}
 </style>
 </head>
 <body>
@@ -274,7 +303,7 @@ const WAIT_OK=['8:00','9:00','1:30']; // waiting bays
 const LOANER_OK=['8:00','9:00','10:15','11:00','1:30']; // loaner cars available
 
 function fresh(){return{
-  view:'ledger', choice:'overwrite', vehicle:'2025 Audi A3 Quattro', last:'Last visit Jun 2026, 38,210 mi', existing:true,
+  view:'ledger', choice:null, mode:'pick', vehicle:'2025 Audi A3 Quattro', last:'Last visit Jun 2026, 38,210 mi', existing:false, exLabel:'',
   services:[], mileage:'', query:'', menuOpen:false, svcConfirmed:null,
   transport:'Drop off', team:'Team A', advisor:'Alex Kim', trConfirmed:null, trTouched:false,
   day:null, prefBlock:null, time:null, msg:null,
@@ -288,12 +317,12 @@ const CUSTOMERS=[
  {id:'c1',name:'Ruth Thomson',phone:'3234205247',vehicles:[{name:'2025 Audi A3 Quattro',vin:'',last:'Last visit Jun 2026, 38,210 mi'},{name:'2000 Ford F-350 Super ...',vin:'3FTSF30F6YMA40198',inactive:true}]},
  {id:'c2',name:'Ruth Thomson',phone:'3234205247',vehicles:[{name:'2023 Hyundai Elantra',vin:'KMHLM4AJ6PU059617',last:'Last visit Feb 2026, 21,400 mi'},{name:'2023 Cadillac XT6',vin:'1GYKPAR4XPZ108089',last:'No visits yet'},{name:'2000 Ford F-350 Super ...',vin:'3FTSF30F6YMA40198',last:'Last visit 2019, 182,000 mi'}]},
 ];
-let L={rows:[{date:'10/12/2026',time:'11:15 AM',name:'Ruth Thomson',vehicle:'2025 Audi A3 Quattro',status:'Scheduled',phone:'+13234205247',concerns:'12 Concerns'}],q:'',open:false,hint:false,fresh:null};
+let L={rows:[{id:'a1',custId:'c1',date:'10/12/2026',day:12,slot:'11:15',time:'11:15 AM',name:'Ruth Thomson',vehicle:'2025 Audi A3 Quattro',status:'Scheduled',phone:'+13234205247',concerns:'12 Concerns',svc:[{id:'oil',name:'Oil and filter change',mins:45}],transport:'Drop off',team:'Team A',advisor:'Alex Kim'}],q:'',open:false,hint:false,fresh:null,cust:null,newVeh:null};
 const icon=n=>`<span class="ms">${n}</span>`;
 function ledgerView(){
   const q=L.q.trim().toLowerCase();
   const hits=q.length>=2?CUSTOMERS.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q.replace(/\D/g,''))&&q.replace(/\D/g,'').length>2):[];
-  const drop=L.open&&q.length>=2?`<div class="ldrop">${hits.length?hits.map(c=>`<div class="lcust"><span>${icon('person')} ${c.name} | ${c.phone}</span><span>BMW of Los Angeles (test dealer)</span></div>
+  const drop=L.open&&q.length>=2?`<div class="ldrop">${hits.length?hits.map(c=>`<div class="lcust click" data-a="pickcust" data-c="${c.id}" title="See ${c.name}'s appointments"><span>${icon('person')} ${c.name} | ${c.phone}</span><span>BMW of Los Angeles (test dealer)</span></div>
     <div class="lveh">${c.vehicles.map((v,i)=>`<button class="${v.inactive?'inactive':''}" ${v.inactive?'disabled title="Inactive vehicle"':`data-a="pickveh" data-c="${c.id}" data-i="${i}"`}>${icon('directions_car')}<span>${v.name}${v.vin?`<small>${v.vin}</small>`:''}</span></button>`).join('')}</div>`).join(''):'<p class="note" style="padding:8px">No customers match. Try a phone number.</p>'}</div>`:'';
   const mini=()=>{let g='SMTWTFS'.split('').map(d=>`<span class="d">${d}</span>`).join('')+'<span></span>'.repeat(4);for(let d=1;d<=31;d++)g+=`<span class="${d===12?'t':''}">${d}</span>`;return g;};
   const rows=L.rows.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -313,12 +342,39 @@ function ledgerView(){
    <span class="lseg"><span class="on">Ledger</span><span>Calendar</span></span><span class="lfilter">${icon('filter_alt')} Filter</span></div>
    <div class="lmeta"><b>Total Appointments: ${L.rows.length}</b><span>${icon('refresh')} Refresh</span><span>${icon('print')} Print</span><span>${icon('download')} Download</span><span>${icon('edit')} Edit Table View</span></div>
    <div class="ltable"><table><thead><tr><th>Appt Date</th><th>Appt Time</th><th>Customer Name</th><th>Pre-Diag</th><th>Status</th><th>Customer Phone</th><th>Customer Email</th><th>Repair Concerns</th></tr></thead>
-   <tbody>${rows.map(r=>`<tr class="${L.fresh===r?'fresh':''}"><td>${r.date}</td><td>${r.time}</td><td>${r.name} <span class="note">${r.vehicle}</span></td><td><span class="nsent">Not Sent</span><button class="sendb">Send</button></td><td><span class="stsel">${r.status} ${icon('expand_more')}</span></td><td>${r.phone}</td><td></td><td>${r.concerns}</td></tr>`).join('')}</tbody></table></div>
-  </main></div></div>`;}
+   <tbody>${rows.map(r=>`<tr class="${L.fresh===r?'fresh':''}"><td>${r.date}</td><td>${r.time}</td><td><button class="namelink" data-a="pickcust" data-c="${r.custId}">${r.name}</button> <span class="note">${r.vehicle}</span></td><td><span class="nsent">Not Sent</span><button class="sendb">Send</button></td><td><span class="stsel">${r.status} ${icon('expand_more')}</span></td><td>${r.phone}</td><td></td><td>${r.concerns}</td></tr>`).join('')}</tbody></table></div>
+  </main></div>${custModal()}</div>`;}
 function autoType(text){let i=0;const tick=()=>{if(S.view!=='ledger')return;L.q=text.slice(0,++i);L.open=true;L._focus=true;render();if(i<text.length)setTimeout(tick,40);};tick();}
-function openScheduler(c,v){
-  S=fresh();S.view='form';S.cust=c;S.vehicle=v.name;S.last=v.last||'';S.existing=!!L.rows.find(r=>r.vehicle===v.name);
-  L.q='';L.open=false;L.hint=false;window.scrollTo(0,0);}
+function openScheduler(c,v,mode,row){
+  S=fresh();S.view='form';S.cust=c;S.vehicle=v.name;S.last=v.last||'';S.mode=mode||'pick';
+  const ex=row||L.rows.find(r=>r.vehicle===v.name);S.existing=!!ex;
+  if(ex){S.exId=ex.id;S.exLabel=`${dateLabel(ex.day)}, ${ex.time}`;S.exDay=ex.day;S.exSlot=ex.slot;}
+  S.choice=S.mode==='update'?'overwrite':S.mode==='new'&&ex?'second':null;
+  if(S.mode==='update'){S.services=JSON.parse(JSON.stringify(ex.svc));S.svcConfirmed=svcKey();S.transport=ex.transport;S.team=ex.team;S.advisor=ex.advisor;S.trConfirmed=trKey();S.day=ex.day;S.time=ex.slot;S.open={svc:false,tr:false,dt:true};}
+  L.q='';L.open=false;L.hint=false;L.cust=null;window.scrollTo(0,0);}
+
+
+const HIST={c1:[{date:'Jun 14, 2026',time:'9:00 AM',vehicle:'2025 Audi A3 Quattro',svc:[{id:'f30000',name:'30,000 mi service',mins:75}],status:'Completed'},{date:'Aug 18, 2025',time:'3:00 PM',vehicle:'2025 Audi A3 Quattro',svc:[{id:'oil',name:'Oil and filter change',mins:45}],status:'No show'}],c2:[{date:'Feb 3, 2026',time:'10:15 AM',vehicle:'2023 Hyundai Elantra',svc:[{id:'rot',name:'Tire rotation',mins:30}],status:'Completed'}]};
+function custModal(){
+  if(!L.cust)return'';const c=CUSTOMERS.find(x=>x.id===L.cust);
+  const up=L.rows.filter(r=>r.custId===c.id).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const act=c.vehicles.map((v,i)=>[v,i]).filter(([v])=>!v.inactive);
+  const vsel=L.newVeh!=null?L.newVeh:act[0][1];
+  return `<div class="cwrap" data-a="closecust"><div class="cpanel" role="dialog" aria-modal="true" aria-label="${c.name}" data-stop="1">
+  <div class="chead"><div class="avatar">RT</div><div><h2>${c.name}</h2><p>(323) 420-5247, no email on file</p></div>
+   <div class="cact"><button>${icon('sms')}Text</button><button>${icon('call')}Call</button><button>${icon('mail')}Email</button></div>
+   <button class="iconbtn" data-a="closecust" aria-label="Close">✕</button></div>
+  <div class="cbody"><div class="clabel">Upcoming</div>
+   ${up.length?up.map(r=>`<div class="appt"><div class="when"><b>${dayName(r.day)} ${r.day}</b><span>Oct 2026, ${r.time}</span></div>
+     <div class="what"><b>${r.vehicle}</b><span class="stat sch">${r.status}</span><div>${r.svc.map(x=>x.name).join(', ')}</div><div>${r.transport}, ${r.advisor}</div></div>
+     <div class="acts"><button class="btn" data-a="updappt" data-id="${r.id}">Update</button></div></div>`).join(''):'<div class="empty">No upcoming appointments.</div>'}
+   <div class="clabel" style="margin-top:18px">Past</div>
+   <div class="past">${(HIST[c.id]||[]).map((h,i)=>`<div class="prow"><span><b>${h.date}</b><br><span class="k">${h.time}</span></span><span>${h.vehicle}<br><span class="k">${h.svc.map(x=>x.name).join(', ')}</span></span>
+     <span><span class="stat ${h.status==='No show'?'ns':'done'}">${h.status}</span> <button class="link" data-a="again" data-i="${i}">Book again</button></span></div>`).join('')||'<div class="prow"><span class="k">No past visits.</span></div>'}</div>
+  </div>
+  <div class="cfoot"><div class="field"><label>Vehicle</label><select data-a="newveh">${act.map(([v,i])=>`<option value="${i}" ${i===vsel?'selected':''}>${v.name}</option>`).join('')}</select></div>
+   <span class="spacer"></span><button class="btn lg" data-a="newfor">+ New appointment</button></div>
+  </div></div>`;}
 
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
@@ -332,7 +388,7 @@ function slotsFor(day){
   const long=mins()>90;
   return ALL_SLOTS.map(t=>{
     let ok=true, why='';
-    if(day===12&&t==='11:15'){ok=false;why='Existing'}
+    if(S.existing&&day===S.exDay&&t===S.exSlot&&S.choice!=='overwrite'){ok=false;why='Existing'}
     if(long&&(t==='3:00'))ok=false;
     if(day%3===0&&t==='10:15')ok=false;
     if(S.transport==='Wait'&&!WAIT_OK.includes(t))ok=false;
@@ -346,8 +402,8 @@ const svcDone=()=>S.services.length>0&&S.svcConfirmed===svcKey();
 const trDone=()=>S.trConfirmed===trKey();
 const dtDone=()=>!!S.time;
 const allDone=()=>svcDone()&&trDone()&&dtDone();
-function missing(){const m=[];if(!svcDone())m.push('services');if(!trDone())m.push('transport');if(!dtDone())m.push('time');return m;}
-function stillText(){const m=missing();if(!m.length)return'';return m.length===1?'1 step left: '+({services:'confirm services',transport:'confirm transport',time:'pick a time'}[m[0]]):'Still needed: '+m.join(', ');}
+function missing(){const m=[];if(S.existing&&!S.choice)m.push('choice');if(!svcDone())m.push('services');if(!trDone())m.push('transport');if(!dtDone())m.push('time');return m;}
+function stillText(){const m=missing();if(!m.length)return'';return m.length===1?'1 step left: '+({choice:'choose overwrite or second appointment',services:'confirm services',transport:'confirm transport',time:'pick a time'}[m[0]]):'Still needed: '+m.map(x=>x==='choice'?'overwrite or second':x).join(', ');}
 function stepState(k){
   const done={svc:svcDone(),tr:trDone(),dt:dtDone()}[k];
   if(done)return['done','Done'];
@@ -367,7 +423,7 @@ function render(){
   ${modalView()}${toastView()}`;
   const q=$('#q');if(q&&S._focusQ){q.focus();q.setSelectionRange(q.value.length,q.value.length);S._focusQ=false;}
 }
-function headerView(){return `<div class="top"><div class="titlebar"><h1>Schedule an appointment</h1><button class="iconbtn" data-a="close" aria-label="Close">✕</button></div>
+function headerView(){return `<div class="top"><div class="titlebar"><h1>${S.mode==='update'&&S.choice==='overwrite'?'Update appointment':'Schedule an appointment'}</h1><button class="iconbtn" data-a="close" aria-label="Close">✕</button></div>
 <div class="custbar"><div class="avatar">RT</div><div class="cust"><b>Ruth Thomson</b><span>(323) 420-5247</span></div><div class="cust"><b>${S.vehicle}</b><span>${S.last}</span></div><div class="spacer"></div><button class="btn sec">Vehicle history</button></div></div>`;}
 function trackerView(){
   const items=[['svc','Services'],['tr','Transport'],['dt','Date and time']];
@@ -377,7 +433,9 @@ function trackerView(){
   const rd=allDone();
   h+=`<button class="step ${rd?'current':'todo'}" data-a="goto" data-k="rv"><span class="mark">4</span><span class="lbl"><b>Review</b><span>${rd?'Ready to update':'Not yet'}</span></span></button></nav>`;
   return h;}
-function bannerView(){if(!S.existing)return'';return `<div class="banner"><span>⚠️</span><b>Ruth already has an appointment: Mon Oct 12, 11:15 AM</b>
+function bannerView(){if(!S.existing)return'';
+ if(S.mode==='update'&&S.choice==='overwrite')return `<div class="banner info" id="sec-bn"><span>ⓘ</span><b>Updating Ruth's appointment: ${S.exLabel}</b><span class="spacer"></span><button class="link" data-a="asnew">Book a new one instead</button></div>`;
+ return `<div class="banner ${S.flagged.bn&&!S.choice?'flag':''}" id="sec-bn"><span>⚠️</span><b>Ruth already has an appointment: ${S.exLabel}</b>
 <div class="choice">This booking will
 <label class="radio"><input type="radio" name="ch" value="overwrite" ${S.choice==='overwrite'?'checked':''} data-a="choice"><b>Overwrite</b> it</label>
 <label class="radio"><input type="radio" name="ch" value="second" ${S.choice==='second'?'checked':''} data-a="choice">Be a second appointment</label></div></div>`;}
@@ -437,7 +495,7 @@ function dtView(){
     let cal='<div><div class="calhead">‹ October 2026 ›</div><div class="cal">'+DOW.map(d=>`<div class="dow">${d[0]}</div>`).join('');
     for(let i=0;i<4;i++)cal+='<div></div>';
     for(let d=1;d<=31;d++){const open=OPEN.includes(d);
-      cal+=`<button class="day ${open?'':'off'} ${S.day===d?'sel':''} ${d===12?'exist':''}" ${open?`data-a="day" data-d="${d}"`:'disabled'} title="${open?'Open':FULL.includes(d)?'Full':'Past'}">${d}</button>`;}
+      cal+=`<button class="day ${open?'':'off'} ${S.day===d?'sel':''} ${S.existing&&d===S.exDay?'exist':''}" ${open?`data-a="day" data-d="${d}"`:'disabled'} title="${open?'Open':FULL.includes(d)?'Full':'Past'}">${d}</button>`;}
     cal+='</div><div class="legend"><span><i style="background:var(--brand);border-color:var(--brand)"></i>Selected</span><span><i></i>Open</span><span style="color:var(--faint)">Full</span><span><i style="background:#e0a800;border-color:#e0a800;border-radius:50%;width:6px;height:6px"></i>Existing</span></div></div>';
     let right='';
     if(!svcDone()){
@@ -473,7 +531,7 @@ function reviewView(){
   const st=stillText();const flagged=Object.keys(S.flagged).length&&st;
   return `<section id="sec-rv" class="card review"><div class="shead" style="cursor:default"><span class="num ${allDone()?'ok':''}">${allDone()?'✓':4}</span><h2>Review and schedule</h2></div>
   <div style="margin-top:8px">${rows.map(([k,v,ok,key])=>`<div class="rrow ${ok?'':'missing'}"><span class="k">${k}</span><span class="v">${ok?esc(v):(v?esc(v)+' (not confirmed)':'Not picked yet')}</span><button class="link" data-a="goto" data-k="${key}">Edit</button></div>`).join('')}</div>
-  ${S.existing?`<p class="note" style="margin-top:10px">ⓘ ${S.choice==='overwrite'?'Overwrites Mon Oct 12, 11:15 AM.':'Keeps Mon Oct 12, 11:15 AM and adds this as a second appointment.'}</p>`:''}
+  ${S.existing?`<p class="note" style="margin-top:10px">ⓘ ${S.choice==='overwrite'?'Overwrites '+S.exLabel+'.':S.choice==='second'?'Keeps '+S.exLabel+' and adds this as a second appointment.':'Choose whether this overwrites '+S.exLabel+' or is a second appointment.'}</p>`:''}
   <div class="rfoot"><div class="sendrow">Send confirmation <label><input type="checkbox" data-a="send" data-k="text" ${S.send.text?'checked':''}>Text</label><label><input type="checkbox" data-a="send" data-k="email" ${S.send.email?'checked':''}>Email</label></div>
   <span class="spacer"></span>${st?msg(flagged?'err':'warn',st):''}<button class="btn lg" data-a="update">Update appointment</button></div></section>`;}
 function modalView(){
@@ -527,11 +585,11 @@ document.addEventListener('click',e=>{
     case 'goto':{const k=t.dataset.k;S.open[k]=true;S.panel=false;render();scrollTo(k);return;}
     case 'panel': S.panel=!S.panel;break;
     case 'update':
-      if(!allDone()){S.flagged={};for(const m of missing())S.flagged[{services:'svc',transport:'tr',time:'dt'}[m]]=true;
+      if(!allDone()){S.flagged={};for(const m of missing())S.flagged[{choice:'bn',services:'svc',transport:'tr',time:'dt'}[m]]=true;
         for(const k of Object.keys(S.flagged))S.open[k]=true;S.panel=false;render();scrollTo(Object.keys(S.flagged)[0]);return;}
       {undoSnap={S:JSON.parse(JSON.stringify(S)),rows:JSON.parse(JSON.stringify(L.rows))};
-      const row={date:`10/${String(S.day).padStart(2,'0')}/2026`,time:`${S.time} ${ampm(S.time)}`,name:'Ruth Thomson',vehicle:S.vehicle,status:'Scheduled',phone:'+13234205247',concerns:S.services.length+(S.services.length===1?' Service':' Services')};
-      const ow=S.existing&&S.choice==='overwrite';const idx=L.rows.findIndex(r=>r.vehicle===S.vehicle);
+      const row={id:'a'+Date.now(),custId:S.cust?S.cust.id:'c1',date:`10/${String(S.day).padStart(2,'0')}/2026`,day:S.day,slot:S.time,time:`${S.time} ${ampm(S.time)}`,name:'Ruth Thomson',vehicle:S.vehicle,status:'Scheduled',phone:'+13234205247',concerns:S.services.length+(S.services.length===1?' Service':' Services'),svc:JSON.parse(JSON.stringify(S.services)),transport:S.transport,team:S.team,advisor:S.advisor};
+      const ow=S.existing&&S.choice==='overwrite';const idx=L.rows.findIndex(r=>r.id===S.exId);
       if(ow&&idx>=0)L.rows[idx]=row;else L.rows.push(row);L.fresh=row;
       const sent=[S.send.text&&'text',S.send.email&&'email'].filter(Boolean).join(' and ');
       const msgT=(ow?'Appointment updated':S.existing?'Second appointment booked':'Appointment booked')+(sent?'. Confirmation sent by '+sent+'.':'.');
@@ -546,7 +604,13 @@ document.addEventListener('click',e=>{
     case 'discard': S=fresh();toast('Discarded.');break;
     case 'draft': {S=fresh();toast('Draft saved for Ruth Thomson.');break;}
     case 'send': S.send[t.dataset.k]=t.checked;return;
-    case 'choice': S.choice=t.value;break;
+    case 'choice': S.choice=t.value;clearFlag('bn');break;
+    case 'asnew': S.mode='new';S.choice='second';if(S.time===S.exSlot&&S.day===S.exDay)S.time=null;break;
+    case 'pickcust': L.cust=t.dataset.c;L.open=false;L.hint=false;L.newVeh=null;break;
+    case 'closecust': if(e.target.closest('[data-stop]')&&!e.target.closest('.iconbtn'))return; L.cust=null;break;
+    case 'updappt':{const r=L.rows.find(x=>x.id===t.dataset.id);const c=CUSTOMERS.find(x=>x.id===r.custId);openScheduler(c,c.vehicles.find(v=>v.name===r.vehicle),'update',r);break;}
+    case 'newfor':{const c=CUSTOMERS.find(x=>x.id===L.cust);const i=L.newVeh!=null?L.newVeh:c.vehicles.findIndex(v=>!v.inactive);openScheduler(c,c.vehicles[i],'new');break;}
+    case 'again':{const c=CUSTOMERS.find(x=>x.id===L.cust);const h=HIST[c.id][+t.dataset.i];openScheduler(c,c.vehicles.find(v=>v.name===h.vehicle),'new');S.services=JSON.parse(JSON.stringify(h.svc));break;}
     default: return;
   }
   render();
@@ -561,9 +625,11 @@ document.addEventListener('change',e=>{
   const a=e.target.dataset.a;
   if(a==='team'){S.team=e.target.value;S.trTouched=true;render();}
   if(a==='adv'){S.advisor=e.target.value;S.trTouched=true;render();}
-  if(a==='choice'){S.choice=e.target.value;render();}
+  if(a==='choice'){S.choice=e.target.value;clearFlag('bn');render();}
+  if(a==='newveh'){L.newVeh=+e.target.value;}
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&S.view==='ledger'&&L.cust){L.cust=null;render();return;}
   if(e.key==='Escape'&&S.view==='ledger'&&L.open){L.open=false;render();return;}
   if(e.key==='Escape'){if(S.modal){S.modal=null;render();}else if(S.panel){S.panel=false;render();}else if(S.menuOpen){S.menuOpen=false;render();}}
   if(e.key==='Enter'&&e.target.id==='q'){const b=document.querySelector('.menu button');if(b)b.click();}
