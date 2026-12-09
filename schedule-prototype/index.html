@@ -123,9 +123,10 @@ button{font:inherit;cursor:pointer}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line)}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;align-content:start}
 .slot{border:1px solid var(--line);border-radius:4px;background:#fff;padding:8px 0}
-.slot.sel{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.slot.sel{background:var(--brand-50);border:2px solid var(--brand);color:var(--brand);font-weight:700;padding:7px 0}
+.slot.sel::before{content:'✓ '}
 .slot:disabled{background:#eef0f2;color:var(--faint);border-color:#eef0f2;cursor:not-allowed}
-.slot.inpref{border-color:var(--brand)}
+.slot.inpref:not(.sel){border:1.5px dashed var(--brand)}
 .pchips{display:flex;flex-wrap:wrap;gap:8px}
 .pchip{border:1.5px dashed var(--faint);border-radius:6px;background:#fff;padding:7px 12px}
 .pchip.sel{border-color:var(--brand);background:var(--brand-50);color:var(--brand);font-weight:700}
@@ -351,7 +352,7 @@ function dtView(){
     } else {
       const sl=slotsFor(S.day);
       right=`<div><div class="tlabel">${dateLabel(S.day)}, open times for a ${dur(mins())} visit</div><div class="times">${sl.map(s=>`<button class="slot ${S.time===s.t?'sel':''} ${S.prefBlock&&BLOCK[S.prefBlock].includes(s.t)&&s.ok?'inpref':''}" ${s.ok?`data-a="time" data-v="${s.t}"`:'disabled'} title="${s.why||(s.ok?'Open':'Time not available')}">${s.t}</button>`).join('')}</div>
-      ${S.prefBlock?`<p class="note" style="margin-top:10px">Outlined times match their ${S.prefBlock.toLowerCase()} preference.</p>`:''}</div>`;
+      ${S.prefBlock?`<p class="note" style="margin-top:10px">Dashed times match their ${S.prefBlock.toLowerCase()} preference.</p>`:''}</div>`;
     }
     b+=`<div class="sbody">${flag?msg('err','Pick a time to finish.'):''}<div class="dt">${cal}${right}</div>${S.msg&&S.msg.where==='dt'?msg(S.msg.type,S.msg.text,S.msg.link):''}</div>`;
   } else if(S.time){b+=`<div class="summary">${dateLabel(S.day)}, ${S.time} ${ampm(S.time)}</div>`;}
