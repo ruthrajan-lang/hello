@@ -195,7 +195,7 @@ button{font:inherit;cursor:pointer}
 
 /* ---------- ledger (starting state) ---------- */
 .ms{font-family:'Material Symbols Outlined';font-weight:400;font-style:normal;font-size:22px;line-height:1;display:inline-block;vertical-align:middle;-webkit-font-smoothing:antialiased}
-.lg{min-height:100vh;background:#fff;display:flex;flex-direction:column}
+.ledger-page{min-height:100vh;background:#fff;display:flex;flex-direction:column}
 .lg-top{display:flex;align-items:center;gap:12px;padding:12px 24px}
 .lg-logo{width:40px;height:40px;border-radius:6px;background:#f26b21;color:#fff;font-weight:700;font-size:26px;display:grid;place-items:center}
 .lg-dealer{font-size:20px;font-weight:700}
@@ -296,7 +296,7 @@ function ledgerView(){
     <div class="lveh">${c.vehicles.map((v,i)=>`<button class="${v.inactive?'inactive':''}" ${v.inactive?'disabled title="Inactive vehicle"':`data-a="pickveh" data-c="${c.id}" data-i="${i}"`}>${icon('directions_car')}<span>${v.name}${v.vin?`<small>${v.vin}</small>`:''}</span></button>`).join('')}</div>`).join(''):'<p class="note" style="padding:8px">No customers match. Try a phone number.</p>'}</div>`:'';
   const mini=()=>{let g='SMTWTFS'.split('').map(d=>`<span class="d">${d}</span>`).join('')+'<span></span>'.repeat(4);for(let d=1;d<=31;d++)g+=`<span class="${d===12?'t':''}">${d}</span>`;return g;};
   const rows=L.rows.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  return `<div class="lg">
+  return `<div class="ledger-page">
   <div class="lg-top"><div class="lg-logo">k</div><div class="lg-dealer">BMW of Los Angeles (test dealer) ${icon('expand_more')}</div><span class="spacer"></span>
    <span class="lg-pill">${icon('storefront')} mkstore</span><span class="lg-pill">${icon('help')} help</span>${icon('notifications')}<span class="lg-av">AT</span><span class="lg-avail"><i></i>Available<br><a href="#" onclick="return false">Configure</a></span></div>
   <div class="lg-nav">${['person','chat','calendar_month','payments','document_scanner','videocam','phone_callback','bar_chart','article','settings','add','edit'].map(n=>`<button class="ni ${n==='calendar_month'?'on':''}" tabindex="-1">${icon(n)}</button>`).join('')}<span class="spacer"></span><span class="lg-pill" style="background:var(--brand-50);border-color:var(--brand-50)">${icon('sms')} text ${icon('expand_more')}</span></div>
