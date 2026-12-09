@@ -315,6 +315,7 @@ function ledgerView(){
    <div class="ltable"><table><thead><tr><th>Appt Date</th><th>Appt Time</th><th>Customer Name</th><th>Pre-Diag</th><th>Status</th><th>Customer Phone</th><th>Customer Email</th><th>Repair Concerns</th></tr></thead>
    <tbody>${rows.map(r=>`<tr class="${L.fresh===r?'fresh':''}"><td>${r.date}</td><td>${r.time}</td><td>${r.name} <span class="note">${r.vehicle}</span></td><td><span class="nsent">Not Sent</span><button class="sendb">Send</button></td><td><span class="stsel">${r.status} ${icon('expand_more')}</span></td><td>${r.phone}</td><td></td><td>${r.concerns}</td></tr>`).join('')}</tbody></table></div>
   </main></div></div>`;}
+function autoType(text){let i=0;const tick=()=>{if(S.view!=='ledger')return;L.q=text.slice(0,++i);L.open=true;L._focus=true;render();if(i<text.length)setTimeout(tick,40);};tick();}
 function openScheduler(c,v){
   S=fresh();S.view='form';S.cust=c;S.vehicle=v.name;S.last=v.last||'';S.existing=!!L.rows.find(r=>r.vehicle===v.name);
   L.q='';L.open=false;L.hint=false;window.scrollTo(0,0);}
@@ -537,7 +538,7 @@ document.addEventListener('click',e=>{
       S=fresh();window.scrollTo(0,0);toast(msgT,true);break;}
     case 'undo': if(undoSnap){L.rows=undoSnap.rows;L.fresh=null;S=undoSnap.S;S.toast=null;S.view='form';undoSnap=null;} break;
     case 'newappt': L.hint=true;L.open=true;L._focus=true;break;
-    case 'ls': L.open=true;break;
+    case 'ls': if(L.hint&&!L.q){L.hint=false;autoType('Ruth Thomson');return;} L.open=true;break;
     case 'pickveh':{const c=CUSTOMERS.find(x=>x.id===t.dataset.c);openScheduler(c,c.vehicles[+t.dataset.i]);break;}
     case 'restart': S=fresh();window.scrollTo(0,0);break;
     case 'close': if(hasWork()){S.modal='leave';}else{S=fresh();} break;
