@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schedule Appointment Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1f2933;--muted:#5f6b76;--faint:#9aa5b1;--line:#d9dee3;--bg:#eceef1;--card:#fff;
+  --brand:#0b5f96;--brand-50:#e8f1f8;--green:#2e7d4f;--green-50:#e6f4ea;
+  --warn:#8a5a00;--warn-bg:#fdf3d0;--warn-line:#f2c94c;--err:#c62828;--err-bg:#fdecec;--err-line:#f28b82;
+  --info-bg:#eef4fb;--info-line:#b6cfe8;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Lato,system-ui,sans-serif;font-size:14px}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* header */
+.top{position:fixed;inset:0 0 auto 0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.titlebar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line)}
+.titlebar h1{font-size:16px;margin:0}
+.iconbtn{border:0;background:none;font-size:20px;color:var(--muted);padding:4px 8px;border-radius:6px}
+.iconbtn:hover{background:var(--bg)}
+.custbar{display:flex;align-items:center;gap:28px;padding:10px 20px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#e4e7eb;display:grid;place-items:center;font-size:12px;color:var(--muted);font-weight:700}
+.cust b{display:block}.cust span{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+
+/* buttons */
+.btn{border:1px solid var(--brand);background:var(--brand);color:#fff;text-transform:uppercase;letter-spacing:.08em;font-size:13px;padding:8px 14px;border-radius:6px}
+.btn:hover{filter:brightness(1.08)}
+.btn.lg{font-size:15px;padding:10px 18px}
+.btn.sec{background:#fff;color:var(--brand)}
+.btn.xs{font-size:11px;padding:4px 10px}
+.btn.ghost{background:var(--brand-50);border-color:var(--brand-50);color:var(--brand)}
+.btn.danger{background:none;border-color:transparent;color:var(--err)}
+.btn:disabled{background:#e4e7eb;border-color:#e4e7eb;color:var(--faint);cursor:not-allowed;filter:none}
+.link{border:0;background:none;color:var(--brand);text-transform:uppercase;letter-spacing:.08em;font-size:12px;padding:4px}
+
+/* layout */
+.page{padding:132px 24px 120px 256px;max-width:1440px;margin:0 auto}
+.tracker{position:fixed;top:152px;left:max(24px,calc((100vw - 1440px)/2 + 80px));z-index:5}
+.step{display:flex;gap:12px;align-items:center;border:0;background:none;padding:0;text-align:left}
+.step .lbl b{display:block;font-size:15px}
+.step .lbl span{font-size:12px;color:var(--muted)}
+.step.todo .lbl b{font-weight:400;color:var(--muted)}
+.step.current .lbl span{color:var(--brand)}
+.step.error .lbl span{color:var(--err)}
+.step.done .lbl span{color:var(--muted)}
+.vline{width:2px;height:28px;background:var(--line);margin:4px 13px}
+.mark{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:2px solid var(--line);color:var(--muted);flex:none;background:#fff}
+.current .mark{border-color:var(--brand);color:var(--brand)}
+.error .mark{border-color:var(--err);color:var(--err)}
+.done .mark{background:var(--green);border-color:var(--green);color:#fff}
+
+.banner{display:flex;align-items:center;gap:16px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:12px 16px;margin-bottom:16px;flex-wrap:wrap}
+.banner b{font-size:14px}
+.banner .choice{margin-left:auto;display:flex;gap:20px;align-items:center;color:var(--muted);font-size:12px}
+.radio{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-size:14px;cursor:pointer}
+.radio input{accent-color:var(--brand);width:16px;height:16px;margin:0}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:16px;transition:border-color .2s,box-shadow .2s}
+.card.quiet{background:#fafbfc;box-shadow:none}
+.card.quiet .shead h2{color:var(--muted)}
+.card.flag{border:2px solid var(--err-line);padding:15px}
+.shead{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.shead h2{font-size:16px;margin:0}
+.shead .num{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-items:center;font-size:11px;color:var(--muted);flex:none}
+.shead .num.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.shead .num.ok{background:var(--green);border-color:var(--green);color:#fff}
+.shead .num.bad{background:var(--err);border-color:var(--err);color:#fff}
+.chip{font-size:12px;padding:2px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn)}
+.chip.red{background:var(--err-bg);color:var(--err)}
+.sbody{margin-top:14px}
+.summary{margin-top:8px;color:var(--muted)}
+.over{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.over:first-child{margin-top:0}
+.note{font-size:12px;color:var(--muted)}
+
+/* fields */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;font:inherit;padding:8px 10px;border:1px solid #9aa5b1;border-radius:6px;background:#fff;color:var(--ink)}
+.field input:focus,.field select:focus{outline:2px solid var(--brand-50);border-color:var(--brand)}
+.combo{position:relative}
+.menu{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);z-index:3;max-height:220px;overflow:auto}
+.menu button{display:flex;width:100%;justify-content:space-between;border:0;background:none;padding:8px 10px;text-align:left}
+.menu button:hover,.menu button.hl{background:var(--brand-50)}
+.menu span{color:var(--muted);font-size:12px}
+
+.svc{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:6px;background:#fff}
+.svc .name{flex:1}
+.svc .meta{color:var(--muted);font-size:12px}
+.added{color:var(--green);font-size:12px;font-weight:700}
+.x{border:0;background:none;color:var(--muted);font-size:16px;padding:0 4px}
+.concerns{display:flex;align-items:center;gap:8px;background:var(--warn-bg);border-radius:6px;padding:8px 10px;margin-top:12px;font-size:13px}
+.foot{display:flex;justify-content:flex-end;margin-top:14px}
+
+/* transport */
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:10px;background:#fff;text-align:left}
+.opt .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--faint);flex:none}
+.opt.sel{border:2px solid var(--brand);background:var(--brand-50);padding:9px;font-weight:700}
+.opt.sel .dot{border:4px solid var(--brand)}
+
+/* calendar */
+.dt{display:grid;grid-template-columns:auto 1fr;gap:20px}
+.calhead{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}
+.cal{display:grid;grid-template-columns:repeat(7,34px);gap:4px}
+.cal .dow{font-size:11px;color:var(--muted);text-align:center;padding:4px 0}
+.day{height:32px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:13px;position:relative}
+.day.off{border-color:transparent;background:none;color:var(--faint);cursor:default}
+.day.sel{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.day.pref{border:1.5px dashed var(--brand)}
+.day.exist::after{content:"";position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#e0a800}
+.legend{display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line)}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;align-content:start}
+.slot{border:1px solid var(--line);border-radius:4px;background:#fff;padding:8px 0}
+.slot.sel{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.slot:disabled{background:#eef0f2;color:var(--faint);border-color:#eef0f2;cursor:not-allowed}
+.slot.inpref{border-color:var(--brand)}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{border:1.5px dashed var(--faint);border-radius:6px;background:#fff;padding:7px 12px}
+.pchip.sel{border-color:var(--brand);background:var(--brand-50);color:var(--brand);font-weight:700}
+.tlabel{font-weight:700;margin-bottom:8px}
+
+/* messages */
+.msg{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--info-line);background:var(--info-bg);border-radius:6px;padding:8px 10px;font-size:13px;margin-top:12px}
+.msg.warn{border-color:var(--warn-line);background:var(--warn-bg)}
+.msg.err{border-color:var(--err-line);background:var(--err-bg)}
+.msg.ok{border-color:#a8d5b5;background:var(--green-50)}
+.msg .ic{font-weight:700}
+.msg .link{margin-left:auto;padding:0}
+
+/* review bar + panel */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+.barin{max-width:1440px;margin:0 auto;padding:12px 48px 12px 280px;display:flex;align-items:center;gap:16px}
+.barin .rv{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0}
+.barin .rv b{font-size:15px}
+.barsum{flex:1;color:var(--muted);font-size:13px;line-height:1.4;white-space:pre-line}
+.barin .msg{margin:0}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:14;background:#fff;box-shadow:0 -8px 24px rgba(0,0,0,.12);transform:translateY(100%);transition:transform .25s ease}
+.panel.open{transform:translateY(0)}
+.panelin{max-width:1440px;margin:0 auto;padding:16px 48px 90px 280px}
+.rrow{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:10px 8px;border-bottom:1px solid var(--line);align-items:center}
+.rrow .k{color:var(--muted)}
+.rrow.missing .v{color:var(--err)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:13}
+.sendrow{display:flex;gap:16px;align-items:center;margin-top:12px;color:var(--muted);font-size:13px}
+.sendrow label{display:flex;gap:6px;align-items:center;color:var(--ink)}
+.sendrow input{accent-color:var(--brand)}
+
+/* modal, toast, success */
+.modalwrap{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.3);display:grid;place-items:center}
+.modal{background:#fff;border-radius:10px;padding:20px;max-width:420px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 8px;font-size:16px}
+.modal p{margin:0 0 16px;color:var(--muted)}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#1f2933;color:#fff;border-radius:8px;padding:12px 16px;display:flex;gap:16px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast .link{color:#8ec5ff}
+.success{padding:80px 24px;max-width:960px;margin:0 auto}
+.ledger{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
+.ledger h2{font-size:16px;margin:0;padding:16px;border-bottom:1px solid var(--line)}
+.lrow{display:grid;grid-template-columns:180px 1fr 140px;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.lrow.new{background:var(--green-50)}
+.lrow .k{color:var(--muted)}
+
+.flash{animation:flash 1s ease 2}
+@keyframes flash{50%{box-shadow:0 0 0 4px rgba(198,40,40,.18)}}
+
+@media (max-width:1000px){
+  .page{padding:132px 16px 140px 16px}
+  .tracker{position:static;display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
+  .vline{display:none}
+  .cols,.dt,.row2{grid-template-columns:1fr}
+  .opts{grid-template-columns:repeat(2,1fr)}
+  .barin,.panelin{padding-left:16px;padding-right:16px;flex-wrap:wrap}
+  .custbar{gap:12px;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---------- data ----------
+const CATALOG=[
+  {id:'40k',name:'40,000 mi service',mins:120,factory:true},
+  {id:'oil',name:'Oil and filter change',mins:45},
+  {id:'rot',name:'Tire rotation',mins:30},
+  {id:'align',name:'Wheel alignment',mins:60},
+  {id:'brake',name:'Brake inspection',mins:45},
+  {id:'batt',name:'Battery test',mins:20},
+  {id:'wipe',name:'Wiper blade replacement',mins:15},
+];
+const OPEN=[9,10,12,14,15,17,19,20,21,22,24,26,27,28,29,30,31];
+const FULL=[13,16,18,23,25];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const ALL_SLOTS=['8:00','9:00','10:15','11:00','11:15','1:30','3:00'];
+const BLOCK={Morning:['8:00','9:00','10:15','11:00','11:15'],Midday:['11:00','11:15','1:30'],Afternoon:['1:30','3:00']};
+const WAIT_OK=['8:00','9:00','1:30']; // waiting bays
+const LOANER_OK=['8:00','9:00','10:15','11:00','1:30']; // loaner cars available
+
+function fresh(){return{
+  view:'form', choice:'overwrite',
+  services:[], mileage:'', query:'', menuOpen:false, svcConfirmed:false,
+  transport:'Drop off', team:'Team A', advisor:'Alex Kim', trConfirmed:false, trTouched:false,
+  day:null, prefBlock:null, time:null, msg:null,
+  open:{svc:true,tr:false,dt:true}, flagged:{}, panel:false, modal:null, toast:null, send:{text:true,email:true},
+};}
+let S=fresh(); let undoSnap=null;
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mins=()=>S.services.reduce((a,s)=>a+s.mins,0);
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return h?(h+' hr'+(r?' '+r+' min':'')):r+' min';};
+const dayName=d=>DOW[(d+3)%7]; // Oct 1 2026 is Thu
+const dateLabel=d=>dayName(d)+' Oct '+d;
+function slotsFor(day){
+  if(!day)return[];
+  const long=mins()>90;
+  return ALL_SLOTS.map(t=>{
+    let ok=true, why='';
+    if(day===12&&t==='11:15'){ok=false;why='Existing'}
+    if(long&&(t==='3:00'))ok=false;
+    if(day%3===0&&t==='10:15')ok=false;
+    if(S.transport==='Wait'&&!WAIT_OK.includes(t))ok=false;
+    if(S.transport==='Loaner'&&!LOANER_OK.includes(t))ok=false;
+    return{t,ok,why};
+  });
+}
+const svcDone=()=>S.svcConfirmed&&S.services.length>0;
+const trDone=()=>S.trConfirmed;
+const dtDone=()=>!!S.time;
+const allDone=()=>svcDone()&&trDone()&&dtDone();
+function missing(){const m=[];if(!svcDone())m.push('services');if(!trDone())m.push('transport');if(!dtDone())m.push('time');return m;}
+function stillText(){const m=missing();if(!m.length)return'';return m.length===1?'1 step left: '+({services:'confirm services',transport:'confirm transport',time:'pick a time'}[m[0]]):'Still needed: '+m.join(', ');}
+function stepState(k){
+  const done={svc:svcDone(),tr:trDone(),dt:dtDone()}[k];
+  if(done)return['done','Done'];
+  if(S.flagged[k]||(k==='dt'&&S.msg&&S.msg.type==='err'))return['error',k==='dt'&&S.msg&&S.msg.type==='err'?'Pick a new time':'Needs attention'];
+  if(k==='svc')return['current',S.services.length?'Needs confirm':'Up next'];
+  if(k==='tr')return svcDone()?['current','Needs confirm']:['todo',S.trTouched?'In progress':'Not yet'];
+  if(k==='dt')return svcDone()?['current','Pick a time']:[S.prefBlock||S.day?'todo':'todo',S.day?'Preference noted':'Not yet'];
+}
+function hasWork(){return S.services.length||S.day||S.trTouched;}
+
+// ---------- render ----------
+function render(){
+  const app=$('#app');
+  if(S.view==='success'){app.innerHTML=successView()+toastView();return;}
+  app.innerHTML=headerView()+`<div class="page">${trackerView()}${bannerView()}
+  <div class="cols"><div class="col">${svcView()}${trView()}</div><div class="col">${dtView()}</div></div></div>
+  ${S.panel?'<div class="scrim" data-a="panel"></div>':''}${panelView()}${barView()}${modalView()}${toastView()}`;
+  const q=$('#q');if(q&&S._focusQ){q.focus();q.setSelectionRange(q.value.length,q.value.length);S._focusQ=false;}
+}
+function headerView(){return `<div class="top"><div class="titlebar"><h1>Schedule an appointment</h1><button class="iconbtn" data-a="close" aria-label="Close">✕</button></div>
+<div class="custbar"><div class="avatar">RT</div><div class="cust"><b>Ruth Thomson</b><span>(323) 420-5247</span></div><div class="cust"><b>2025 Audi A3 Quattro</b><span>Last visit Jun 2026, 38,210 mi</span></div><div class="spacer"></div><button class="btn sec">Vehicle history</button></div></div>`;}
+function trackerView(){
+  const items=[['svc','Services'],['tr','Transport'],['dt','Date and time']];
+  let h='<nav class="tracker" aria-label="Progress">';
+  items.forEach(([k,l],i)=>{const [st,sub]=stepState(k);
+    h+=`<button class="step ${st}" data-a="goto" data-k="${k}"><span class="mark">${st==='done'?'✓':i+1}</span><span class="lbl"><b>${l}</b><span>${sub}</span></span></button><div class="vline"></div>`;});
+  const rd=allDone();
+  h+=`<button class="step ${rd?'current':'todo'}" data-a="panel"><span class="mark">4</span><span class="lbl"><b>Review</b><span>${rd?'Ready to update':'Not yet'}</span></span></button></nav>`;
+  return h;}
+function bannerView(){return `<div class="banner"><span>⚠️</span><b>Ruth already has an appointment: Mon Oct 12, 11:15 AM</b>
+<div class="choice">This booking will
+<label class="radio"><input type="radio" name="ch" value="overwrite" ${S.choice==='overwrite'?'checked':''} data-a="choice"><b>Overwrite</b> it</label>
+<label class="radio"><input type="radio" name="ch" value="second" ${S.choice==='second'?'checked':''} data-a="choice">Be a second appointment</label></div></div>`;}
+function head(k,num,title,extra){
+  const [st]=stepState(k);const cls=st==='done'?'ok':st==='error'?'bad':st==='current'?'on':'';
+  return `<div class="shead" data-a="toggle" data-k="${k}"><span class="num ${cls}">${st==='done'?'✓':num}</span><h2>${title}</h2><span class="spacer"></span>${extra||''}<button class="link" tabindex="-1">${S.open[k]?'Hide':'Show'}</button></div>`;}
+function msg(type,text,link){const ic={info:'ⓘ',warn:'⚠',err:'!',ok:'✓'}[type];return `<div class="msg ${type}"><span class="ic">${ic}</span><span>${text}</span>${link||''}</div>`;}
+
+function svcView(){
+  const flag=S.flagged.svc&&!svcDone();
+  let b='';
+  if(S.open.svc){
+    const q=S.query.toLowerCase();
+    const matches=CATALOG.filter(c=>!S.services.find(s=>s.id===c.id)&&c.name.toLowerCase().includes(q));
+    b+=`<div class="sbody"><div class="row2"><div class="field combo"><label>Services *</label><input id="q" autocomplete="off" placeholder="Choose a service, or type to search" value="${esc(S.query)}" data-a="q">
+    ${S.menuOpen?`<div class="menu">${matches.length?matches.map(c=>`<button data-a="add" data-id="${c.id}">${c.name}<span>${dur(c.mins)}</span></button>`).join(''):'<div class="note" style="padding:8px 10px">No matching services</div>'}</div>`:''}</div>
+    <div class="field"><label>Mileage *</label><input id="mi" inputmode="numeric" placeholder="e.g. 40,000" value="${esc(S.mileage)}" data-a="mi"><div class="note" style="margin-top:4px">Ask for a best guess to load the factory menu.</div></div></div>
+    <div class="over">Selected (${S.services.length})</div>
+    ${S.services.length?S.services.map(s=>`<div class="svc"><span class="name">${s.name}</span><span class="meta">${dur(s.mins)}, Customer pay</span><span class="added">✓ Added</span><button class="x" data-a="rm" data-id="${s.id}" aria-label="Remove">✕</button></div>`).join(''):'<div class="note">Nothing added yet. Each service shows how long it takes.</div>'}
+    <div class="over">Factory menu</div>
+    ${factoryView()}
+    <div class="concerns"><span>⚠</span><b>Previous concerns (12)</b><span class="note">Check engine light, brake noise and more</span><span class="spacer"></span><button class="link">Review</button></div>
+    ${flag?msg('err','Add at least one service and confirm it.'):''}
+    <div class="foot"><button class="btn" data-a="cfsvc" ${S.services.length?'':'disabled'}>Confirm services</button></div></div>`;
+  } else if(S.services.length){b+=`<div class="summary">${S.services.map(s=>s.name).join(', ')}, ${dur(mins())}, Customer pay</div>`;}
+  return `<section id="sec-svc" class="card ${flag?'flag':''}">${head('svc',1,'Services')}${b}</section>`;}
+function factoryView(){
+  const m=parseInt(String(S.mileage).replace(/\D/g,''));
+  if(!m)return'<div class="note">Add mileage to see the factory menu for this car.</div>';
+  const step=Math.round(m/10000)*10000||10000;
+  const item={id:'f'+step,name:step.toLocaleString()+' mi service',mins:step%40000===0?120:75};
+  const has=S.services.find(s=>s.id===item.id);
+  return `<div class="svc"><span class="name">${item.name}</span><span class="meta">${dur(item.mins)}, Customer pay</span>${has?'<span class="added">✓ Added</span>':`<button class="btn sec xs" data-a="addf" data-step="${step}" data-m="${item.mins}">Add</button>`}</div>`;}
+
+function trView(){
+  const flag=S.flagged.tr&&!trDone();
+  const early=!svcDone()&&!S.open.tr;
+  let b='';
+  if(S.open.tr){
+    b+=`<div class="sbody">${flag?msg('err','Confirm how the car is getting here. Drop off is only filled in from their last visit.'):''}
+    <div class="over">How is the car getting here? <span style="text-transform:none;letter-spacing:0">Last visit: Drop off</span></div>
+    <div class="opts">${['Drop off','Wait','Loaner','Shuttle'].map(o=>`<button class="opt ${S.transport===o?'sel':''}" data-a="tr" data-v="${o}"><span class="dot"></span>${o}</button>`).join('')}</div>
+    ${S.msg&&S.msg.where==='tr'?msg(S.msg.type,S.msg.text,S.msg.link):''}
+    <div class="row2" style="margin-top:12px"><div class="field"><label>Team *</label><select data-a="team">${['Team A','Team B','Express'].map(t=>`<option ${S.team===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="field"><label>Advisor *</label><select data-a="adv">${['Alex Kim','Jordan Lee','Sam Ortiz'].map(t=>`<option value="${t}" ${S.advisor===t?'selected':''}>${t}${t==='Alex Kim'?' (last visit)':''}</option>`).join('')}</select></div></div>
+    <div class="foot"><button class="btn" data-a="cftr">Confirm transport</button></div></div>`;
+  } else {
+    b+=`<div class="summary">${trDone()?`${S.transport}, ${S.team}, ${S.advisor}`:`${S.transport} (last visit). ${svcDone()?'Confirm or change it.':'Team and advisor fill in after a service.'}`}</div>`;
+  }
+  const chip=!trDone()&&S.transport==='Drop off'&&!S.trTouched?'<span class="chip">From last visit</span>':'';
+  return `<section id="sec-tr" class="card ${flag?'flag':''} ${early?'quiet':''}">${head('tr',2,'Transport, team, advisor',chip)}${b}</section>`;}
+
+function dtView(){
+  const flag=S.flagged.dt&&!dtDone();
+  let b='';
+  if(S.open.dt){
+    let cal='<div><div class="calhead">‹ October 2026 ›</div><div class="cal">'+DOW.map(d=>`<div class="dow">${d[0]}</div>`).join('');
+    for(let i=0;i<4;i++)cal+='<div></div>';
+    for(let d=1;d<=31;d++){const open=OPEN.includes(d);
+      cal+=`<button class="day ${open?'':'off'} ${S.day===d?'sel':''} ${d===12?'exist':''}" ${open?`data-a="day" data-d="${d}"`:'disabled'} title="${open?'Open':FULL.includes(d)?'Full':'Past'}">${d}</button>`;}
+    cal+='</div><div class="legend"><span><i style="background:var(--brand);border-color:var(--brand)"></i>Selected</span><span><i></i>Open</span><span style="color:var(--faint)">Full</span><span><i style="background:#e0a800;border-color:#e0a800;border-radius:50%;width:6px;height:6px"></i>Existing</span></div></div>';
+    let right='';
+    if(!svcDone()){
+      right=`<div><div class="tlabel">Preferred time</div><div class="pchips">${Object.keys(BLOCK).map(k=>`<button class="pchip ${S.prefBlock===k?'sel':''}" data-a="pref" data-v="${k}">${k}</button>`).join('')}</div>
+      <p class="note" style="margin-top:12px">${S.day||S.prefBlock?`Noted: ${S.day?dateLabel(S.day):'any day'}${S.prefBlock?', '+S.prefBlock.toLowerCase():''}. `:''}Exact times show once services are confirmed, since they set how long the visit takes.</p></div>`;
+    } else if(!S.day){
+      right=`<div><div class="tlabel">Pick a day</div><p class="note">Open times for a ${dur(mins())} visit show here.</p></div>`;
+    } else {
+      const sl=slotsFor(S.day);
+      right=`<div><div class="tlabel">${dateLabel(S.day)}, open times for a ${dur(mins())} visit</div><div class="times">${sl.map(s=>`<button class="slot ${S.time===s.t?'sel':''} ${S.prefBlock&&BLOCK[S.prefBlock].includes(s.t)&&s.ok?'inpref':''}" ${s.ok?`data-a="time" data-v="${s.t}"`:'disabled'} title="${s.why||(s.ok?'Open':'Time not available')}">${s.t}</button>`).join('')}</div>
+      ${S.prefBlock?`<p class="note" style="margin-top:10px">Outlined times match their ${S.prefBlock.toLowerCase()} preference.</p>`:''}</div>`;
+    }
+    b+=`<div class="sbody">${flag?msg('err','Pick a time to finish.'):''}<div class="dt">${cal}${right}</div>${S.msg&&S.msg.where==='dt'?msg(S.msg.type,S.msg.text,S.msg.link):''}</div>`;
+  } else if(S.time){b+=`<div class="summary">${dateLabel(S.day)}, ${S.time} ${ampm(S.time)}</div>`;}
+  const chip=S.msg&&S.msg.type==='err'&&S.msg.where==='dt'?'<span class="chip red">Time not available</span>':'';
+  return `<section id="sec-dt" class="card ${flag?'flag':''}">${head('dt',3,'Date and time',chip)}${b}</section>`;}
+const ampm=t=>{const h=parseInt(t);return h>=8&&h<12?'AM':'PM';};
+
+function barView(){
+  const sum=summaryText();
+  const st=stillText();
+  const flagged=Object.keys(S.flagged).length&&st;
+  return `<div class="bar"><div class="barin"><button class="rv" data-a="panel"><span class="mark" style="${allDone()?'background:var(--green);border-color:var(--green);color:#fff':''}">${allDone()?'✓':4}</span><b>Review</b><span class="link">${S.panel?'Hide':'Show'}</span></button>
+  <div class="barsum">${esc(sum)}</div>${st?msg(flagged?'err':'warn',st):''}<button class="btn lg" data-a="update">Update appointment</button></div></div>`;}
+function summaryText(){
+  if(!S.services.length&&!S.time)return S.day?`Preferred: ${dateLabel(S.day)}${S.prefBlock?', '+S.prefBlock.toLowerCase():''}`:'A summary shows here as you go.';
+  const a=[];if(S.services.length)a.push(S.services.map(s=>s.name).join(', '));a.push(S.transport+(trDone()?'':' (not confirmed)'));
+  return a.join(', ')+(S.time?`\n${dateLabel(S.day)}, ${S.time} ${ampm(S.time)}`:'');}
+function panelView(){
+  const rows=[['Services',S.services.length?S.services.map(s=>s.name).join(', ')+`, ${dur(mins())}, Customer pay`:'',svcDone(),'svc'],
+    ['Transport',`${S.transport}, ${S.team}, ${S.advisor}`,trDone(),'tr'],
+    ['Time',S.time?`${dateLabel(S.day)}, ${S.time} ${ampm(S.time)}`:'',dtDone(),'dt']];
+  return `<div class="panel ${S.panel?'open':''}" aria-hidden="${!S.panel}"><div class="panelin">
+  <div class="shead" data-a="panel"><span class="num ${allDone()?'ok':''}">${allDone()?'✓':4}</span><h2>Review and schedule</h2><span class="spacer"></span><button class="link">Hide</button></div>
+  <div style="margin-top:8px">${rows.map(([k,v,ok,key])=>`<div class="rrow ${ok?'':'missing'}"><span class="k">${k}</span><span class="v">${ok?esc(v):(v?esc(v)+' (not confirmed)':'Not picked yet')}</span><button class="link" data-a="goto" data-k="${key}">Edit</button></div>`).join('')}</div>
+  <p class="note" style="margin-top:10px">ⓘ ${S.choice==='overwrite'?'Overwrites Mon Oct 12, 11:15 AM.':'Keeps Mon Oct 12, 11:15 AM and adds this as a second appointment.'}</p>
+  <div class="sendrow">Send confirmation <label><input type="checkbox" data-a="send" data-k="text" ${S.send.text?'checked':''}>Text</label><label><input type="checkbox" data-a="send" data-k="email" ${S.send.email?'checked':''}>Email</label></div>
+  </div></div>`;}
+function modalView(){
+  if(S.modal!=='leave')return'';
+  return `<div class="modalwrap"><div class="modal" role="dialog" aria-modal="true"><h3>Leave without scheduling?</h3><p>Nothing has been booked yet. Save a draft to finish it later, or discard what you entered.</p>
+  <div class="acts"><button class="btn danger" data-a="discard">Discard</button><button class="btn ghost" data-a="draft">Save draft</button><button class="btn" data-a="keep">Keep editing</button></div></div></div>`;}
+function toastView(){if(!S.toast)return'';return `<div class="toast" role="status">${S.toast.text}${S.toast.undo?'<button class="link" data-a="undo">Undo</button>':''}</div>`;}
+function successView(){
+  const sent=[S.send.text&&'text',S.send.email&&'email'].filter(Boolean).join(' and ');
+  return `<div class="success"><div class="ledger"><h2>Ruth Thomson, appointments</h2>
+  <div class="lrow new"><span><b>${dateLabel(S.day)}, ${S.time} ${ampm(S.time)}</b></span><span>${S.services.map(s=>s.name).join(', ')}. ${S.transport}, ${S.advisor}</span><span class="k">${S.choice==='overwrite'?'Updated just now':'Added just now'}</span></div>
+  ${S.choice==='second'?'<div class="lrow"><span><b>Mon Oct 12, 11:15 AM</b></span><span>Oil and filter change. Drop off, Alex Kim</span><span class="k">Booked Sep 30</span></div>':''}
+  <div class="lrow"><span><b>Jun 14, 2026</b></span><span>30,000 mi service. Wait, Alex Kim</span><span class="k">Completed</span></div>
+  </div><p class="note" style="margin-top:16px">${sent?'Confirmation sent by '+sent+'.':'No confirmation sent.'}</p>
+  <p style="margin-top:24px"><button class="btn sec" data-a="restart">Start over</button></p></div>`;}
+
+// ---------- actions ----------
+let toastTimer;
+function toast(text,undo){S.toast={text,undo};clearTimeout(toastTimer);toastTimer=setTimeout(()=>{S.toast=null;render();},6000);}
+function clearFlag(k){delete S.flagged[k];}
+function scrollTo(k){const el=document.getElementById('sec-'+k);if(!el)return;const y=el.getBoundingClientRect().top+scrollY-150;scrollTo_(y);el.classList.add('flash');}
+const scrollTo_=y=>window.scrollTo({top:y,behavior:'smooth'});
+
+function changeTransport(v){
+  const before=S.time;S.transport=v;S.trTouched=true;clearFlag('tr');S.msg=null;
+  if(before){
+    const ok=slotsFor(S.day).find(s=>s.t===before&&s.ok);
+    if(ok){S.msg={where:'tr',type:'info',text:`${before} is still open for ${v.toLowerCase()}, so it stays picked.`};}
+    else{S.time=null;S.open.dt=true;
+      S.msg={where:'dt',type:'err',text:`${before} isn't open for ${v.toLowerCase()} on ${dateLabel(S.day)}, so it was cleared. Pick a new time.`,link:`<button class="link" data-a="revert" data-v="${before}">Switch back to Drop off</button>`};}
+  }
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');
+  if(!t){if(S.menuOpen&&!e.target.closest('.combo')){S.menuOpen=false;render();}return;}
+  const a=t.dataset.a;
+  switch(a){
+    case 'q': S.menuOpen=true; break;
+    case 'add':{const c=CATALOG.find(x=>x.id===t.dataset.id);S.services.push({...c});S.query='';S.menuOpen=false;S.svcConfirmed=false;clearFlag('svc');break;}
+    case 'addf':{const st=+t.dataset.step;S.services.push({id:'f'+st,name:st.toLocaleString()+' mi service',mins:+t.dataset.m});S.svcConfirmed=false;clearFlag('svc');break;}
+    case 'rm': S.services=S.services.filter(s=>s.id!==t.dataset.id);S.svcConfirmed=false;if(S.time&&!slotsFor(S.day).find(s=>s.t===S.time&&s.ok))S.time=null;break;
+    case 'cfsvc': S.svcConfirmed=true;S.open.svc=false;S.open.tr=!trDone();S.open.dt=true;clearFlag('svc');
+      if(S.time&&!slotsFor(S.day).find(s=>s.t===S.time&&s.ok))S.time=null;break;
+    case 'toggle':{const k=t.dataset.k;S.open[k]=!S.open[k];if(k==='tr'&&S.open.tr)S.trTouched=S.trTouched||false;break;}
+    case 'tr': if(S.transport!==t.dataset.v){changeTransport(t.dataset.v);S.trConfirmed=false;} break;
+    case 'revert':{const keep=t.dataset.v;S.transport='Drop off';S.time=keep;S.msg={where:'tr',type:'ok',text:`Back to drop off. ${keep} is picked again.`};S.trConfirmed=false;break;}
+    case 'cftr': S.trConfirmed=true;S.open.tr=false;clearFlag('tr');if(S.msg&&S.msg.where==='tr')S.msg=null;break;
+    case 'day': S.day=+t.dataset.d;if(S.time&&!slotsFor(S.day).find(s=>s.t===S.time&&s.ok))S.time=null;if(S.msg&&S.msg.where==='dt')S.msg=null;break;
+    case 'pref': S.prefBlock=S.prefBlock===t.dataset.v?null:t.dataset.v;break;
+    case 'time': S.time=t.dataset.v;clearFlag('dt');S.msg=null;break;
+    case 'goto':{const k=t.dataset.k;S.open[k]=true;S.panel=false;render();scrollTo(k);return;}
+    case 'panel': S.panel=!S.panel;break;
+    case 'update':
+      if(!allDone()){S.flagged={};for(const m of missing())S.flagged[{services:'svc',transport:'tr',time:'dt'}[m]]=true;
+        for(const k of Object.keys(S.flagged))S.open[k]=true;S.panel=false;render();scrollTo(Object.keys(S.flagged)[0]);return;}
+      undoSnap=JSON.parse(JSON.stringify(S));S.view='success';S.panel=false;window.scrollTo(0,0);
+      toast(S.choice==='overwrite'?'Appointment updated.':'Second appointment booked.',true);break;
+    case 'undo': if(undoSnap){S=undoSnap;S.toast=null;S.view='form';undoSnap=null;} break;
+    case 'restart': S=fresh();window.scrollTo(0,0);break;
+    case 'close': if(hasWork()){S.modal='leave';}else{toast('Nothing to save. Window closed.');S=Object.assign(fresh(),{toast:S.toast});} break;
+    case 'keep': S.modal=null;break;
+    case 'discard': S=fresh();toast('Discarded.');break;
+    case 'draft': {const tt='Draft saved for Ruth Thomson.';S.modal=null;toast(tt);break;}
+    case 'send': S.send[t.dataset.k]=t.checked;return;
+    case 'choice': S.choice=t.value;break;
+    default: return;
+  }
+  render();
+});
+document.addEventListener('input',e=>{
+  const a=e.target.dataset.a;
+  if(a==='q'){S.query=e.target.value;S.menuOpen=true;S._focusQ=true;render();}
+  if(a==='mi'){S.mileage=e.target.value;const pos=e.target.selectionStart;render();const m=$('#mi');m.focus();m.setSelectionRange(pos,pos);}
+});
+document.addEventListener('change',e=>{
+  const a=e.target.dataset.a;
+  if(a==='team'){S.team=e.target.value;S.trTouched=true;S.trConfirmed=false;render();}
+  if(a==='adv'){S.advisor=e.target.value;S.trTouched=true;S.trConfirmed=false;render();}
+  if(a==='choice'){S.choice=e.target.value;render();}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(S.modal){S.modal=null;render();}else if(S.panel){S.panel=false;render();}else if(S.menuOpen){S.menuOpen=false;render();}}
+  if(e.key==='Enter'&&e.target.id==='q'){const b=document.querySelector('.menu button');if(b)b.click();}
+});
+render();
+</script>
+</body>
+</html>
