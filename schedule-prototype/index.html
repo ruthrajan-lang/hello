@@ -144,6 +144,9 @@ button{font:inherit;cursor:pointer}
 .barin{max-width:1440px;margin:0 auto;padding:12px 48px 12px 280px;display:flex;align-items:center;gap:16px}
 .barin .rv{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0}
 .barin .rv b{font-size:15px}
+.bar{cursor:pointer}.bar:hover{background:#f7f9fb}
+.chev{display:inline-grid;place-items:center;width:24px;height:24px;color:var(--brand);transition:transform .2s}
+.chev.up{transform:rotate(180deg)}
 .barsum{flex:1;color:var(--muted);font-size:13px;line-height:1.4;white-space:pre-line}
 .barin .msg{margin:0}
 .panel{position:fixed;left:0;right:0;bottom:0;z-index:14;background:#fff;box-shadow:0 -8px 24px rgba(0,0,0,.12);transform:translateY(100%);transition:transform .25s ease}
@@ -189,6 +192,7 @@ button{font:inherit;cursor:pointer}
 <body>
 <div id="app"></div>
 <script>
+const CHEV='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
 // ---------- data ----------
 const CATALOG=[
   {id:'40k',name:'40,000 mi service',mins:120,factory:true},
@@ -356,7 +360,7 @@ function barView(){
   const sum=summaryText();
   const st=stillText();
   const flagged=Object.keys(S.flagged).length&&st;
-  return `<div class="bar"><div class="barin"><button class="rv" data-a="panel"><span class="mark" style="${allDone()?'background:var(--green);border-color:var(--green);color:#fff':''}">${allDone()?'✓':4}</span><b>Review</b><span class="link">${S.panel?'Hide':'Show'}</span></button>
+  return `<div class="bar" data-a="panel" title="${S.panel?'Hide':'Show'} review"><div class="barin"><span class="rv"><span class="mark" style="${allDone()?'background:var(--green);border-color:var(--green);color:#fff':''}">${allDone()?'✓':4}</span><b>Review</b><span class="chev ${S.panel?'up':''}" aria-hidden="true">${CHEV}</span></span>
   <div class="barsum">${esc(sum)}</div>${st?msg(flagged?'err':'warn',st):''}<button class="btn lg" data-a="update">Update appointment</button></div></div>`;}
 function summaryText(){
   if(!S.services.length&&!S.time)return S.day?`Preferred: ${dateLabel(S.day)}${S.prefBlock?', '+S.prefBlock.toLowerCase():''}`:'A summary shows here as you go.';
@@ -367,7 +371,7 @@ function panelView(){
     ['Transport',`${S.transport}, ${S.team}, ${S.advisor}`,trDone(),'tr'],
     ['Time',S.time?`${dateLabel(S.day)}, ${S.time} ${ampm(S.time)}`:'',dtDone(),'dt']];
   return `<div class="panel ${S.panel?'open':''}" aria-hidden="${!S.panel}"><div class="panelin">
-  <div class="shead" data-a="panel"><span class="num ${allDone()?'ok':''}">${allDone()?'✓':4}</span><h2>Review and schedule</h2><span class="spacer"></span><button class="link">Hide</button></div>
+  <div class="shead" data-a="panel"><span class="num ${allDone()?'ok':''}">${allDone()?'✓':4}</span><h2>Review and schedule</h2><span class="spacer"></span><span class="chev up" aria-hidden="true">${CHEV}</span></div>
   <div style="margin-top:8px">${rows.map(([k,v,ok,key])=>`<div class="rrow ${ok?'':'missing'}"><span class="k">${k}</span><span class="v">${ok?esc(v):(v?esc(v)+' (not confirmed)':'Not picked yet')}</span><button class="link" data-a="goto" data-k="${key}">Edit</button></div>`).join('')}</div>
   <p class="note" style="margin-top:10px">ⓘ ${S.choice==='overwrite'?'Overwrites Mon Oct 12, 11:15 AM.':'Keeps Mon Oct 12, 11:15 AM and adds this as a second appointment.'}</p>
   <div class="sendrow">Send confirmation <label><input type="checkbox" data-a="send" data-k="text" ${S.send.text?'checked':''}>Text</label><label><input type="checkbox" data-a="send" data-k="email" ${S.send.email?'checked':''}>Email</label></div>
