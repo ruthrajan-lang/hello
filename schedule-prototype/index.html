@@ -209,8 +209,8 @@ const LOANER_OK=['8:00','9:00','10:15','11:00','1:30']; // loaner cars available
 
 function fresh(){return{
   view:'form', choice:'overwrite',
-  services:[], mileage:'', query:'', menuOpen:false, svcConfirmed:false,
-  transport:'Drop off', team:'Team A', advisor:'Alex Kim', trConfirmed:false, trTouched:false,
+  services:[], mileage:'', query:'', menuOpen:false, svcConfirmed:null,
+  transport:'Drop off', team:'Team A', advisor:'Alex Kim', trConfirmed:null, trTouched:false,
   day:null, prefBlock:null, time:null, msg:null,
   open:{svc:true,tr:false,dt:true}, flagged:{}, panel:false, modal:null, toast:null, send:{text:true,email:true},
 };}
@@ -236,8 +236,10 @@ function slotsFor(day){
     return{t,ok,why};
   });
 }
-const svcDone=()=>S.svcConfirmed&&S.services.length>0;
-const trDone=()=>S.trConfirmed;
+const svcKey=()=>S.services.map(s=>s.id).sort().join(',');
+const trKey=()=>[S.transport,S.team,S.advisor].join('|');
+const svcDone=()=>S.services.length>0&&S.svcConfirmed===svcKey();
+const trDone=()=>S.trConfirmed===trKey();
 const dtDone=()=>!!S.time;
 const allDone=()=>svcDone()&&trDone()&&dtDone();
 function missing(){const m=[];if(!svcDone())m.push('services');if(!trDone())m.push('transport');if(!dtDone())m.push('time');return m;}
@@ -395,8 +397,7 @@ function changeTransport(v){
   const before=S.time;S.transport=v;S.trTouched=true;clearFlag('tr');S.msg=null;
   if(before){
     const ok=slotsFor(S.day).find(s=>s.t===before&&s.ok);
-    if(ok){S.msg={where:'tr',type:'info',text:`${before} is still open for ${v.toLowerCase()}, so it stays picked.`};}
-    else{S.time=null;S.open.dt=true;
+    if(!ok){S.time=null;S.open.dt=true;
       S.msg={where:'dt',type:'err',text:`${before} isn't open for ${v.toLowerCase()} on ${dateLabel(S.day)}, so it was cleared. Pick a new time.`,link:`<button class="link" data-a="revert" data-v="${before}">Switch back to Drop off</button>`};}
   }
 }
@@ -407,15 +408,15 @@ document.addEventListener('click',e=>{
   const a=t.dataset.a;
   switch(a){
     case 'q': S.menuOpen=true; break;
-    case 'add':{const c=CATALOG.find(x=>x.id===t.dataset.id);S.services.push({...c});S.query='';S.menuOpen=false;S.svcConfirmed=false;clearFlag('svc');break;}
-    case 'addf':{const st=+t.dataset.step;S.services.push({id:'f'+st,name:st.toLocaleString()+' mi service',mins:+t.dataset.m});S.svcConfirmed=false;clearFlag('svc');break;}
-    case 'rm': S.services=S.services.filter(s=>s.id!==t.dataset.id);S.svcConfirmed=false;if(S.time&&!slotsFor(S.day).find(s=>s.t===S.time&&s.ok))S.time=null;break;
-    case 'cfsvc': S.svcConfirmed=true;S.open.svc=false;S.open.tr=!trDone();S.open.dt=true;clearFlag('svc');
+    case 'add':{const c=CATALOG.find(x=>x.id===t.dataset.id);S.services.push({...c});S.query='';S.menuOpen=false;clearFlag('svc');break;}
+    case 'addf':{const st=+t.dataset.step;S.services.push({id:'f'+st,name:st.toLocaleString()+' mi service',mins:+t.dataset.m});clearFlag('svc');break;}
+    case 'rm': S.services=S.services.filter(s=>s.id!==t.dataset.id);if(S.time&&!slotsFor(S.day).find(s=>s.t===S.time&&s.ok))S.time=null;break;
+    case 'cfsvc': S.svcConfirmed=svcKey();S.open.svc=false;S.open.tr=!trDone();S.open.dt=true;clearFlag('svc');
       if(S.time&&!slotsFor(S.day).find(s=>s.t===S.time&&s.ok))S.time=null;break;
     case 'toggle':{const k=t.dataset.k;S.open[k]=!S.open[k];if(k==='tr'&&S.open.tr)S.trTouched=S.trTouched||false;break;}
-    case 'tr': if(S.transport!==t.dataset.v){changeTransport(t.dataset.v);S.trConfirmed=false;} break;
-    case 'revert':{const keep=t.dataset.v;S.transport='Drop off';S.time=keep;S.msg={where:'tr',type:'ok',text:`Back to drop off. ${keep} is picked again.`};S.trConfirmed=false;break;}
-    case 'cftr': S.trConfirmed=true;S.open.tr=false;clearFlag('tr');if(S.msg&&S.msg.where==='tr')S.msg=null;break;
+    case 'tr': if(S.transport!==t.dataset.v){changeTransport(t.dataset.v);} break;
+    case 'revert':{const keep=t.dataset.v;S.transport='Drop off';S.time=keep;S.msg={where:'tr',type:'ok',text:`Back to drop off. ${keep} is picked again.`};break;}
+    case 'cftr': S.trConfirmed=trKey();S.open.tr=false;clearFlag('tr');if(S.msg&&S.msg.where==='tr')S.msg=null;break;
     case 'day': S.day=+t.dataset.d;if(S.time&&!slotsFor(S.day).find(s=>s.t===S.time&&s.ok))S.time=null;if(S.msg&&S.msg.where==='dt')S.msg=null;break;
     case 'pref': S.prefBlock=S.prefBlock===t.dataset.v?null:t.dataset.v;break;
     case 'time': S.time=t.dataset.v;clearFlag('dt');S.msg=null;break;
@@ -445,8 +446,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const a=e.target.dataset.a;
-  if(a==='team'){S.team=e.target.value;S.trTouched=true;S.trConfirmed=false;render();}
-  if(a==='adv'){S.advisor=e.target.value;S.trTouched=true;S.trConfirmed=false;render();}
+  if(a==='team'){S.team=e.target.value;S.trTouched=true;render();}
+  if(a==='adv'){S.advisor=e.target.value;S.trTouched=true;render();}
   if(a==='choice'){S.choice=e.target.value;render();}
 });
 document.addEventListener('keydown',e=>{
