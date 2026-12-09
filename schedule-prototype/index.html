@@ -307,7 +307,7 @@ function ledgerView(){
    <h4>Capacity</h4><div class="cap"><span>Dealer Schedule<small>Appointments</small></span><small>${L.rows.length}/50</small></div><div class="cap"><span>Online Schedule<small>Appointments</small></span><small>0/50</small></div>
    <div class="fl">Transport Option ${icon('expand_more')}</div><div class="fl">Teams ${icon('expand_more')}</div><div class="fl">Advisors ${icon('expand_more')}</div></aside>
   <main class="lg-main"><div class="lg-tools">
-   <div class="lsearch ${L.hint?'hint':''}"><div class="box">${icon('search')}<input id="ls" data-a="ls" placeholder="Customer Search" value="${esc(L.q)}" autocomplete="off"></div>${L.hint&&!q?'<p class="lnote">Search by name or phone, then pick a vehicle.</p>':''}${drop}</div>
+   <div class="lsearch ${L.hint?'hint':''}"><div class="box">${icon('search')}<input id="ls" data-a="ls" placeholder="Customer Search" value="${esc(L.q)}" autocomplete="off"></div>${drop}</div>
    <button class="lgbtn new">New</button><button class="lgbtn add" data-a="newappt">+ Appointment</button>
    <span class="lsel">Day ${icon('expand_more')}</span><span class="lsel" style="min-width:200px;color:var(--muted)">Start Date - End Date ${icon('calendar_today')}</span>
    <span class="lseg"><span class="on">Ledger</span><span>Calendar</span></span><span class="lfilter">${icon('filter_alt')} Filter</span></div>
