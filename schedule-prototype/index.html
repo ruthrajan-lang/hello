@@ -43,7 +43,7 @@ button{font:inherit;cursor:pointer}
 .link{border:0;background:none;color:var(--brand);text-transform:uppercase;letter-spacing:.08em;font-size:12px;padding:4px}
 
 /* layout */
-.page{padding:132px 24px 48px 256px;max-width:1440px;margin:0 auto}
+.page{padding:132px 24px 110px 256px;max-width:1440px;margin:0 auto}
 .tracker{position:fixed;top:152px;left:max(24px,calc((100vw - 1440px)/2 + 80px));z-index:5}
 .step{display:flex;gap:12px;align-items:center;border:0;background:none;padding:0;text-align:left}
 .step .lbl b{display:block;font-size:15px}
@@ -146,7 +146,6 @@ button{font:inherit;cursor:pointer}
 .barin{max-width:1440px;margin:0 auto;padding:12px 48px 12px 280px;display:flex;align-items:center;gap:16px}
 .barin .rv{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0}
 .barin .rv b{font-size:15px}
-.bar{cursor:pointer}.bar:hover{background:#f7f9fb}
 .chev{display:inline-grid;place-items:center;width:24px;height:24px;color:var(--brand);transition:transform .2s}
 .chev.up{transform:rotate(180deg)}
 .card.closed{cursor:pointer}.card.closed:hover{border-color:var(--brand)}
@@ -184,7 +183,7 @@ button{font:inherit;cursor:pointer}
 @keyframes flash{50%{box-shadow:0 0 0 4px rgba(198,40,40,.18)}}
 
 @media (max-width:1000px){
-  .page{padding:132px 16px 48px 16px}
+  .page{padding:132px 16px 130px 16px}
   .tracker{position:static;display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
   .vline{display:none}
   .cols,.dt,.row2{grid-template-columns:1fr}
@@ -420,7 +419,7 @@ function render(){
   if(S.view==='ledger'){app.innerHTML=ledgerView()+toastView();const i=$('#ls');if(i&&L._focus){i.focus();i.setSelectionRange(i.value.length,i.value.length);L._focus=false;}return;}
   app.innerHTML=headerView()+`<div class="page">${trackerView()}${bannerView()}
   <div class="cols"><div class="col">${svcView()}${trView()}</div><div class="col">${dtView()}</div></div>${reviewView()}</div>
-  ${modalView()}${toastView()}`;
+  ${stickyBar()}${modalView()}${toastView()}`;
   const q=$('#q');if(q&&S._focusQ){q.focus();q.setSelectionRange(q.value.length,q.value.length);S._focusQ=false;}
 }
 function headerView(){return `<div class="top"><div class="titlebar"><h1>${S.mode==='update'&&S.choice==='overwrite'?'Update appointment':'Schedule an appointment'}</h1><button class="iconbtn" data-a="close" aria-label="Close">✕</button></div>
@@ -533,7 +532,9 @@ function reviewView(){
   <div style="margin-top:8px">${rows.map(([k,v,ok,key])=>`<div class="rrow ${ok?'':'missing'}"><span class="k">${k}</span><span class="v">${ok?esc(v):(v?esc(v)+' (not confirmed)':'Not picked yet')}</span><button class="link" data-a="goto" data-k="${key}">Edit</button></div>`).join('')}</div>
   ${S.existing?`<p class="note" style="margin-top:10px">ⓘ ${S.choice==='overwrite'?'Overwrites '+S.exLabel+'.':S.choice==='second'?'Keeps '+S.exLabel+' and adds this as a second appointment.':'Choose whether this overwrites '+S.exLabel+' or is a second appointment.'}</p>`:''}
   <div class="rfoot"><div class="sendrow">Send confirmation <label><input type="checkbox" data-a="send" data-k="text" ${S.send.text?'checked':''}>Text</label><label><input type="checkbox" data-a="send" data-k="email" ${S.send.email?'checked':''}>Email</label></div>
-  <span class="spacer"></span>${st?msg(flagged?'err':'warn',st):''}<button class="btn lg" data-a="update">Update appointment</button></div></section>`;}
+  </div></section>`;}
+function stickyBar(){const st=stillText();const flagged=Object.keys(S.flagged).length&&st;
+  return `<div class="bar"><div class="barin"><div class="barsum">${esc(summaryText())}</div>${st?msg(flagged?'err':'warn',st):''}<button class="btn lg" data-a="update">Update appointment</button></div></div>`;}
 function modalView(){
   if(S.modal!=='leave')return'';
   return `<div class="modalwrap"><div class="modal" role="dialog" aria-modal="true"><h3>Leave without scheduling?</h3><p>Nothing has been booked yet. Save a draft to finish it later, or discard what you entered.</p>
