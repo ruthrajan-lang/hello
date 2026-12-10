@@ -440,7 +440,7 @@ function bannerView(){if(!S.existing)return'';
 <label class="radio"><input type="radio" name="ch" value="second" ${S.choice==='second'?'checked':''} data-a="choice">Create a second appointment</label></div></div>`;}
 function head(k,num,title,extra){
   const [st]=stepState(k);const cls=st==='done'?'ok':st==='error'?'bad':st==='current'?'on':'';
-  return `<div class="shead" data-a="toggle" data-k="${k}"><span class="num ${cls}">${st==='done'?'✓':''}</span><h2>${title}</h2><span class="spacer"></span>${extra||''}<button class="link" tabindex="-1">${S.open[k]?'Hide':'Edit'}</button></div>`;}
+  return `<div class="shead" data-a="toggle" data-k="${k}"><h2>${title}</h2><span class="spacer"></span>${extra||''}<button class="link" tabindex="-1">${S.open[k]?'Hide':'Edit'}</button></div>`;}
 function msg(type,text,link){const ic={info:'ⓘ',warn:'⚠',err:'!',ok:'✓'}[type];return `<div class="msg ${type}"><span class="ic">${ic}</span><span>${text}</span>${link||''}</div>`;}
 
 function svcView(){
@@ -528,7 +528,7 @@ function reviewView(){
     ['Transport',`${S.transport}, ${S.team}, ${S.advisor}`,trDone(),'tr'],
     ['Time',S.time?`${dateLabel(S.day)}, ${S.time} ${ampm(S.time)}`:'',dtDone(),'dt']];
   const st=stillText();const flagged=Object.keys(S.flagged).length&&st;
-  return `<section id="sec-rv" class="card review"><div class="shead" style="cursor:default"><span class="num ${allDone()?'ok':''}">${allDone()?'✓':''}</span><h2>Review</h2></div>
+  return `<section id="sec-rv" class="card review"><div class="shead" style="cursor:default"><h2>Review</h2></div>
   <div style="margin-top:8px">${rows.map(([k,v,ok,key])=>`<div class="rrow ${ok?'':'missing'}"><span class="k">${k}</span><span class="v">${ok?esc(v):(v?esc(v)+' (not confirmed)':'Not picked yet')}</span><button class="link" data-a="goto" data-k="${key}">Edit</button></div>`).join('')}</div>
   ${S.existing?`<p class="note" style="margin-top:10px">ⓘ ${S.choice==='overwrite'?'Overwrites '+S.exLabel+'.':S.choice==='second'?'Keeps '+S.exLabel+' and adds this as a second appointment.':'Choose whether this overwrites '+S.exLabel+' or is a second appointment.'}</p>`:''}
   </section>`;}
