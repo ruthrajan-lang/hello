@@ -415,7 +415,7 @@ function hasWork(){return S.services.length||S.day||S.trTouched;}
 
 // ---------- render ----------
 function render(){
-  const app=$('#app');
+  const app=$('#app');syncHash();
   if(S.view==='ledger'){app.innerHTML=ledgerView()+toastView();const i=$('#ls');if(i&&L._focus){i.focus();i.setSelectionRange(i.value.length,i.value.length);L._focus=false;}return;}
   app.innerHTML=headerView()+`<div class="page">${trackerView()}${bannerView()}
   <div class="cols"><div class="col">${svcView()}${trView()}${reviewView()}</div><div class="col">${dtView()}</div></div></div>
@@ -634,7 +634,23 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(S.modal){S.modal=null;render();}else if(S.panel){S.panel=false;render();}else if(S.menuOpen){S.menuOpen=false;render();}}
   if(e.key==='Enter'&&e.target.id==='q'){const b=document.querySelector('.menu button');if(b)b.click();}
 });
-render();
+// ---------- URL routing ----------
+const slug=v=>v.name.split(' ')[1].toLowerCase();
+function findVeh(sl){for(const c of CUSTOMERS)for(const v of c.vehicles)if(!v.inactive&&slug(v)===sl)return[c,v];return[CUSTOMERS[0],CUSTOMERS[0].vehicles[0]];}
+function currentHash(){
+  if(S.view==='form'){const v=S.vehicle?S.vehicle.split(' ')[1].toLowerCase():'audi';return '#'+(S.mode==='update'?'update':S.mode==='new'?'new':'schedule')+(v!=='audi'&&S.mode!=='update'?'/'+v:'');}
+  return L.cust?'#customer':'';}
+let routing=false;
+function syncHash(){if(routing)return;const h=currentHash();if(h!==location.hash){history.pushState(null,'',h||location.pathname+location.search);}}
+function applyRoute(){
+  routing=true;const [r,sl]=location.hash.slice(1).split('/');
+  S=fresh();L.cust=null;L.open=false;
+  if(r==='schedule'||r==='new'){const [c,v]=findVeh(sl||'audi');openScheduler(c,v,r==='new'?'new':'pick');}
+  else if(r==='update'){const row=L.rows.find(x=>x.custId==='c1');if(row){const c=CUSTOMERS[0];openScheduler(c,c.vehicles.find(v=>v.name===row.vehicle),'update',row);}else{openScheduler(CUSTOMERS[0],CUSTOMERS[0].vehicles[0],'pick');}}
+  else if(r==='customer'){L.cust='c1';}
+  render();routing=false;}
+addEventListener('popstate',applyRoute);
+if(location.hash)applyRoute();else render();
 </script>
 </body>
 </html>
