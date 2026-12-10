@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phase 3 final, Ruth Thomson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+@page{size:1920px 1080px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#135c93;--ink:#1f2933;--sub:#52606d;--line:#d9e2ec;--bg:#f5f7fa;--green:#2e7d4f;--red:#c62828}
+html,body{background:#fff}
+body{font-family:Lato,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section{width:1920px;height:1080px;position:relative;overflow:hidden;padding:72px 80px 0;page-break-after:always;break-after:page;background:#fff}
+section:last-child{page-break-after:auto;break-after:auto}
+.kick{font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+h1{text-wrap:balance;font-size:52px;line-height:1.15;font-weight:900;max-width:1700px;letter-spacing:-.01em}
+.lead{font-size:26px;line-height:1.45;color:var(--sub);margin-top:16px;max-width:1500px}
+.foot{position:absolute;left:80px;right:80px;bottom:34px;display:flex;justify-content:space-between;font-size:17px;color:#9aa5b1}
+.body{position:absolute;left:80px;right:80px;top:268px;bottom:84px;display:flex;gap:48px;align-items:flex-start}
+.shot{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(16,42,67,.12);background:#fff;flex:none}
+.shot img{position:absolute;display:block;max-width:none}
+.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--blue);color:#fff;font:900 22px/44px Lato;text-align:center;font-style:normal;box-shadow:0 0 0 4px #fff,0 4px 12px rgba(0,0,0,.3);z-index:2}
+.notes{flex:1;display:flex;flex-direction:column;gap:30px;padding-top:6px}
+.note{display:flex;gap:18px;align-items:flex-start}
+.note i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font:900 20px/40px Lato;text-align:center;font-style:normal}
+.note b{display:block;font-size:26px;line-height:1.3;margin-bottom:4px}
+.note span{font-size:22px;line-height:1.45;color:var(--sub)}
+.cap{font-size:22px;font-weight:700;margin-bottom:14px}
+.cap small{display:block;font-weight:400;color:var(--sub);font-size:20px;margin-top:4px}
+.col{display:flex;flex-direction:column}
+a{color:var(--blue);text-decoration:none;font-weight:700}
+.tag{display:inline-block;font-size:18px;font-weight:700;padding:4px 12px;border-radius:999px;background:#e6f0f8;color:var(--blue)}
+</style>
+</head>
+<body>
+
+<!-- 1 Cover -->
+<section style="background:var(--bg)">
+  <div style="position:absolute;left:80px;top:150px;width:720px">
+    <div class="kick">UC Irvine MHCID, Phase 3 final</div>
+    <h1 style="font-size:68px">Booking service by phone, one clear step at a time</h1>
+    <p class="lead" style="font-size:28px;margin-top:28px">A redesign of myKaarma's "Schedule an appointment" workflow for BDC agents who book service for existing customers.</p>
+    <p style="font-size:28px;font-weight:700;margin-top:56px">Ruth Thomson</p>
+    <p style="font-size:22px;color:var(--sub);margin-top:6px">Senior Product Designer, myKaarma</p>
+    <div style="margin-top:44px;font-size:22px;line-height:1.8">
+      <div>Figma prototype: <a href="FIGMA_PROTO_LINK">FIGMA_PROTO_LINK</a></div>
+      <div>Coded prototype: <a href="https://schedule-layouts.pages.dev">schedule-layouts.pages.dev</a></div>
+    </div>
+  </div>
+  <div class="shot" data-crop="0 0 1440 900" style="position:absolute;left:860px;top:200px;width:980px"><img src="img/p-update.png"></div>
+</section>
+
+<!-- 2 Summary -->
+<section>
+  <div class="kick">Summary</div>
+  <h1>Four decisions make phone booking faster and harder to get wrong</h1>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:44px 56px;align-items:center">
+    <div style="display:flex;gap:28px;align-items:center"><div class="shot" data-crop="280 221 880 460" style="width:500px"><img src="img/p-customer.png"></div><div><p class="cap" style="font-size:26px">1. Start from the customer</p><p style="font-size:22px;line-height:1.45;color:var(--sub)">Existing appointments show first, with Update right on the card.</p></div></div>
+    <div style="display:flex;gap:28px;align-items:center"><div class="shot" data-crop="240 120 1200 480" style="width:500px"><img src="img/p-update.png"></div><div><p class="cap" style="font-size:26px">2. Where you start decides update or new</p><p style="font-size:22px;line-height:1.45;color:var(--sub)">Update fills everything in. New appointment books a second one. No guessing.</p></div></div>
+    <div style="display:flex;gap:28px;align-items:center"><div class="shot" data-crop="0 120 840 480" style="width:500px"><img src="img/p-svc-added.png"></div><div><p class="cap" style="font-size:26px">3. Every step has its own confirm</p><p style="font-size:22px;line-height:1.45;color:var(--sub)">The tracker shows what's done, what's next and what needs attention.</p></div></div>
+    <div style="display:flex;gap:28px;align-items:center"><div class="shot" data-crop="240 120 1200 480" style="width:500px"><img src="img/p-missing.png"></div><div><p class="cap" style="font-size:26px">4. Update is always active</p><p style="font-size:22px;line-height:1.45;color:var(--sub)">If something is missing, that section turns red and says what to do.</p></div></div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>2</span></div>
+</section>
+
+<!-- 3 Current state -->
+<section>
+  <div class="kick">Where it started</div>
+  <h1>Today, agents see everything at once and find an existing appointment too late</h1>
+  <p class="lead">From my walkthrough of the live product. Agents book while the customer is on the phone.</p>
+  <div class="body" style="top:330px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-content:start">
+    <div class="note" style="background:#fdecea;border-radius:14px;padding:30px;display:block;grid-column:span 3"><b style="font-size:30px;color:var(--red)">If the customer already has an appointment, the agent only finds out after scheduling the whole thing.</b></div>
+    <div style="background:var(--bg);border-radius:14px;padding:30px"><b style="font-size:26px;display:block;margin-bottom:10px">Everything is on screen at once</b><span style="font-size:22px;line-height:1.45;color:var(--sub)">Services, pay type, notes, transport, advisor and slots all compete. It's a lot on a smaller screen.</span></div>
+    <div style="background:var(--bg);border-radius:14px;padding:30px"><b style="font-size:26px;display:block;margin-bottom:10px">Slot colors have no legend</b><span style="font-size:22px;line-height:1.45;color:var(--sub)">Green, blue, gray and yellow, with nothing saying what each one means.</span></div>
+    <div style="background:var(--bg);border-radius:14px;padding:30px"><b style="font-size:26px;display:block;margin-bottom:10px">Defaults that rarely change still take space</b><span style="font-size:22px;line-height:1.45;color:var(--sub)">Pay type is almost always Customer pay. "Jump to first available time" isn't very useful.</span></div>
+    <div style="background:var(--bg);border-radius:14px;padding:30px;grid-column:span 3"><b style="font-size:26px;display:block;margin-bottom:10px">Transport changes which times work</b><span style="font-size:22px;line-height:1.45;color:var(--sub)">A customer who waits at the dealership needs fast work. Loaners and drop-offs have different limits. The screen doesn't connect the two.</span></div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>3</span></div>
+</section>
+
+<!-- 4 Earlier phases and feedback -->
+<section>
+  <div class="kick">How feedback shaped it</div>
+  <h1>Phase 2 split the call into sections, and feedback made each step clearer</h1>
+  <div class="body" style="gap:44px">
+    <div class="col" style="width:700px">
+      <div class="shot" style="width:700px;height:475px"><img src="img/fig-phase2-midfi.png" style="width:100%;position:static"></div>
+      <p class="cap" style="margin-top:20px">Phase 2 mid-fidelity<small>Titled sections, with the existing appointment called out up front.</small></p>
+    </div>
+    <table style="flex:1;border-collapse:collapse;font-size:21px;line-height:1.35">
+      <tr style="text-align:left;color:var(--sub);font-size:18px;text-transform:uppercase;letter-spacing:.05em"><th style="padding:0 0 12px;width:47%">What I heard</th><th style="padding:0 0 12px">What I changed</th></tr>
+      <tr style="border-top:1px solid var(--line)"><td style="padding:13px 24px 13px 0">Callers ask "do you have anything Friday?" <span style="color:var(--sub)">(Kelsey)</span></td><td>Preferred day and Morning, Midday or Afternoon before exact slots</td></tr>
+      <tr style="border-top:1px solid var(--line)"><td style="padding:13px 24px 13px 0">Transport needs a Confirm like Services has <span style="color:var(--sub)">(Lovenyt, Safa)</span></td><td>Every step has its own confirm button</td></tr>
+      <tr style="border-top:1px solid var(--line)"><td style="padding:13px 24px 13px 0">Not clear when a step is done. One step had no confirm, so a later step could get a check first <span style="color:var(--sub)">(peers, Sarah)</span></td><td>One rule: a step is done once it's confirmed. A progress tracker shows it.</td></tr>
+      <tr style="border-top:1px solid var(--line)"><td style="padding:13px 24px 13px 0">Disabled submit with no reason is frustrating <span style="color:var(--sub)">(Lovenyt, Safa)</span></td><td>Update stays active. Missing sections turn red.</td></tr>
+      <tr style="border-top:1px solid var(--line)"><td style="padding:13px 24px 13px 0">An existing appointment should offer Update, defaulting to overwrite. "+" means new. <span style="color:var(--sub)">(Sarah)</span></td><td>Update and + New appointment in the customer panel</td></tr>
+      <tr style="border-top:1px solid var(--line)"><td style="padding:13px 24px 13px 0">Dimmed sections looked disabled <span style="color:var(--sub)">(Sarah)</span></td><td>Sections stay full strength. Only full days are quiet.</td></tr>
+      <tr style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><td style="padding:13px 24px 13px 0">Keep Review, calls get confusing <span style="color:var(--sub)">(Safa)</span></td><td>Review stays, joined to Date and time</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>4</span></div>
+</section>
+
+<!-- 5 Entry -->
+<section>
+  <div class="kick">The redesign: start</div>
+  <h1>Agents start from the customer, so an existing appointment shows before they book</h1>
+  <div class="body" style="gap:40px">
+    <div class="col" style="width:720px">
+      <p class="cap">On the appointment ledger, search the customer<small>Records and their vehicles. Inactive vehicles are crossed out.</small></p>
+      <div class="shot" data-crop="236 172 1184 248" style="width:720px"><img src="img/p-ledger-search.png"><i class="pin" data-at="1000 255">1</i></div>
+      <div class="notes" style="margin-top:40px">
+        <div class="note"><i>1</i><div><b>Inactive vehicles are crossed out</b><span>Agents can't book the wrong car by accident.</span></div></div>
+        <div class="note"><i>2</i><div><b>Upcoming appointments come first</b><span>Each card has Update. This replaced a table of "Duplicate" buttons and an instruction line.</span></div></div>
+        <div class="note"><i>3</i><div><b>Past visits show how they went</b><span>Completed or No show, with Book again.</span></div></div>
+        <div class="note"><i>4</i><div><b>New appointment picks the vehicle first</b></div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:1">
+      <p class="cap">Click the customer to open their panel<small>Labeled Text, Call and Email buttons.</small></p>
+      <div class="shot" data-crop="280 221 880 460" style="width:1000px"><img src="img/p-customer.png"><i class="pin" data-at="1008 396">2</i><i class="pin" data-at="925 530">3</i><i class="pin" data-at="898 638">4</i></div>
+    </div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>5</span></div>
+</section>
+
+<!-- 6 Update vs new -->
+<section>
+  <div class="kick">The redesign: update or new</div>
+  <h1>Where the agent starts decides whether they update or book a new appointment</h1>
+  <div class="body" style="flex-direction:column;gap:28px;top:250px">
+    <div style="display:flex;gap:40px;align-items:center">
+      <div style="width:380px"><p class="cap">Update on the panel<small>Everything is filled in. A blue banner says which appointment is changing, with "Book a new one instead".</small></p></div>
+      <div class="shot" data-crop="0 0 1440 190" style="width:1340px"><img src="img/p-update.png"></div>
+    </div>
+    <div style="display:flex;gap:40px;align-items:center">
+      <div style="width:380px"><p class="cap">+ New appointment<small>"Create a second appointment" is already picked.</small></p></div>
+      <div class="shot" data-crop="0 0 1440 190" style="width:1340px"><img src="img/p-new.png"></div>
+    </div>
+    <div style="display:flex;gap:40px;align-items:center">
+      <div style="width:380px"><p class="cap">Vehicle picked from search<small>Nothing is picked. The agent has to choose Overwrite or a second appointment.</small></p></div>
+      <div class="shot" data-crop="0 0 1440 190" style="width:1340px"><img src="img/p-schedule-choice.png"></div>
+    </div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>6</span></div>
+</section>
+
+<!-- 7 Layout -->
+<section>
+  <div class="kick">The redesign: scheduler</div>
+  <h1>One full screen: progress on the left, two steady columns for the work</h1>
+  <div class="body">
+    <div class="shot" data-crop="0 0 1440 900" style="width:1150px"><img src="img/p-time-picked.png"><i class="pin" data-at="210 170">1</i><i class="pin" data-at="540 340">2</i><i class="pin" data-at="1100 160">3</i><i class="pin" data-at="860 868">4</i></div>
+    <div class="notes">
+      <div class="note"><i>1</i><div><b>Progress tracker</b><span>Done is a green check. Current is a blue ring. Needs attention is red. Not yet is gray. No step numbers.</span></div></div>
+      <div class="note"><i>2</i><div><b>Services and Transport</b><span>One card. Confirmed steps shrink to a short summary with Edit.</span></div></div>
+      <div class="note"><i>3</i><div><b>Date and time with Review</b><span>Review sits right under the time, so the agent can read it back on the call.</span></div></div>
+      <div class="note"><i>4</i><div><b>Sticky bar</b><span>A short summary, Text and Email confirmation, and Update.</span></div></div>
+      <p style="font-size:22px;color:var(--sub);line-height:1.45">Both columns keep the same width as steps finish, so nothing jumps around mid-call.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>7</span></div>
+</section>
+
+<!-- 8 Confirm -->
+<section>
+  <div class="kick">The redesign: confirm</div>
+  <h1>Every step has its own confirm, so the agent always knows what's done</h1>
+  <div class="body" style="gap:40px">
+    <div class="col">
+      <p class="cap">Before: services added, not confirmed<small>The tracker says "Needs confirm". Review shows it in red.</small></p>
+      <div class="shot" data-crop="0 120 840 480" style="width:860px"><img src="img/p-svc-added.png"><i class="pin" data-at="215 180">1</i><i class="pin" data-at="618 471">2</i></div>
+    </div>
+    <div class="col">
+      <p class="cap">After: Confirm services, then Confirm transport<small>Each turns into a green check and a short summary.</small></p>
+      <div class="shot" data-crop="0 120 840 300" style="width:860px"><img src="img/p-tr-confirmed.png"><i class="pin" data-at="215 170">3</i></div>
+      <div class="notes" style="margin-top:36px">
+        <div class="note"><i>1</i><div><b>Tracker shows the step isn't finished</b></div></div>
+        <div class="note"><i>2</i><div><b>Confirm services, Confirm transport, Confirm date and time</b><span>Same pattern on every step.</span></div></div>
+        <div class="note"><i>3</i><div><b>Once confirmed, it stays confirmed</b><span>Editing later doesn't undo it. The button becomes Done.</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>8</span></div>
+</section>
+
+<!-- 9 Missing -->
+<section>
+  <div class="kick">The redesign: errors</div>
+  <h1>Update is always active and points the agent to what's missing</h1>
+  <div class="body">
+    <div class="shot" data-crop="0 0 1440 900" style="width:1150px"><img src="img/p-missing.png"><i class="pin" data-at="1300 818">1</i><i class="pin" data-at="210 228">2</i><i class="pin" data-at="560 218">3</i><i class="pin" data-at="1130 186">4</i></div>
+    <div class="notes">
+      <div class="note"><i>1</i><div><b>Agent presses Update appointment</b><span>Services are done. Transport and time aren't.</span></div></div>
+      <div class="note"><i>2</i><div><b>Tracker turns those steps red</b><span>"Needs attention".</span></div></div>
+      <div class="note"><i>3</i><div><b>Each section says what to do</b><span>"Confirm how the car is getting here."</span></div></div>
+      <div class="note"><i>4</i><div><b>"Pick a time to finish."</b><span>The page scrolls to the first missing section.</span></div></div>
+      <p style="font-size:22px;color:var(--sub);line-height:1.45">Peers said a disabled button with no reason was frustrating. This tells them why, and where.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>9</span></div>
+</section>
+
+<!-- 10 Transport change -->
+<section>
+  <div class="kick">The redesign: transport</div>
+  <h1>Changing transport keeps the time when it can, and says so when it can't</h1>
+  <p class="lead">Transport starts as Drop off from the last visit, but it isn't done until the agent confirms it.</p>
+  <div class="body" style="flex-direction:column;gap:28px;top:262px">
+    <div style="display:flex;gap:40px;align-items:center">
+      <div style="width:420px"><p class="cap">9:00 still open for Wait<small>The time stays picked.</small></p></div>
+      <div class="shot" data-crop="256 140 1164 400" style="width:1040px"><img src="img/p-tr-kept.png"></div>
+    </div>
+    <div style="display:flex;gap:40px;align-items:center">
+      <div style="width:420px"><p class="cap">11:00 not open for Wait<small>The time is cleared, with a red message and "Switch back to Drop off".</small></p></div>
+      <div class="shot" data-crop="256 140 1164 400" style="width:1040px"><img src="img/p-tr-cleared.png"></div>
+    </div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>10</span></div>
+</section>
+
+<!-- 11 Date and time -->
+<section>
+  <div class="kick">The redesign: date and time</div>
+  <h1>Agents can note a preferred time first, then pick a real slot once services are set</h1>
+  <div class="body" style="gap:44px">
+    <div class="col">
+      <p class="cap">Before services are confirmed<small>Dashed chips: Morning, Midday, Afternoon. Answers "anything Friday?" before exact slots exist.</small></p>
+      <div class="shot" data-crop="841 132 575 450" style="width:800px"><img src="img/p-pref.png"></div>
+    </div>
+    <div class="col">
+      <p class="cap">After services are confirmed<small>Real open times for the visit length. The picked slot shows a light fill, border and check. Full days are quiet.</small></p>
+      <div class="shot" data-crop="841 132 575 450" style="width:800px"><img src="img/p-time-picked.png"></div>
+    </div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>11</span></div>
+</section>
+
+<!-- 12 Finish -->
+<section>
+  <div class="kick">The redesign: finish</div>
+  <h1>After updating, the agent lands back on the ledger with Undo, and leaving early never loses work</h1>
+  <div class="body" style="gap:44px;top:260px">
+    <div class="col">
+      <p class="cap">Back on the ledger<small>The row is highlighted. A toast confirms it, with Undo.</small></p>
+      <div class="shot" data-crop="220 180 1220 720" style="width:960px"><img src="img/p-ledger-result.png"><i class="pin" data-at="1225 286">1</i><i class="pin" data-at="1350 848">2</i></div>
+    </div>
+    <div class="col" style="flex:1">
+      <p class="cap">Closing mid-call<small>"Leave without scheduling?" Discard, Save draft or Keep editing.</small></p>
+      <div class="shot" data-crop="470 350 560 200" style="width:720px"><img src="img/p-leave.png"></div>
+    </div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>12</span></div>
+</section>
+
+<!-- 13 Foundations -->
+<section>
+  <div class="kick">Supporting system: foundations</div>
+  <h1>Built on the myKaarma design system, so it looks like the rest of the product</h1>
+  <p class="lead">Lato type, brand blue, semantic color tokens, and design system buttons, inputs, combobox, radios and toasts. Week 8 set type, color, spacing and a 12-column grid.</p>
+  <div class="body" style="top:372px;gap:40px;align-items:flex-start">
+    <div class="col"><p class="cap">Type</p><div class="shot" style="width:740px;height:419px"><img src="img/fig-type.png" style="width:100%;position:static"></div></div>
+    <div class="col"><p class="cap">Color</p><div class="shot" style="width:980px;height:524px"><img src="img/fig-color.png" style="width:100%;position:static"></div></div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>13</span></div>
+</section>
+
+<!-- 14 Components -->
+<section>
+  <div class="kick">Supporting system: components</div>
+  <h1>Eight new components carry the states this workflow needs</h1>
+  <p class="lead">Built in Week 9 on top of the design system. Each one has the states the scheduler uses.</p>
+  <div class="body" style="top:300px;flex-direction:column;gap:26px">
+    <div style="display:flex;gap:64px;align-items:flex-end"><div><p style="font-size:24px;font-weight:700;margin-bottom:10px">Calendar day</p><div style="width:417px;height:99px;overflow:hidden;flex:none"><img src="img/c-day.png" style="display:block;width:417px;margin-left:0px"></div></div><div><p style="font-size:24px;font-weight:700;margin-bottom:10px">Time slot</p><div style="width:651px;height:105px;overflow:hidden;flex:none"><img src="img/c-slot.png" style="display:block;width:651px;margin-left:0px"></div></div><div><p style="font-size:24px;font-weight:700;margin-bottom:10px">Transport option</p><div style="width:471px;height:117px;overflow:hidden;flex:none"><img src="img/c-transport.png" style="display:block;width:471px;margin-left:0px"></div></div></div>
+    <div style="display:flex;align-items:center;gap:20px"><span style="width:300px;flex:none;font-size:24px;font-weight:700">Service row</span><div style="display:flex;gap:24px"><div style="width:1431px;height:68px;overflow:hidden;flex:none"><img src="img/c-service.png" style="display:block;width:1431px;margin-left:0px"></div></div></div>
+    <div style="display:flex;align-items:center;gap:20px"><span style="width:300px;flex:none;font-size:24px;font-weight:700">Inline message</span><div style="display:flex;gap:24px"><div style="width:1416px;height:67px;overflow:hidden;flex:none"><img src="img/c-message.png" style="display:block;width:1903px;margin-left:-487px"></div></div></div>
+    <div style="display:flex;align-items:center;gap:20px"><span style="width:300px;flex:none;font-size:24px;font-weight:700">Section header</span><div style="display:flex;gap:24px"><div style="width:478px;height:53px;overflow:hidden;flex:none"><img src="img/c-header.png" style="display:block;width:4948px;margin-left:-1988px"></div><div style="width:478px;height:53px;overflow:hidden;flex:none"><img src="img/c-header.png" style="display:block;width:4948px;margin-left:-2974px"></div><div style="width:478px;height:53px;overflow:hidden;flex:none"><img src="img/c-header.png" style="display:block;width:4948px;margin-left:-3961px"></div></div></div>
+    <div style="display:flex;align-items:center;gap:20px"><span style="width:300px;flex:none;font-size:24px;font-weight:700">Review row</span><div style="display:flex;gap:24px"><div style="width:1090px;height:70px;overflow:hidden;flex:none"><img src="img/c-review.png" style="display:block;width:1090px;margin-left:0px"></div></div></div>
+    <div style="display:flex;align-items:center;gap:20px"><span style="width:300px;flex:none;font-size:24px;font-weight:700">Existing appointment banner</span><div style="display:flex;gap:24px"><div style="width:1169px;height:84px;overflow:hidden;flex:none"><img src="img/c-banner.png" style="display:block;width:2354px;margin-left:-1185px"></div></div></div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>14</span></div>
+</section>
+
+<!-- 15 Components in use -->
+<section>
+  <div class="kick">Supporting system: in use</div>
+  <h1>Each new component does one job on the scheduler screen</h1>
+  <div class="body">
+    <div class="shot" data-crop="0 0 1440 900" style="width:1150px"><img src="img/p-tr-cleared.png"><i class="pin" data-at="1020 155">1</i><i class="pin" data-at="244 304">2</i><i class="pin" data-at="988 259">3</i><i class="pin" data-at="1412 245">4</i><i class="pin" data-at="1250 462">5</i><i class="pin" data-at="1250 712">6</i></div>
+    <div class="notes" style="gap:24px">
+      <div class="note"><i>1</i><div><b>Section header</b><span>Title, status chip, Hide or Edit.</span></div></div>
+      <div class="note"><i>2</i><div><b>Transport option</b><span>Drop off, Wait, Loaner, Shuttle.</span></div></div>
+      <div class="note"><i>3</i><div><b>Calendar day</b><span>Open, selected, full, existing.</span></div></div>
+      <div class="note"><i>4</i><div><b>Time slot</b><span>Open, selected, not available.</span></div></div>
+      <div class="note"><i>5</i><div><b>Inline message</b><span>Error with a fix link.</span></div></div>
+      <div class="note"><i>6</i><div><b>Review row</b><span>Label, value, Edit. Red when missing.</span></div></div>
+      <p style="font-size:22px;color:var(--sub);line-height:1.45">Service row and the existing appointment banner appear in Services and above the columns.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>15</span></div>
+</section>
+
+<!-- 16 Next steps + closing -->
+<section style="background:var(--bg)">
+  <div class="kick">What's next</div>
+  <h1>Next, test it with BDC agents on real calls and real slot rules</h1>
+  <div style="position:absolute;left:80px;top:300px;width:1000px;display:flex;flex-direction:column;gap:34px">
+    <div class="note"><i>1</i><div><b>Test with BDC agents</b><span>Watch real calls. Is it faster? Do they catch an existing appointment every time?</span></div></div>
+    <div class="note"><i>2</i><div><b>Use real slot rules</b><span>The prototype uses sample rules for transport and visit length. Real dealer schedules need to drive them.</span></div></div>
+    <div class="note"><i>3</i><div><b>Check the smaller screen</b><span>Agents often work on smaller monitors. Make sure both columns still work.</span></div></div>
+    <div class="note"><i>4</i><div><b>Hand off the new components</b><span>Add the eight components to the myKaarma design system with their states.</span></div></div>
+  </div>
+  <div style="position:absolute;left:1180px;top:300px;width:660px;background:#fff;border-radius:16px;padding:48px;box-shadow:0 8px 28px rgba(16,42,67,.1)">
+    <p style="font-size:30px;font-weight:900;margin-bottom:28px">Try it</p>
+    <p style="font-size:20px;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Figma prototype</p>
+    <p style="font-size:24px;margin:8px 0 30px;word-break:break-all"><a href="FIGMA_PROTO_LINK">FIGMA_PROTO_LINK</a></p>
+    <p style="font-size:20px;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Coded prototype</p>
+    <p style="font-size:24px;margin-top:8px"><a href="https://schedule-layouts.pages.dev">schedule-layouts.pages.dev</a></p>
+    <p style="font-size:26px;font-weight:700;margin-top:56px">Ruth Thomson</p>
+    <p style="font-size:20px;color:var(--sub);margin-top:4px">UC Irvine MHCID, Phase 3 final</p>
+  </div>
+  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>16</span></div>
+</section>
+
+<script>
+document.querySelectorAll('.shot[data-crop]').forEach(el=>{
+  const [x,y,w,h]=el.dataset.crop.split(' ').map(Number);
+  el.style.height=(el.offsetWidth*h/w)+'px';
+  const img=el.querySelector('img');
+  img.style.width=(1440/w*100)+'%';img.style.left=(-x/w*100)+'%';img.style.top=(-y/h*100)+'%';
+  el.querySelectorAll('.pin').forEach(p=>{const [px,py]=p.dataset.at.split(' ').map(Number);
+    p.style.left=Math.min(Math.max((px-x)/w*100,2),98)+'%';p.style.top=Math.min(Math.max((py-y)/h*100,4),96)+'%';});
+});
+</script>
+</body>
+</html>
