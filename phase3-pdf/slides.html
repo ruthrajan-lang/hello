@@ -68,13 +68,30 @@ a{color:var(--blue);text-decoration:none;font-weight:700}
 <section>
   <div class="kick">Where it started</div>
   <h1>Today, agents see everything at once and find an existing appointment too late</h1>
-  <p class="lead">From my walkthrough of the live product. Agents book while the customer is on the phone.</p>
-  <div class="body" style="top:330px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-content:start">
-    <div class="note" style="background:#fdecea;border-radius:14px;padding:30px;display:block;grid-column:span 3"><b style="font-size:30px;color:var(--red)">If the customer already has an appointment, the agent only finds out after scheduling the whole thing.</b></div>
-    <div style="background:var(--bg);border-radius:14px;padding:30px"><b style="font-size:26px;display:block;margin-bottom:10px">Everything is on screen at once</b><span style="font-size:22px;line-height:1.45;color:var(--sub)">Services, pay type, notes, transport, advisor and slots all compete. It's a lot on a smaller screen.</span></div>
-    <div style="background:var(--bg);border-radius:14px;padding:30px"><b style="font-size:26px;display:block;margin-bottom:10px">Slot colors have no legend</b><span style="font-size:22px;line-height:1.45;color:var(--sub)">Green, blue, gray and yellow, with nothing saying what each one means.</span></div>
-    <div style="background:var(--bg);border-radius:14px;padding:30px"><b style="font-size:26px;display:block;margin-bottom:10px">Defaults that rarely change still take space</b><span style="font-size:22px;line-height:1.45;color:var(--sub)">Pay type is almost always Customer pay. "Jump to first available time" isn't very useful.</span></div>
-    <div style="background:var(--bg);border-radius:14px;padding:30px;grid-column:span 3"><b style="font-size:26px;display:block;margin-bottom:10px">Transport changes which times work</b><span style="font-size:22px;line-height:1.45;color:var(--sub)">A customer who waits at the dealership needs fast work. Loaners and drop-offs have different limits. The screen doesn't connect the two.</span></div>
+  <p class="lead">From my walkthrough of the live product, matched to what the redesign does instead.</p>
+  <div style="position:absolute;left:80px;right:80px;top:318px;display:grid;grid-template-columns:1fr 56px 1fr 150px;gap:12px 0;align-items:stretch">
+    <div style="font-size:18px;font-weight:700;letter-spacing:.06em;color:var(--red);padding:0 0 4px 28px">TODAY</div><div></div>
+    <div style="font-size:18px;font-weight:700;letter-spacing:.06em;color:var(--blue);padding:0 0 4px 28px">IN THE REDESIGN</div><div></div>
+    <div style="background:#fdecea;border-radius:12px;padding:20px 28px;font-size:22px;line-height:1.4;display:flex;align-items:center">If the customer already has an appointment, the agent only finds out after booking the whole thing.</div>
+    <div style="display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:var(--sub)">→</div>
+    <div style="background:#e6f0f8;border-radius:12px;padding:20px 28px;font-size:22px;line-height:1.4;font-weight:700;display:flex;align-items:center">Existing appointments show first on the customer panel, each with Update.</div>
+    <div style="display:flex;align-items:center;padding-left:24px;font-size:18px;color:var(--sub)">Slides 5 and 6</div>
+    <div style="background:#fdecea;border-radius:12px;padding:20px 28px;font-size:22px;line-height:1.4;display:flex;align-items:center">Everything is on screen at once: services, pay type, notes, transport, advisor and slots.</div>
+    <div style="display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:var(--sub)">→</div>
+    <div style="background:#e6f0f8;border-radius:12px;padding:20px 28px;font-size:22px;line-height:1.4;font-weight:700;display:flex;align-items:center">Four steps, each with its own confirm. Finished steps shrink to a short summary.</div>
+    <div style="display:flex;align-items:center;padding-left:24px;font-size:18px;color:var(--sub)">Slides 7 and 8</div>
+    <div style="background:#fdecea;border-radius:12px;padding:20px 28px;font-size:22px;line-height:1.4;display:flex;align-items:center">Slot colors (green, blue, gray, yellow) have no legend.</div>
+    <div style="display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:var(--sub)">→</div>
+    <div style="background:#e6f0f8;border-radius:12px;padding:20px 28px;font-size:22px;line-height:1.4;font-weight:700;display:flex;align-items:center">A legend explains every mark. The picked slot shows a check, and full days are quiet.</div>
+    <div style="display:flex;align-items:center;padding-left:24px;font-size:18px;color:var(--sub)">Slide 11</div>
+    <div style="background:#fdecea;border-radius:12px;padding:20px 28px;font-size:22px;line-height:1.4;display:flex;align-items:center">"Jump to first available time" isn't very useful.</div>
+    <div style="display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:var(--sub)">→</div>
+    <div style="background:#e6f0f8;border-radius:12px;padding:20px 28px;font-size:22px;line-height:1.4;font-weight:700;display:flex;align-items:center">Agents note a preferred Morning, Midday or Afternoon until real slots are ready.</div>
+    <div style="display:flex;align-items:center;padding-left:24px;font-size:18px;color:var(--sub)">Slide 11</div>
+    <div style="background:#fdecea;border-radius:12px;padding:20px 28px;font-size:22px;line-height:1.4;display:flex;align-items:center">Transport changes which times work, but the screen doesn't connect the two.</div>
+    <div style="display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:var(--sub)">→</div>
+    <div style="background:#e6f0f8;border-radius:12px;padding:20px 28px;font-size:22px;line-height:1.4;font-weight:700;display:flex;align-items:center">Changing transport keeps the time if it's still open, or clears it and says why.</div>
+    <div style="display:flex;align-items:center;padding-left:24px;font-size:18px;color:var(--sub)">Slide 10</div>
   </div>
   <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>3</span></div>
 </section>
