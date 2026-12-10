@@ -73,9 +73,9 @@ button{font:inherit;cursor:pointer}
 .shead{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
 .shead h2{font-size:16px;margin:0}
 .shead .num{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-items:center;font-size:11px;color:var(--muted);flex:none}
-.shead .num.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.shead .num.on{background:#fff;border:2px solid var(--brand)}
 .shead .num.ok{background:var(--green);border-color:var(--green);color:#fff}
-.shead .num.bad{background:var(--err);border-color:var(--err);color:#fff}
+.shead .num.bad{background:#fff;border:2px solid var(--err)}
 .chip{font-size:12px;padding:2px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn)}
 .chip.red{background:var(--err-bg);color:var(--err)}
 .sbody{margin-top:14px}
@@ -428,9 +428,9 @@ function trackerView(){
   const items=[['svc','Services'],['tr','Transport'],['dt','Date and time']];
   let h='<nav class="tracker" aria-label="Progress">';
   items.forEach(([k,l],i)=>{const [st,sub]=stepState(k);
-    h+=`<button class="step ${st}" data-a="goto" data-k="${k}"><span class="mark">${st==='done'?'✓':i+1}</span><span class="lbl"><b>${l}</b><span>${sub}</span></span></button><div class="vline"></div>`;});
+    h+=`<button class="step ${st}" data-a="goto" data-k="${k}"><span class="mark">${st==='done'?'✓':''}</span><span class="lbl"><b>${l}</b><span>${sub}</span></span></button><div class="vline"></div>`;});
   const rd=allDone();
-  h+=`<button class="step ${rd?'current':'todo'}" data-a="goto" data-k="rv"><span class="mark">4</span><span class="lbl"><b>Review</b><span>${rd?'Ready to update':'Not yet'}</span></span></button></nav>`;
+  h+=`<button class="step ${rd?'current':'todo'}" data-a="goto" data-k="rv"><span class="mark"></span><span class="lbl"><b>Review</b><span>${rd?'Ready to update':'Not yet'}</span></span></button></nav>`;
   return h;}
 function bannerView(){if(!S.existing)return'';
  if(S.mode==='update'&&S.choice==='overwrite')return `<div class="banner info" id="sec-bn"><span>ⓘ</span><b>Updating Ruth's appointment: ${S.exLabel}</b><span class="spacer"></span><button class="link" data-a="asnew">Book a new one instead</button></div>`;
@@ -440,7 +440,7 @@ function bannerView(){if(!S.existing)return'';
 <label class="radio"><input type="radio" name="ch" value="second" ${S.choice==='second'?'checked':''} data-a="choice">Create a second appointment</label></div></div>`;}
 function head(k,num,title,extra){
   const [st]=stepState(k);const cls=st==='done'?'ok':st==='error'?'bad':st==='current'?'on':'';
-  return `<div class="shead" data-a="toggle" data-k="${k}"><span class="num ${cls}">${st==='done'?'✓':num}</span><h2>${title}</h2><span class="spacer"></span>${extra||''}<button class="link" tabindex="-1">${S.open[k]?'Hide':'Edit'}</button></div>`;}
+  return `<div class="shead" data-a="toggle" data-k="${k}"><span class="num ${cls}">${st==='done'?'✓':''}</span><h2>${title}</h2><span class="spacer"></span>${extra||''}<button class="link" tabindex="-1">${S.open[k]?'Hide':'Edit'}</button></div>`;}
 function msg(type,text,link){const ic={info:'ⓘ',warn:'⚠',err:'!',ok:'✓'}[type];return `<div class="msg ${type}"><span class="ic">${ic}</span><span>${text}</span>${link||''}</div>`;}
 
 function svcView(){
@@ -528,7 +528,7 @@ function reviewView(){
     ['Transport',`${S.transport}, ${S.team}, ${S.advisor}`,trDone(),'tr'],
     ['Time',S.time?`${dateLabel(S.day)}, ${S.time} ${ampm(S.time)}`:'',dtDone(),'dt']];
   const st=stillText();const flagged=Object.keys(S.flagged).length&&st;
-  return `<section id="sec-rv" class="card review"><div class="shead" style="cursor:default"><span class="num ${allDone()?'ok':''}">${allDone()?'✓':4}</span><h2>Review</h2></div>
+  return `<section id="sec-rv" class="card review"><div class="shead" style="cursor:default"><span class="num ${allDone()?'ok':''}">${allDone()?'✓':''}</span><h2>Review</h2></div>
   <div style="margin-top:8px">${rows.map(([k,v,ok,key])=>`<div class="rrow ${ok?'':'missing'}"><span class="k">${k}</span><span class="v">${ok?esc(v):(v?esc(v)+' (not confirmed)':'Not picked yet')}</span><button class="link" data-a="goto" data-k="${key}">Edit</button></div>`).join('')}</div>
   ${S.existing?`<p class="note" style="margin-top:10px">ⓘ ${S.choice==='overwrite'?'Overwrites '+S.exLabel+'.':S.choice==='second'?'Keeps '+S.exLabel+' and adds this as a second appointment.':'Choose whether this overwrites '+S.exLabel+' or is a second appointment.'}</p>`:''}
   </section>`;}
