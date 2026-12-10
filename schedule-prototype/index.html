@@ -427,9 +427,9 @@ function stepState(k){
   const done={svc:svcDone(),tr:trDone(),dt:dtDone()}[k];
   if(done)return['done','Done'];
   if(S.flagged[k]||(k==='dt'&&S.msg&&S.msg.type==='err'))return['error',k==='dt'&&S.msg&&S.msg.type==='err'?'Pick a new time':'Needs attention'];
-  if(k==='svc')return['current',S.services.length?'Needs confirm':'Up next'];
-  if(k==='tr')return svcDone()?['current','Needs confirm']:['todo',S.trTouched?'In progress':'Not yet'];
-  if(k==='dt')return svcDone()?['current',S.time?'Needs confirm':'Pick a time']:[S.prefBlock||S.day?'todo':'todo',S.day?'Preference noted':'Not yet'];
+  if(k==='svc')return['current',S.services.length?'Confirm':'Up next'];
+  if(k==='tr')return svcDone()?['current','Confirm']:['todo',S.trTouched?'In progress':'Not yet'];
+  if(k==='dt')return svcDone()?['current',S.time?'Confirm':'Pick a time']:[S.prefBlock||S.day?'todo':'todo',S.day?'Preference noted':'Not yet'];
 }
 function hasWork(){return S.services.length||S.day||S.trTouched;}
 
