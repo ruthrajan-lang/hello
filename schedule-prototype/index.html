@@ -435,7 +435,7 @@ function trackerView(){
 function bannerView(){if(!S.existing)return'';
  if(S.mode==='update'&&S.choice==='overwrite')return `<div class="banner info" id="sec-bn"><span>ⓘ</span><b>Updating Ruth's appointment: ${S.exLabel}</b><span class="spacer"></span><button class="link" data-a="asnew">Book a new one instead</button></div>`;
  return `<div class="banner ${S.flagged.bn&&!S.choice?'flag':''}" id="sec-bn"><span>⚠️</span><b>Ruth already has an appointment: ${S.exLabel}</b>
-<div class="choice">This booking will
+<div class="choice">
 <label class="radio"><input type="radio" name="ch" value="overwrite" ${S.choice==='overwrite'?'checked':''} data-a="choice"><b>Overwrite</b> it</label>
 <label class="radio"><input type="radio" name="ch" value="second" ${S.choice==='second'?'checked':''} data-a="choice">Create a second appointment</label></div></div>`;}
 function head(k,num,title,extra){
