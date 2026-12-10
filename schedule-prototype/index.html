@@ -457,7 +457,7 @@ function svcView(){
     ${S.services.length?S.services.map(s=>`<div class="svc"><span class="name">${s.name}</span><span class="meta">${dur(s.mins)}, Customer pay</span><span class="added">✓ Added</span><button class="x" data-a="rm" data-id="${s.id}" aria-label="Remove">✕</button></div>`).join(''):'<div class="note">Nothing added yet. Each service shows how long it takes.</div>'}
     <div class="over">Factory menu</div>
     ${factoryView()}
-    <div class="concerns"><span>⚠</span><b>Previous concerns (12)</b><span class="note">Check engine light, brake noise and more</span><span class="spacer"></span><button class="link">Review</button></div>
+    
     ${flag?msg('err','Add at least one service and confirm it.'):''}
     <div class="foot"><button class="btn" data-a="cfsvc" ${S.services.length?'':'disabled'}>Confirm services</button></div></div>`;
   } else if(S.services.length){b+=`<div class="summary">${S.services.map(s=>s.name).join(', ')}, ${dur(mins())}, Customer pay</div>`;}
