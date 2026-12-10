@@ -79,10 +79,6 @@ button{font:inherit;cursor:pointer}
 .dp-row>#sec-dt,.cols.dp #sec-rv{width:100%;min-width:0}
 .dp-left{display:flex;flex-direction:column;gap:8px;min-width:0}
 .dp-joined{gap:0}.dp-joined>#sec-dt{border-radius:8px 8px 0 0;border-bottom:0}.dp-joined>#sec-rv{border-radius:0 0 8px 8px}
-.lswitch{position:fixed;left:24px;bottom:96px;z-index:16;display:flex;align-items:center;gap:6px;background:#1f2933;color:#fff;border-radius:999px;padding:4px 4px 4px 12px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
-.lswitch button{border:0;border-radius:999px;padding:5px 10px;background:none;color:#cbd2d9;font-size:12px}
-.lswitch button.on{background:#fff;color:#1f2933;font-weight:700}
-@media (max-width:1000px){.lswitch{display:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:16px;transition:border-color .2s,box-shadow .2s}
 .card.quiet{background:#fafbfc;box-shadow:none}
 .card.quiet .shead h2{color:var(--muted)}
@@ -371,7 +367,7 @@ function openScheduler(c,v,mode,row){
   const ex=row||L.rows.find(r=>r.vehicle===v.name);S.existing=!!ex;
   if(ex){S.exId=ex.id;S.exLabel=`${dateLabel(ex.day)}, ${ex.time}`;S.exDay=ex.day;S.exSlot=ex.slot;}
   S.choice=S.mode==='update'?'overwrite':S.mode==='new'&&ex?'second':null;
-  if(S.mode==='update'){S.services=JSON.parse(JSON.stringify(ex.svc));S.svcConfirmed=svcKey();S.transport=ex.transport;S.team=ex.team;S.advisor=ex.advisor;S.trConfirmed=trKey();S.day=ex.day;S.time=ex.slot;S.open={svc:false,tr:false,dt:true};}
+  if(S.mode==='update'){S.services=JSON.parse(JSON.stringify(ex.svc));S.svcConfirmed=svcKey();S.transport=ex.transport;S.team=ex.team;S.advisor=ex.advisor;S.trConfirmed=trKey();S.day=ex.day;S.time=ex.slot;S.dtConfirmed=true;S.open={svc:false,tr:false,dt:true};}
   L.q='';L.open=false;L.hint=false;L.cust=null;window.scrollTo(0,0);}
 
 
@@ -423,17 +419,17 @@ const svcKey=()=>S.services.map(s=>s.id).sort().join(',');
 const trKey=()=>[S.transport,S.team,S.advisor].join('|');
 const svcDone=()=>S.services.length>0&&S.svcConfirmed!=null;
 const trDone=()=>S.trConfirmed!=null;
-const dtDone=()=>!!S.time;
+const dtDone=()=>!!S.time&&!!S.dtConfirmed;
 const allDone=()=>svcDone()&&trDone()&&dtDone();
-function missing(){const m=[];if(S.existing&&!S.choice)m.push('choice');if(!svcDone())m.push('services');if(!trDone())m.push('transport');if(!dtDone())m.push('time');return m;}
-function stillText(){const m=missing();if(!m.length)return'';return m.length===1?'1 step left: '+({choice:'choose overwrite or second appointment',services:'confirm services',transport:'confirm transport',time:'pick a time'}[m[0]]):'Still needed: '+m.map(x=>x==='choice'?'overwrite or second':x).join(', ');}
+function missing(){const m=[];if(S.existing&&!S.choice)m.push('choice');if(!svcDone())m.push('services');if(!trDone())m.push('transport');if(!S.time)m.push('time');else if(!S.dtConfirmed)m.push('dtconfirm');return m;}
+function stillText(){const m=missing();if(!m.length)return'';return m.length===1?'1 step left: '+({choice:'choose overwrite or second appointment',services:'confirm services',transport:'confirm transport',time:'pick a time',dtconfirm:'confirm date and time'}[m[0]]):'Still needed: '+m.map(x=>({choice:'overwrite or second',dtconfirm:'confirm date and time'}[x]||x)).join(', ');}
 function stepState(k){
   const done={svc:svcDone(),tr:trDone(),dt:dtDone()}[k];
   if(done)return['done','Done'];
   if(S.flagged[k]||(k==='dt'&&S.msg&&S.msg.type==='err'))return['error',k==='dt'&&S.msg&&S.msg.type==='err'?'Pick a new time':'Needs attention'];
   if(k==='svc')return['current',S.services.length?'Needs confirm':'Up next'];
   if(k==='tr')return svcDone()?['current','Needs confirm']:['todo',S.trTouched?'In progress':'Not yet'];
-  if(k==='dt')return svcDone()?['current','Pick a time']:[S.prefBlock||S.day?'todo':'todo',S.day?'Preference noted':'Not yet'];
+  if(k==='dt')return svcDone()?['current',S.time?'Needs confirm':'Pick a time']:[S.prefBlock||S.day?'todo':'todo',S.day?'Preference noted':'Not yet'];
 }
 function hasWork(){return S.services.length||S.day||S.trTouched;}
 
@@ -442,8 +438,7 @@ function render(){
   const app=$('#app');syncHash();
   if(S.view==='ledger'){app.innerHTML=ledgerView()+toastView();const i=$('#ls');if(i&&L._focus){i.focus();i.setSelectionRange(i.value.length,i.value.length);L._focus=false;}return;}
   app.innerHTML=headerView()+`<div class="page">${trackerView()}${bannerView()}
-  <div class="cols dp"><div class="col">${LAYOUT==='left'?`<div class="dp-row"><div class="dp-left"><div class="dp-stack">${svcView()}${trView()}</div>${reviewView()}</div>${dtView()}</div>`:LAYOUT==='right'?`<div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div><div class="dp-left dp-joined">${dtView()}${reviewView()}</div></div>`:`<div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div>${dtView()}</div>${reviewView()}`}</div><div class="col dp-hidden"></div></div></div>
-  ${layoutSwitch()}
+  <div class="cols dp"><div class="col"><div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div><div class="dp-left dp-joined">${dtView()}${reviewView()}</div></div></div><div class="col dp-hidden"></div></div></div>
   ${stickyBar()}${modalView()}${toastView()}`;
   const q=$('#q');if(q&&S._focusQ){q.focus();q.setSelectionRange(q.value.length,q.value.length);S._focusQ=false;}
 }
@@ -532,7 +527,7 @@ function dtView(){
       right=`<div><div class="tlabel">${dateLabel(S.day)}, open times for a ${dur(mins())} visit</div><div class="times">${sl.map(s=>`<button class="slot ${S.time===s.t?'sel':''} ${S.prefBlock&&BLOCK[S.prefBlock].includes(s.t)&&s.ok?'inpref':''}" ${s.ok?`data-a="time" data-v="${s.t}"`:'disabled'} title="${s.why||(s.ok?'Open':'Time not available')}">${s.t}</button>`).join('')}</div>
       ${S.prefBlock?`<p class="note" style="margin-top:10px">Dashed times match their ${S.prefBlock.toLowerCase()} preference.</p>`:''}</div>`;
     }
-    b+=`<div class="sbody">${flag?msg('err','Pick a time to finish.'):''}<div class="dt">${cal}${right}</div>${S.msg&&S.msg.where==='dt'?msg(S.msg.type,S.msg.text,S.msg.link):''}</div>`;
+    b+=`<div class="sbody">${flag?msg('err',S.time?'Confirm the date and time to finish.':'Pick a time to finish.'):''}<div class="dt">${cal}${right}</div>${S.msg&&S.msg.where==='dt'?msg(S.msg.type,S.msg.text,S.msg.link):''}<div class="foot"><button class="btn" data-a="cfdt" ${S.time?'':'disabled'}>${S.dtConfirmed?'Done':'Confirm date and time'}</button></div></div>`;
   } else if(S.time){b+=`<div class="summary">${dateLabel(S.day)}, ${S.time} ${ampm(S.time)}</div>`;}
   const chip=S.msg&&S.msg.type==='err'&&S.msg.where==='dt'?'<span class="chip red">Time not available</span>':'';
   return `<section id="sec-dt" class="card ${flag?'flag':''} ${S.open.dt?'':'closed'}" ${S.open.dt?'':'data-a="toggle" data-k="dt"'}>${head('dt',3,'Date and time',chip)}${b}</section>`;}
@@ -607,10 +602,11 @@ document.addEventListener('click',e=>{
     case 'day': S.day=+t.dataset.d;if(S.time&&!slotsFor(S.day).find(s=>s.t===S.time&&s.ok))S.time=null;if(S.msg&&S.msg.where==='dt')S.msg=null;break;
     case 'pref': S.prefBlock=S.prefBlock===t.dataset.v?null:t.dataset.v;break;
     case 'time': S.time=t.dataset.v;clearFlag('dt');S.msg=null;break;
+    case 'cfdt': if(S.time){S.dtConfirmed=true;S.open.dt=false;clearFlag('dt');} break;
     case 'goto':{const k=t.dataset.k;S.open[k]=true;S.panel=false;render();scrollTo(k);return;}
     case 'panel': S.panel=!S.panel;break;
     case 'update':
-      if(!allDone()){S.flagged={};for(const m of missing())S.flagged[{choice:'bn',services:'svc',transport:'tr',time:'dt'}[m]]=true;
+      if(!allDone()){S.flagged={};for(const m of missing())S.flagged[{choice:'bn',services:'svc',transport:'tr',time:'dt',dtconfirm:'dt'}[m]]=true;
         for(const k of Object.keys(S.flagged))S.open[k]=true;S.panel=false;render();scrollTo(Object.keys(S.flagged)[0]);return;}
       {undoSnap={S:JSON.parse(JSON.stringify(S)),rows:JSON.parse(JSON.stringify(L.rows))};
       const row={id:'a'+Date.now(),custId:S.cust?S.cust.id:'c1',date:`10/${String(S.day).padStart(2,'0')}/2026`,day:S.day,slot:S.time,time:`${S.time} ${ampm(S.time)}`,name:'Ruth Thomson',vehicle:S.vehicle,status:'Scheduled',phone:'+13234205247',concerns:S.services.length+(S.services.length===1?' Service':' Services'),svc:JSON.parse(JSON.stringify(S.services)),transport:S.transport,team:S.team,advisor:S.advisor};
@@ -630,7 +626,6 @@ document.addEventListener('click',e=>{
     case 'draft': {S=fresh();toast('Draft saved for Ruth Thomson.');break;}
     case 'send': S.send[t.dataset.k]=t.checked;return;
     case 'choice': S.choice=t.value;clearFlag('bn');break;
-    case 'layout': LAYOUT=t.dataset.v;try{localStorage.setItem('layout',LAYOUT)}catch(e){};break;
     case 'asnew': S.mode='new';S.choice='second';if(S.time===S.exSlot&&S.day===S.exDay)S.time=null;break;
     case 'pickcust': L.cust=t.dataset.c;L.open=false;L.hint=false;L.newVeh=null;break;
     case 'closecust': if(e.target.closest('[data-stop]')&&!e.target.closest('.iconbtn'))return; L.cust=null;break;
@@ -660,9 +655,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(S.modal){S.modal=null;render();}else if(S.panel){S.panel=false;render();}else if(S.menuOpen){S.menuOpen=false;render();}}
   if(e.key==='Enter'&&e.target.id==='q'){const b=document.querySelector('.menu button');if(b)b.click();}
 });
-// ---------- layout variants ----------
-let LAYOUT=(()=>{try{const q=new URLSearchParams(location.search).get('layout');if(['left','right','below'].includes(q))return q;return localStorage.getItem('layout')||'left';}catch(e){return 'left';}})();
-function layoutSwitch(){return `<div class="lswitch" role="group" aria-label="Layout variant">Review<button class="${LAYOUT==='left'?'on':''}" data-a="layout" data-v="left">Left</button><button class="${LAYOUT==='right'?'on':''}" data-a="layout" data-v="right">Under calendar</button><button class="${LAYOUT==='below'?'on':''}" data-a="layout" data-v="below">Below</button></div>`;}
 // ---------- URL routing ----------
 const slug=v=>v.name.split(' ')[1].toLowerCase();
 function findVeh(sl){for(const c of CUSTOMERS)for(const v of c.vehicles)if(!v.inactive&&slug(v)===sl)return[c,v];return[CUSTOMERS[0],CUSTOMERS[0].vehicles[0]];}
