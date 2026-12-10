@@ -421,8 +421,8 @@ function slotsFor(day){
 }
 const svcKey=()=>S.services.map(s=>s.id).sort().join(',');
 const trKey=()=>[S.transport,S.team,S.advisor].join('|');
-const svcDone=()=>S.services.length>0&&S.svcConfirmed===svcKey();
-const trDone=()=>S.trConfirmed===trKey();
+const svcDone=()=>S.services.length>0&&S.svcConfirmed!=null;
+const trDone=()=>S.trConfirmed!=null;
 const dtDone=()=>!!S.time;
 const allDone=()=>svcDone()&&trDone()&&dtDone();
 function missing(){const m=[];if(S.existing&&!S.choice)m.push('choice');if(!svcDone())m.push('services');if(!trDone())m.push('transport');if(!dtDone())m.push('time');return m;}
@@ -483,7 +483,7 @@ function svcView(){
     ${factoryView()}
     
     ${flag?msg('err','Add at least one service and confirm it.'):''}
-    <div class="foot"><button class="btn" data-a="cfsvc" ${S.services.length?'':'disabled'}>Confirm services</button></div></div>`;
+    <div class="foot"><button class="btn" data-a="cfsvc" ${S.services.length?'':'disabled'}>${S.svcConfirmed!=null?'Done':'Confirm services'}</button></div></div>`;
   } else if(S.services.length){b+=`<div class="summary">${S.services.map(s=>s.name).join(', ')}, ${dur(mins())}, Customer pay</div>`;}
   return `<section id="sec-svc" class="card ${flag?'flag':''} ${S.open.svc?'':'closed'}" ${S.open.svc?'':'data-a="toggle" data-k="svc"'}>${head('svc',1,'Services')}${b}</section>`;}
 function factoryView(){
@@ -505,7 +505,7 @@ function trView(){
     ${S.msg&&S.msg.where==='tr'?msg(S.msg.type,S.msg.text,S.msg.link):''}
     <div class="row2" style="margin-top:12px"><div class="field"><label>Team *</label><select data-a="team">${['Team A','Team B','Express'].map(t=>`<option ${S.team===t?'selected':''}>${t}</option>`).join('')}</select></div>
     <div class="field"><label>Advisor *</label><select data-a="adv">${['Alex Kim','Jordan Lee','Sam Ortiz'].map(t=>`<option value="${t}" ${S.advisor===t?'selected':''}>${t}${t==='Alex Kim'?' (last visit)':''}</option>`).join('')}</select></div></div>
-    <div class="foot"><button class="btn" data-a="cftr">Confirm transport</button></div></div>`;
+    <div class="foot"><button class="btn" data-a="cftr">${S.trConfirmed!=null?'Done':'Confirm transport'}</button></div></div>`;
   } else {
     b+=`<div class="summary">${trDone()?`${S.transport}, ${S.team}, ${S.advisor}`:`${S.transport} (last visit). ${svcDone()?'Confirm or change it.':'Team and advisor fill in after a service.'}`}</div>`;
   }
