@@ -66,6 +66,19 @@ button{font:inherit;cursor:pointer}
 
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .col{display:flex;flex-direction:column;gap:16px}
+.cols>.col:first-child{gap:0}
+/* DesignPin #3 */
+.cols.dp{gap:8px;width:100%;grid-template-columns:1fr}
+.cols.dp>.col:first-child{gap:8px;width:100%}
+.dp-hidden{display:none}
+.dp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start;width:100%}
+.dp-stack{display:flex;flex-direction:column;gap:0;min-width:0}
+.dp-stack>#sec-svc,.dp-stack>#sec-tr{width:100%}
+.dp-stack>#sec-svc{border-radius:8px 8px 0 0;border-bottom:0}
+.dp-stack>#sec-tr{border-radius:0 0 8px 8px}
+.dp-row>#sec-dt,.cols.dp #sec-rv{width:100%;min-width:0}
+.dp-left{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dp-joined{gap:0}.dp-joined>#sec-dt{border-radius:8px 8px 0 0;border-bottom:0}.dp-joined>#sec-rv{border-radius:0 0 8px 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:16px;transition:border-color .2s,box-shadow .2s}
 .card.quiet{background:#fafbfc;box-shadow:none}
 .card.quiet .shead h2{color:var(--muted)}
@@ -83,6 +96,7 @@ button{font:inherit;cursor:pointer}
 .over{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 .over:first-child{margin-top:0}
 .note{font-size:12px;color:var(--muted)}
+.note.box{padding:8px;border:1px dashed var(--muted);border-radius:8px}
 
 /* fields */
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -251,7 +265,7 @@ button{font:inherit;cursor:pointer}
 .nsent{background:#fdecec;color:#c0392b;border-radius:4px;padding:2px 6px;font-size:13px}
 .sendb{background:var(--brand);color:#fff;border:0;border-radius:6px;padding:4px 10px;letter-spacing:.06em;margin-left:16px}
 .stsel{background:#eceef1;border-radius:4px;padding:6px 10px;display:flex;justify-content:space-between;min-width:180px}
-@media (max-width:1000px){.chead{flex-wrap:wrap}.cact{margin-left:0;order:3;width:100%}.cact button{flex:1;justify-content:center}.chead .iconbtn{margin-left:auto}.appt{grid-template-columns:1fr}.appt .when{border-right:0;padding-right:0}.prow{grid-template-columns:1fr;gap:4px}.cbody,.cfoot,.chead{padding-left:16px;padding-right:16px}.cfoot .field{min-width:0;width:100%}.cfoot .btn{width:100%}.top{position:sticky}.page{padding-top:16px!important}.barsum{display:none}.barin{justify-content:space-between}.barin .btn{flex:1}.lg-nav{overflow-x:auto}.lmeta{flex-wrap:wrap;gap:8px 16px}.lg-main{overflow:hidden}.lg-body{grid-template-columns:1fr}.lg-side{display:none}.lsearch{width:100%}.ldrop{width:calc(100vw - 32px);max-width:none}.lveh{grid-template-columns:1fr}.lg-top .lg-pill,.lg-avail{display:none}}
+@media (max-width:1000px){.dp-row{grid-template-columns:1fr}.chead{flex-wrap:wrap}.cact{margin-left:0;order:3;width:100%}.cact button{flex:1;justify-content:center}.chead .iconbtn{margin-left:auto}.appt{grid-template-columns:1fr}.appt .when{border-right:0;padding-right:0}.prow{grid-template-columns:1fr;gap:4px}.cbody,.cfoot,.chead{padding-left:16px;padding-right:16px}.cfoot .field{min-width:0;width:100%}.cfoot .btn{width:100%}.top{position:sticky}.page{padding-top:16px!important}.barsum{display:none}.barin{justify-content:space-between}.barin .btn{flex:1}.lg-nav{overflow-x:auto}.lmeta{flex-wrap:wrap;gap:8px 16px}.lg-main{overflow:hidden}.lg-body{grid-template-columns:1fr}.lg-side{display:none}.lsearch{width:100%}.ldrop{width:calc(100vw - 32px);max-width:none}.lveh{grid-template-columns:1fr}.lg-top .lg-pill,.lg-avail{display:none}}
 
 /* ---------- customer panel ---------- */
 .cwrap{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:24px}
@@ -353,7 +367,7 @@ function openScheduler(c,v,mode,row){
   const ex=row||L.rows.find(r=>r.vehicle===v.name);S.existing=!!ex;
   if(ex){S.exId=ex.id;S.exLabel=`${dateLabel(ex.day)}, ${ex.time}`;S.exDay=ex.day;S.exSlot=ex.slot;}
   S.choice=S.mode==='update'?'overwrite':S.mode==='new'&&ex?'second':null;
-  if(S.mode==='update'){S.services=JSON.parse(JSON.stringify(ex.svc));S.svcConfirmed=svcKey();S.transport=ex.transport;S.team=ex.team;S.advisor=ex.advisor;S.trConfirmed=trKey();S.day=ex.day;S.time=ex.slot;S.open={svc:false,tr:false,dt:true};}
+  if(S.mode==='update'){S.services=JSON.parse(JSON.stringify(ex.svc));S.svcConfirmed=svcKey();S.transport=ex.transport;S.team=ex.team;S.advisor=ex.advisor;S.trConfirmed=trKey();S.day=ex.day;S.time=ex.slot;S.dtConfirmed=true;S.open={svc:true,tr:true,dt:true};}
   L.q='';L.open=false;L.hint=false;L.cust=null;window.scrollTo(0,0);}
 
 
@@ -403,19 +417,19 @@ function slotsFor(day){
 }
 const svcKey=()=>S.services.map(s=>s.id).sort().join(',');
 const trKey=()=>[S.transport,S.team,S.advisor].join('|');
-const svcDone=()=>S.services.length>0&&S.svcConfirmed===svcKey();
-const trDone=()=>S.trConfirmed===trKey();
-const dtDone=()=>!!S.time;
+const svcDone=()=>S.services.length>0&&S.svcConfirmed!=null;
+const trDone=()=>S.trConfirmed!=null;
+const dtDone=()=>!!S.time&&!!S.dtConfirmed;
 const allDone=()=>svcDone()&&trDone()&&dtDone();
-function missing(){const m=[];if(S.existing&&!S.choice)m.push('choice');if(!svcDone())m.push('services');if(!trDone())m.push('transport');if(!dtDone())m.push('time');return m;}
-function stillText(){const m=missing();if(!m.length)return'';return m.length===1?'1 step left: '+({choice:'choose overwrite or second appointment',services:'confirm services',transport:'confirm transport',time:'pick a time'}[m[0]]):'Still needed: '+m.map(x=>x==='choice'?'overwrite or second':x).join(', ');}
+function missing(){const m=[];if(S.existing&&!S.choice)m.push('choice');if(!svcDone())m.push('services');if(!trDone())m.push('transport');if(!S.time)m.push('time');else if(!S.dtConfirmed)m.push('dtconfirm');return m;}
+function stillText(){const m=missing();if(!m.length)return'';return m.length===1?'1 step left: '+({choice:'choose overwrite or second appointment',services:'confirm services',transport:'confirm transport',time:'pick a time',dtconfirm:'confirm date and time'}[m[0]]):'Still needed: '+m.map(x=>({choice:'overwrite or second',dtconfirm:'confirm date and time'}[x]||x)).join(', ');}
 function stepState(k){
   const done={svc:svcDone(),tr:trDone(),dt:dtDone()}[k];
   if(done)return['done','Done'];
   if(S.flagged[k]||(k==='dt'&&S.msg&&S.msg.type==='err'))return['error',k==='dt'&&S.msg&&S.msg.type==='err'?'Pick a new time':'Needs attention'];
-  if(k==='svc')return['current',S.services.length?'Needs confirm':'Up next'];
-  if(k==='tr')return svcDone()?['current','Needs confirm']:['todo',S.trTouched?'In progress':'Not yet'];
-  if(k==='dt')return svcDone()?['current','Pick a time']:[S.prefBlock||S.day?'todo':'todo',S.day?'Preference noted':'Not yet'];
+  if(k==='svc')return['current',S.services.length?'Confirm':'Up next'];
+  if(k==='tr')return svcDone()?['current','Confirm']:['todo',S.trTouched?'In progress':'Not yet'];
+  if(k==='dt')return svcDone()?['current',S.time?'Confirm':'Pick a time']:[S.prefBlock||S.day?'todo':'todo',S.day?'Preference noted':'Not yet'];
 }
 function hasWork(){return S.services.length||S.day||S.trTouched;}
 
@@ -424,7 +438,7 @@ function render(){
   const app=$('#app');syncHash();
   if(S.view==='ledger'){app.innerHTML=ledgerView()+toastView();const i=$('#ls');if(i&&L._focus){i.focus();i.setSelectionRange(i.value.length,i.value.length);L._focus=false;}return;}
   app.innerHTML=headerView()+`<div class="page">${trackerView()}${bannerView()}
-  <div class="cols"><div class="col">${svcView()}${trView()}${reviewView()}</div><div class="col">${dtView()}</div></div></div>
+  <div class="cols dp"><div class="col"><div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div><div class="dp-left dp-joined">${dtView()}${reviewView()}</div></div></div><div class="col dp-hidden"></div></div></div>
   ${stickyBar()}${modalView()}${toastView()}`;
   const q=$('#q');if(q&&S._focusQ){q.focus();q.setSelectionRange(q.value.length,q.value.length);S._focusQ=false;}
 }
@@ -459,17 +473,17 @@ function svcView(){
     ${S.menuOpen?`<div class="menu">${matches.length?matches.map(c=>`<button data-a="add" data-id="${c.id}">${c.name}<span>${dur(c.mins)}</span></button>`).join(''):'<div class="note" style="padding:8px 10px">No matching services</div>'}</div>`:''}</div>
     <div class="field"><label>Mileage *</label><input id="mi" inputmode="numeric" placeholder="e.g. 40,000" value="${esc(S.mileage)}" data-a="mi"><div class="note" style="margin-top:4px">Ask for a best guess to load the factory menu.</div></div></div>
     <div class="over">Selected (${S.services.length})</div>
-    ${S.services.length?S.services.map(s=>`<div class="svc"><span class="name">${s.name}</span><span class="meta">${dur(s.mins)}, Customer pay</span><span class="added">✓ Added</span><button class="x" data-a="rm" data-id="${s.id}" aria-label="Remove">✕</button></div>`).join(''):'<div class="note">Nothing added yet. Each service shows how long it takes.</div>'}
+    ${S.services.length?S.services.map(s=>`<div class="svc"><span class="name">${s.name}</span><span class="meta">${dur(s.mins)}, Customer pay</span><span class="added">✓ Added</span><button class="x" data-a="rm" data-id="${s.id}" aria-label="Remove">✕</button></div>`).join(''):'<div class="note box">Nothing added yet. Each service shows how long it takes.</div>'}
     <div class="over">Factory menu</div>
     ${factoryView()}
     
     ${flag?msg('err','Add at least one service and confirm it.'):''}
-    <div class="foot"><button class="btn" data-a="cfsvc" ${S.services.length?'':'disabled'}>Confirm services</button></div></div>`;
+    <div class="foot"><button class="btn" data-a="cfsvc" ${S.services.length?'':'disabled'}>${S.svcConfirmed!=null?'Done':'Confirm services'}</button></div></div>`;
   } else if(S.services.length){b+=`<div class="summary">${S.services.map(s=>s.name).join(', ')}, ${dur(mins())}, Customer pay</div>`;}
   return `<section id="sec-svc" class="card ${flag?'flag':''} ${S.open.svc?'':'closed'}" ${S.open.svc?'':'data-a="toggle" data-k="svc"'}>${head('svc',1,'Services')}${b}</section>`;}
 function factoryView(){
   const m=parseInt(String(S.mileage).replace(/\D/g,''));
-  if(!m)return'<div class="note">Add mileage to see the factory menu for this car.</div>';
+  if(!m)return'<div class="note box">Add mileage to see mileage-based services</div>';
   const step=Math.round(m/10000)*10000||10000;
   const item={id:'f'+step,name:step.toLocaleString()+' mi service',mins:step%40000===0?120:75};
   const has=S.services.find(s=>s.id===item.id);
@@ -486,7 +500,7 @@ function trView(){
     ${S.msg&&S.msg.where==='tr'?msg(S.msg.type,S.msg.text,S.msg.link):''}
     <div class="row2" style="margin-top:12px"><div class="field"><label>Team *</label><select data-a="team">${['Team A','Team B','Express'].map(t=>`<option ${S.team===t?'selected':''}>${t}</option>`).join('')}</select></div>
     <div class="field"><label>Advisor *</label><select data-a="adv">${['Alex Kim','Jordan Lee','Sam Ortiz'].map(t=>`<option value="${t}" ${S.advisor===t?'selected':''}>${t}${t==='Alex Kim'?' (last visit)':''}</option>`).join('')}</select></div></div>
-    <div class="foot"><button class="btn" data-a="cftr">Confirm transport</button></div></div>`;
+    <div class="foot"><button class="btn" data-a="cftr">${S.trConfirmed!=null?'Done':'Confirm transport'}</button></div></div>`;
   } else {
     b+=`<div class="summary">${trDone()?`${S.transport}, ${S.team}, ${S.advisor}`:`${S.transport} (last visit). ${svcDone()?'Confirm or change it.':'Team and advisor fill in after a service.'}`}</div>`;
   }
@@ -513,7 +527,7 @@ function dtView(){
       right=`<div><div class="tlabel">${dateLabel(S.day)}, open times for a ${dur(mins())} visit</div><div class="times">${sl.map(s=>`<button class="slot ${S.time===s.t?'sel':''} ${S.prefBlock&&BLOCK[S.prefBlock].includes(s.t)&&s.ok?'inpref':''}" ${s.ok?`data-a="time" data-v="${s.t}"`:'disabled'} title="${s.why||(s.ok?'Open':'Time not available')}">${s.t}</button>`).join('')}</div>
       ${S.prefBlock?`<p class="note" style="margin-top:10px">Dashed times match their ${S.prefBlock.toLowerCase()} preference.</p>`:''}</div>`;
     }
-    b+=`<div class="sbody">${flag?msg('err','Pick a time to finish.'):''}<div class="dt">${cal}${right}</div>${S.msg&&S.msg.where==='dt'?msg(S.msg.type,S.msg.text,S.msg.link):''}</div>`;
+    b+=`<div class="sbody">${flag?msg('err',S.time?'Confirm the date and time to finish.':'Pick a time to finish.'):''}<div class="dt">${cal}${right}</div>${S.msg&&S.msg.where==='dt'?msg(S.msg.type,S.msg.text,S.msg.link):''}<div class="foot"><button class="btn" data-a="cfdt" ${S.time?'':'disabled'}>${S.dtConfirmed?'Done':'Confirm date and time'}</button></div></div>`;
   } else if(S.time){b+=`<div class="summary">${dateLabel(S.day)}, ${S.time} ${ampm(S.time)}</div>`;}
   const chip=S.msg&&S.msg.type==='err'&&S.msg.where==='dt'?'<span class="chip red">Time not available</span>':'';
   return `<section id="sec-dt" class="card ${flag?'flag':''} ${S.open.dt?'':'closed'}" ${S.open.dt?'':'data-a="toggle" data-k="dt"'}>${head('dt',3,'Date and time',chip)}${b}</section>`;}
@@ -588,10 +602,11 @@ document.addEventListener('click',e=>{
     case 'day': S.day=+t.dataset.d;if(S.time&&!slotsFor(S.day).find(s=>s.t===S.time&&s.ok))S.time=null;if(S.msg&&S.msg.where==='dt')S.msg=null;break;
     case 'pref': S.prefBlock=S.prefBlock===t.dataset.v?null:t.dataset.v;break;
     case 'time': S.time=t.dataset.v;clearFlag('dt');S.msg=null;break;
+    case 'cfdt': if(S.time){S.dtConfirmed=true;S.open.dt=false;clearFlag('dt');} break;
     case 'goto':{const k=t.dataset.k;S.open[k]=true;S.panel=false;render();scrollTo(k);return;}
     case 'panel': S.panel=!S.panel;break;
     case 'update':
-      if(!allDone()){S.flagged={};for(const m of missing())S.flagged[{choice:'bn',services:'svc',transport:'tr',time:'dt'}[m]]=true;
+      if(!allDone()){S.flagged={};for(const m of missing())S.flagged[{choice:'bn',services:'svc',transport:'tr',time:'dt',dtconfirm:'dt'}[m]]=true;
         for(const k of Object.keys(S.flagged))S.open[k]=true;S.panel=false;render();scrollTo(Object.keys(S.flagged)[0]);return;}
       {undoSnap={S:JSON.parse(JSON.stringify(S)),rows:JSON.parse(JSON.stringify(L.rows))};
       const row={id:'a'+Date.now(),custId:S.cust?S.cust.id:'c1',date:`10/${String(S.day).padStart(2,'0')}/2026`,day:S.day,slot:S.time,time:`${S.time} ${ampm(S.time)}`,name:'Ruth Thomson',vehicle:S.vehicle,status:'Scheduled',phone:'+13234205247',concerns:S.services.length+(S.services.length===1?' Service':' Services'),svc:JSON.parse(JSON.stringify(S.services)),transport:S.transport,team:S.team,advisor:S.advisor};
