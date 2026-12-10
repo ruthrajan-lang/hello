@@ -367,7 +367,7 @@ function openScheduler(c,v,mode,row){
   const ex=row||L.rows.find(r=>r.vehicle===v.name);S.existing=!!ex;
   if(ex){S.exId=ex.id;S.exLabel=`${dateLabel(ex.day)}, ${ex.time}`;S.exDay=ex.day;S.exSlot=ex.slot;}
   S.choice=S.mode==='update'?'overwrite':S.mode==='new'&&ex?'second':null;
-  if(S.mode==='update'){S.services=JSON.parse(JSON.stringify(ex.svc));S.svcConfirmed=svcKey();S.transport=ex.transport;S.team=ex.team;S.advisor=ex.advisor;S.trConfirmed=trKey();S.day=ex.day;S.time=ex.slot;S.dtConfirmed=true;S.open={svc:false,tr:false,dt:true};}
+  if(S.mode==='update'){S.services=JSON.parse(JSON.stringify(ex.svc));S.svcConfirmed=svcKey();S.transport=ex.transport;S.team=ex.team;S.advisor=ex.advisor;S.trConfirmed=trKey();S.day=ex.day;S.time=ex.slot;S.dtConfirmed=true;S.open={svc:true,tr:true,dt:true};}
   L.q='';L.open=false;L.hint=false;L.cust=null;window.scrollTo(0,0);}
 
 
