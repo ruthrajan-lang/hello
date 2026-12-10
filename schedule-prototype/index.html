@@ -66,6 +66,7 @@ button{font:inherit;cursor:pointer}
 
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .col{display:flex;flex-direction:column;gap:16px}
+.cols>.col:first-child{gap:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:16px;transition:border-color .2s,box-shadow .2s}
 .card.quiet{background:#fafbfc;box-shadow:none}
 .card.quiet .shead h2{color:var(--muted)}
