@@ -499,7 +499,7 @@ function dtView(){
     let right='';
     if(!svcDone()){
       right=`<div><div class="tlabel">Preferred time</div><div class="pchips">${Object.keys(BLOCK).map(k=>`<button class="pchip ${S.prefBlock===k?'sel':''}" data-a="pref" data-v="${k}">${k}</button>`).join('')}</div>
-      <p class="note" style="margin-top:12px">${S.day||S.prefBlock?`Noted: ${S.day?dateLabel(S.day):'any day'}${S.prefBlock?', '+S.prefBlock.toLowerCase():''}. `:''}Exact times show once services are confirmed, since they set how long the visit takes.</p></div>`;
+      <p class="note" style="margin-top:12px">${S.day||S.prefBlock?`Noted: ${S.day?dateLabel(S.day):'any day'}${S.prefBlock?', '+S.prefBlock.toLowerCase():''}. `:''}Exact times show once services are confirmed.</p></div>`;
     } else if(!S.day){
       right=`<div><div class="tlabel">Pick a day</div><p class="note">Open times for a ${dur(mins())} visit show here.</p></div>`;
     } else {
