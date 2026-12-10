@@ -149,7 +149,7 @@ button{font:inherit;cursor:pointer}
 .chev{display:inline-grid;place-items:center;width:24px;height:24px;color:var(--brand);transition:transform .2s}
 .chev.up{transform:rotate(180deg)}
 .card.closed{cursor:pointer}.card.closed:hover{border-color:var(--brand)}
-.card.review{margin-top:16px}
+
 .rfoot{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}.rfoot .sendrow{margin:0}.barin .sendrow{margin:0}.rfoot .msg{margin:0}
 .barsum{flex:1;color:var(--muted);font-size:13px;line-height:1.4;white-space:pre-line}
 .barin .msg{margin:0}
@@ -418,7 +418,7 @@ function render(){
   const app=$('#app');
   if(S.view==='ledger'){app.innerHTML=ledgerView()+toastView();const i=$('#ls');if(i&&L._focus){i.focus();i.setSelectionRange(i.value.length,i.value.length);L._focus=false;}return;}
   app.innerHTML=headerView()+`<div class="page">${trackerView()}${bannerView()}
-  <div class="cols"><div class="col">${svcView()}${trView()}</div><div class="col">${dtView()}</div></div>${reviewView()}</div>
+  <div class="cols"><div class="col">${svcView()}${trView()}${reviewView()}</div><div class="col">${dtView()}</div></div></div>
   ${stickyBar()}${modalView()}${toastView()}`;
   const q=$('#q');if(q&&S._focusQ){q.focus();q.setSelectionRange(q.value.length,q.value.length);S._focusQ=false;}
 }
@@ -528,7 +528,7 @@ function reviewView(){
     ['Transport',`${S.transport}, ${S.team}, ${S.advisor}`,trDone(),'tr'],
     ['Time',S.time?`${dateLabel(S.day)}, ${S.time} ${ampm(S.time)}`:'',dtDone(),'dt']];
   const st=stillText();const flagged=Object.keys(S.flagged).length&&st;
-  return `<section id="sec-rv" class="card review"><div class="shead" style="cursor:default"><span class="num ${allDone()?'ok':''}">${allDone()?'✓':4}</span><h2>Review and schedule</h2></div>
+  return `<section id="sec-rv" class="card review"><div class="shead" style="cursor:default"><span class="num ${allDone()?'ok':''}">${allDone()?'✓':4}</span><h2>Review</h2></div>
   <div style="margin-top:8px">${rows.map(([k,v,ok,key])=>`<div class="rrow ${ok?'':'missing'}"><span class="k">${k}</span><span class="v">${ok?esc(v):(v?esc(v)+' (not confirmed)':'Not picked yet')}</span><button class="link" data-a="goto" data-k="${key}">Edit</button></div>`).join('')}</div>
   ${S.existing?`<p class="note" style="margin-top:10px">ⓘ ${S.choice==='overwrite'?'Overwrites '+S.exLabel+'.':S.choice==='second'?'Keeps '+S.exLabel+' and adds this as a second appointment.':'Choose whether this overwrites '+S.exLabel+' or is a second appointment.'}</p>`:''}
   </section>`;}
