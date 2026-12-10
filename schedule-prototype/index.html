@@ -78,6 +78,7 @@ button{font:inherit;cursor:pointer}
 .dp-stack>#sec-tr{border-radius:0 0 8px 8px}
 .dp-row>#sec-dt,.cols.dp #sec-rv{width:100%;min-width:0}
 .dp-left{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dp-joined{gap:0}.dp-joined>#sec-dt{border-radius:8px 8px 0 0;border-bottom:0}.dp-joined>#sec-rv{border-radius:0 0 8px 8px}
 .lswitch{position:fixed;left:24px;bottom:96px;z-index:16;display:flex;align-items:center;gap:6px;background:#1f2933;color:#fff;border-radius:999px;padding:4px 4px 4px 12px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .lswitch button{border:0;border-radius:999px;padding:5px 10px;background:none;color:#cbd2d9;font-size:12px}
 .lswitch button.on{background:#fff;color:#1f2933;font-weight:700}
@@ -441,7 +442,7 @@ function render(){
   const app=$('#app');syncHash();
   if(S.view==='ledger'){app.innerHTML=ledgerView()+toastView();const i=$('#ls');if(i&&L._focus){i.focus();i.setSelectionRange(i.value.length,i.value.length);L._focus=false;}return;}
   app.innerHTML=headerView()+`<div class="page">${trackerView()}${bannerView()}
-  <div class="cols dp"><div class="col">${LAYOUT==='left'?`<div class="dp-row"><div class="dp-left"><div class="dp-stack">${svcView()}${trView()}</div>${reviewView()}</div>${dtView()}</div>`:LAYOUT==='right'?`<div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div><div class="dp-left">${dtView()}${reviewView()}</div></div>`:`<div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div>${dtView()}</div>${reviewView()}`}</div><div class="col dp-hidden"></div></div></div>
+  <div class="cols dp"><div class="col">${LAYOUT==='left'?`<div class="dp-row"><div class="dp-left"><div class="dp-stack">${svcView()}${trView()}</div>${reviewView()}</div>${dtView()}</div>`:LAYOUT==='right'?`<div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div><div class="dp-left dp-joined">${dtView()}${reviewView()}</div></div>`:`<div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div>${dtView()}</div>${reviewView()}`}</div><div class="col dp-hidden"></div></div></div>
   ${layoutSwitch()}
   ${stickyBar()}${modalView()}${toastView()}`;
   const q=$('#q');if(q&&S._focusQ){q.focus();q.setSelectionRange(q.value.length,q.value.length);S._focusQ=false;}
