@@ -88,6 +88,10 @@ button{font:inherit;cursor:pointer}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .field input,.field select{width:100%;font:inherit;padding:8px 10px;border:1px solid #9aa5b1;border-radius:6px;background:#fff;color:var(--ink)}
+.field select{appearance:none;-webkit-appearance:none;padding-right:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231f2933' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.calnav{border:0;background:none;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--ink);padding:0}
+.calnav:hover{background:var(--bg)}
+.calnav .ms{font-size:20px}
 .field input:focus,.field select:focus{outline:2px solid var(--brand-50);border-color:var(--brand)}
 .combo{position:relative}
 .menu{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);z-index:3;max-height:220px;overflow:auto}
@@ -112,7 +116,7 @@ button{font:inherit;cursor:pointer}
 
 /* calendar */
 .dt{display:grid;grid-template-columns:auto 1fr;gap:20px}
-.calhead{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}
+.calhead{display:flex;align-items:center;gap:6px;font-weight:700;margin-bottom:6px}
 .cal{display:grid;grid-template-columns:repeat(7,34px);gap:4px}
 .cal .dow{font-size:11px;color:var(--muted);text-align:center;padding:4px 0}
 .day{height:32px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:13px;position:relative}
@@ -491,7 +495,7 @@ function dtView(){
   const flag=S.flagged.dt&&!dtDone();
   let b='';
   if(S.open.dt){
-    let cal='<div><div class="calhead">‹ October 2026 ›</div><div class="cal">'+DOW.map(d=>`<div class="dow">${d[0]}</div>`).join('');
+    let cal='<div><div class="calhead"><button class="calnav" aria-label="Previous month"><span class="ms">chevron_left</span></button><span>October 2026</span><button class="calnav" aria-label="Next month"><span class="ms">chevron_right</span></button></div><div class="cal">'+DOW.map(d=>`<div class="dow">${d[0]}</div>`).join('');
     for(let i=0;i<4;i++)cal+='<div></div>';
     for(let d=1;d<=31;d++){const open=OPEN.includes(d);
       cal+=`<button class="day ${open?'':'off'} ${S.day===d?'sel':''} ${S.existing&&d===S.exDay?'exist':''}" ${open?`data-a="day" data-d="${d}"`:'disabled'} title="${open?'Open':FULL.includes(d)?'Full':'Past'}">${d}</button>`;}
