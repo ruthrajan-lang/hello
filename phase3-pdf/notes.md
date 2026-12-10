@@ -20,3 +20,9 @@
 - **Slide 13 and 14 images** are 1x Figma exports, so they look a little soft. The Week 8 type sample in Figma uses the middle dot in some of its sample text. It's part of the screenshot, not slide text.
 - **Next steps (slide 16):** the four items (test with BDC agents, real slot rules, smaller screens, handing off components) are my suggestions based on the brief. Edit them to match your plans.
 - **Cover subtitle "Senior Product Designer, myKaarma":** remove it if you'd rather not show your title.
+
+## Figma Slides version
+- Editable deck: https://www.figma.com/slides/SNVvdJ1dRJhH726LW1M4Bz (myKaarma Design Team drafts)
+- Text, cards, dividers and number markers are native Figma layers. Screenshots are image fills on rectangles named "Screenshot".
+- Changes made in Figma don't flow back to `slides.html` or the PDF. Export the PDF from Figma once you edit there.
+- `FIGMA_PROTO_LINK` appears on slides 1 and 16 in both versions.
