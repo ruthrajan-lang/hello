@@ -43,8 +43,8 @@ button{font:inherit;cursor:pointer}
 .link{border:0;background:none;color:var(--brand);text-transform:uppercase;letter-spacing:.08em;font-size:12px;padding:4px}
 
 /* layout */
-.page{padding:132px 24px 110px 256px;max-width:1440px;margin:0 auto}
-.tracker{position:fixed;top:152px;left:max(24px,calc((100vw - 1440px)/2 + 80px));z-index:5}
+.page{padding:132px 24px 110px 256px}
+.tracker{position:fixed;top:152px;left:48px;z-index:5}
 .step{display:flex;gap:12px;align-items:center;border:0;background:none;padding:0;text-align:left}
 .step .lbl b{display:block;font-size:15px}
 .step .lbl span{font-size:12px;color:var(--muted)}
@@ -115,11 +115,11 @@ button{font:inherit;cursor:pointer}
 .opt.sel .dot{border:4px solid var(--brand)}
 
 /* calendar */
-.dt{display:grid;grid-template-columns:auto 1fr;gap:20px}
+.dt{display:grid;grid-template-columns:minmax(260px,1fr) minmax(200px,1fr);gap:24px}
 .calhead{display:flex;align-items:center;gap:6px;font-weight:700;margin-bottom:6px}
-.cal{display:grid;grid-template-columns:repeat(7,34px);gap:4px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(34px,1fr));gap:4px}
 .cal .dow{font-size:11px;color:var(--muted);text-align:center;padding:4px 0}
-.day{height:32px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:13px;position:relative}
+.day{height:36px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:13px;position:relative}
 .day.off{border-color:transparent;background:none;color:var(--faint);cursor:default}
 .day.sel{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
 .day.pref{border:1.5px dashed var(--brand)}
@@ -147,7 +147,7 @@ button{font:inherit;cursor:pointer}
 
 /* review bar + panel */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
-.barin{max-width:1440px;margin:0 auto;padding:12px 48px 12px 280px;display:flex;align-items:center;gap:16px}
+.barin{padding:12px 24px 12px 256px;display:flex;align-items:center;gap:16px}
 .barin .rv{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0}
 .barin .rv b{font-size:15px}
 .chev{display:inline-grid;place-items:center;width:24px;height:24px;color:var(--brand);transition:transform .2s}
@@ -251,7 +251,7 @@ button{font:inherit;cursor:pointer}
 .nsent{background:#fdecec;color:#c0392b;border-radius:4px;padding:2px 6px;font-size:13px}
 .sendb{background:var(--brand);color:#fff;border:0;border-radius:6px;padding:4px 10px;letter-spacing:.06em;margin-left:16px}
 .stsel{background:#eceef1;border-radius:4px;padding:6px 10px;display:flex;justify-content:space-between;min-width:180px}
-@media (max-width:1000px){.top{position:sticky}.page{padding-top:16px!important}.barsum{display:none}.barin{justify-content:space-between}.barin .btn{flex:1}.lg-nav{overflow-x:auto}.lmeta{flex-wrap:wrap;gap:8px 16px}.lg-main{overflow:hidden}.lg-body{grid-template-columns:1fr}.lg-side{display:none}.lsearch{width:100%}.ldrop{width:calc(100vw - 32px);max-width:none}.lveh{grid-template-columns:1fr}.lg-top .lg-pill,.lg-avail{display:none}}
+@media (max-width:1000px){.chead{flex-wrap:wrap}.cact{margin-left:0;order:3;width:100%}.cact button{flex:1;justify-content:center}.chead .iconbtn{margin-left:auto}.appt{grid-template-columns:1fr}.appt .when{border-right:0;padding-right:0}.prow{grid-template-columns:1fr;gap:4px}.cbody,.cfoot,.chead{padding-left:16px;padding-right:16px}.cfoot .field{min-width:0;width:100%}.cfoot .btn{width:100%}.top{position:sticky}.page{padding-top:16px!important}.barsum{display:none}.barin{justify-content:space-between}.barin .btn{flex:1}.lg-nav{overflow-x:auto}.lmeta{flex-wrap:wrap;gap:8px 16px}.lg-main{overflow:hidden}.lg-body{grid-template-columns:1fr}.lg-side{display:none}.lsearch{width:100%}.ldrop{width:calc(100vw - 32px);max-width:none}.lveh{grid-template-columns:1fr}.lg-top .lg-pill,.lg-avail{display:none}}
 
 /* ---------- customer panel ---------- */
 .cwrap{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:24px}
@@ -328,7 +328,7 @@ function ledgerView(){
   const drop=L.open&&q.length>=2?`<div class="ldrop">${hits.length?hits.map(c=>`<div class="lcust click" data-a="pickcust" data-c="${c.id}" title="See ${c.name}'s appointments"><span>${icon('person')} ${c.name} | ${c.phone}</span><span>BMW of Los Angeles (test dealer)</span></div>
     <div class="lveh">${c.vehicles.map((v,i)=>`<button class="${v.inactive?'inactive':''}" ${v.inactive?'disabled title="Inactive vehicle"':`data-a="pickveh" data-c="${c.id}" data-i="${i}"`}>${icon('directions_car')}<span>${v.name}${v.vin?`<small>${v.vin}</small>`:''}</span></button>`).join('')}</div>`).join(''):'<p class="note" style="padding:8px">No customers match. Try a phone number.</p>'}</div>`:'';
   const mini=()=>{let g='SMTWTFS'.split('').map(d=>`<span class="d">${d}</span>`).join('')+'<span></span>'.repeat(4);for(let d=1;d<=31;d++)g+=`<span class="${d===12?'t':''}">${d}</span>`;return g;};
-  const rows=L.rows.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const rows=L.rows.slice().sort(byWhen);
   return `<div class="ledger-page">
   <div class="lg-top"><div class="lg-logo">k</div><div class="lg-dealer">BMW of Los Angeles (test dealer) ${icon('expand_more')}</div><span class="spacer"></span>
    <span class="lg-pill">${icon('storefront')} mkstore</span><span class="lg-pill">${icon('help')} help</span>${icon('notifications')}<span class="lg-av">AT</span><span class="lg-avail"><i></i>Available<br><a href="#" onclick="return false">Configure</a></span></div>
@@ -357,10 +357,12 @@ function openScheduler(c,v,mode,row){
   L.q='';L.open=false;L.hint=false;L.cust=null;window.scrollTo(0,0);}
 
 
+function mins24(t){const m=t.match(/(\d+):(\d+)\s*(AM|PM)/);let h=+m[1]%12;if(m[3]==='PM')h+=12;return h*60+ +m[2];}
+const byWhen=(a,b)=>(a.day-b.day)||(mins24(a.time)-mins24(b.time));
 const HIST={c1:[{date:'Jun 14, 2026',time:'9:00 AM',vehicle:'2025 Audi A3 Quattro',svc:[{id:'f30000',name:'30,000 mi service',mins:75}],status:'Completed'},{date:'Aug 18, 2025',time:'3:00 PM',vehicle:'2025 Audi A3 Quattro',svc:[{id:'oil',name:'Oil and filter change',mins:45}],status:'No show'}],c2:[{date:'Feb 3, 2026',time:'10:15 AM',vehicle:'2023 Hyundai Elantra',svc:[{id:'rot',name:'Tire rotation',mins:30}],status:'Completed'}]};
 function custModal(){
   if(!L.cust)return'';const c=CUSTOMERS.find(x=>x.id===L.cust);
-  const up=L.rows.filter(r=>r.custId===c.id).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const up=L.rows.filter(r=>r.custId===c.id).sort(byWhen);
   const act=c.vehicles.map((v,i)=>[v,i]).filter(([v])=>!v.inactive);
   const vsel=L.newVeh!=null?L.newVeh:act[0][1];
   return `<div class="cwrap" data-a="closecust"><div class="cpanel" role="dialog" aria-modal="true" aria-label="${c.name}" data-stop="1">
