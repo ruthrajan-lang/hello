@@ -67,6 +67,14 @@ button{font:inherit;cursor:pointer}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .col{display:flex;flex-direction:column;gap:16px}
 .cols>.col:first-child{gap:0}
+/* DesignPin #3 */
+.cols.dp{gap:8px;width:100%;grid-template-columns:1fr}
+.cols.dp>.col:first-child{gap:8px;width:100%}
+.dp-hidden{display:none}
+.dp-row{display:flex;flex-direction:row;gap:16px;align-items:flex-start}
+.dp-stack{display:flex;flex-direction:column;gap:0;align-items:flex-start}
+.dp-stack>#sec-svc,.dp-stack>#sec-tr{width:100%}
+#sec-tr{border-radius:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:16px;transition:border-color .2s,box-shadow .2s}
 .card.quiet{background:#fafbfc;box-shadow:none}
 .card.quiet .shead h2{color:var(--muted)}
@@ -426,7 +434,7 @@ function render(){
   const app=$('#app');syncHash();
   if(S.view==='ledger'){app.innerHTML=ledgerView()+toastView();const i=$('#ls');if(i&&L._focus){i.focus();i.setSelectionRange(i.value.length,i.value.length);L._focus=false;}return;}
   app.innerHTML=headerView()+`<div class="page">${trackerView()}${bannerView()}
-  <div class="cols"><div class="col">${svcView()}${trView()}${reviewView()}</div><div class="col">${dtView()}</div></div></div>
+  <div class="cols dp"><div class="col"><div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div>${dtView()}</div>${reviewView()}</div><div class="col dp-hidden"></div></div></div>
   ${stickyBar()}${modalView()}${toastView()}`;
   const q=$('#q');if(q&&S._focusQ){q.focus();q.setSelectionRange(q.value.length,q.value.length);S._focusQ=false;}
 }
