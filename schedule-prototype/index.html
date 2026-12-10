@@ -437,7 +437,7 @@ function bannerView(){if(!S.existing)return'';
  return `<div class="banner ${S.flagged.bn&&!S.choice?'flag':''}" id="sec-bn"><span>⚠️</span><b>Ruth already has an appointment: ${S.exLabel}</b>
 <div class="choice">This booking will
 <label class="radio"><input type="radio" name="ch" value="overwrite" ${S.choice==='overwrite'?'checked':''} data-a="choice"><b>Overwrite</b> it</label>
-<label class="radio"><input type="radio" name="ch" value="second" ${S.choice==='second'?'checked':''} data-a="choice">Be a second appointment</label></div></div>`;}
+<label class="radio"><input type="radio" name="ch" value="second" ${S.choice==='second'?'checked':''} data-a="choice">Create a second appointment</label></div></div>`;}
 function head(k,num,title,extra){
   const [st]=stepState(k);const cls=st==='done'?'ok':st==='error'?'bad':st==='current'?'on':'';
   return `<div class="shead" data-a="toggle" data-k="${k}"><span class="num ${cls}">${st==='done'?'✓':num}</span><h2>${title}</h2><span class="spacer"></span>${extra||''}<button class="link" tabindex="-1">${S.open[k]?'Hide':'Edit'}</button></div>`;}
