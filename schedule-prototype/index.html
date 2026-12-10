@@ -533,8 +533,8 @@ function reviewView(){
   ${S.existing?`<p class="note" style="margin-top:10px">ⓘ ${S.choice==='overwrite'?'Overwrites '+S.exLabel+'.':S.choice==='second'?'Keeps '+S.exLabel+' and adds this as a second appointment.':'Choose whether this overwrites '+S.exLabel+' or is a second appointment.'}</p>`:''}
   <div class="rfoot"><div class="sendrow">Send confirmation <label><input type="checkbox" data-a="send" data-k="text" ${S.send.text?'checked':''}>Text</label><label><input type="checkbox" data-a="send" data-k="email" ${S.send.email?'checked':''}>Email</label></div>
   </div></section>`;}
-function stickyBar(){const st=stillText();const flagged=Object.keys(S.flagged).length&&st;
-  return `<div class="bar"><div class="barin"><div class="barsum">${esc(summaryText())}</div>${st?msg(flagged?'err':'warn',st):''}<button class="btn lg" data-a="update">Update appointment</button></div></div>`;}
+function stickyBar(){
+  return `<div class="bar"><div class="barin"><div class="barsum">${esc(summaryText())}</div><button class="btn lg" data-a="update">Update appointment</button></div></div>`;}
 function modalView(){
   if(S.modal!=='leave')return'';
   return `<div class="modalwrap"><div class="modal" role="dialog" aria-modal="true"><h3>Leave without scheduling?</h3><p>Nothing has been booked yet. Save a draft to finish it later, or discard what you entered.</p>
