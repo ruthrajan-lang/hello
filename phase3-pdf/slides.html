@@ -44,11 +44,11 @@ a{color:var(--blue);text-decoration:none;font-weight:700}
     <p style="font-size:28px;font-weight:700;margin-top:56px">Ruth Thomson</p>
     <p style="font-size:22px;color:var(--sub);margin-top:6px">Senior Product Designer, myKaarma</p>
     <div style="margin-top:44px;font-size:22px;line-height:1.8">
-      <div><a href="https://www.figma.com/proto/v8eAbmh2gRjoCdQOy8WuBp/?node-id=129-2168&amp;starting-point-node-id=129-2168">Open the Figma prototype</a></div>
+      <div><a href="https://www.figma.com/proto/v8eAbmh2gRjoCdQOy8WuBp/Wk-9-Reading---Activity--Build-the-System?node-id=123-2857&amp;starting-point-node-id=129%3A2168&amp;page-id=&amp;scaling=scale-down&amp;content-scaling=fixed&amp;t=Jmy7aJI5UtFDwu8y-1">Open the Figma prototype</a></div>
       <div>Coded prototype: <a href="https://schedule-layouts.pages.dev">schedule-layouts.pages.dev</a></div>
     </div>
   </div>
-  <div class="shot" data-crop="0 0 1440 900" style="position:absolute;left:860px;top:200px;width:980px"><img src="img/p-update.png"></div>
+  <div class="shot" data-crop="0 0 1440 900" style="position:absolute;left:860px;top:200px;width:980px"><img src="img/p-time-picked.png"></div>
 </section>
 
 <!-- 2 Summary -->
@@ -57,7 +57,7 @@ a{color:var(--blue);text-decoration:none;font-weight:700}
   <h1>The redesign starts from the customer and shows clearly which steps are done</h1>
   <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:44px 56px;align-items:center">
     <div style="display:flex;gap:28px;align-items:center"><div class="shot" data-crop="280 221 880 460" style="width:500px"><img src="img/p-customer.png"></div><div><p class="cap" style="font-size:26px">Start from the customer</p><p style="font-size:22px;line-height:1.45;color:var(--sub)">Existing appointments show first, with Update right on the card.</p></div></div>
-    <div style="display:flex;gap:28px;align-items:center"><div class="shot" data-crop="240 120 1200 480" style="width:500px"><img src="img/p-update.png"></div><div><p class="cap" style="font-size:26px">Where you start decides update or new</p><p style="font-size:22px;line-height:1.45;color:var(--sub)">Update opens with everything filled in. New appointment books a second one, so the agent doesn't have to guess.</p></div></div>
+    <div style="display:flex;gap:28px;align-items:center"><div class="shot" data-crop="240 120 1200 480" style="width:500px"><img src="img/p-new.png"></div><div><p class="cap" style="font-size:26px">Where you start decides update or new</p><p style="font-size:22px;line-height:1.45;color:var(--sub)">Update opens with everything filled in. New appointment books a second one, so the agent doesn't have to guess.</p></div></div>
     <div style="display:flex;gap:28px;align-items:center"><div class="shot" data-crop="0 120 840 480" style="width:500px"><img src="img/p-svc-added.png"></div><div><p class="cap" style="font-size:26px">Every step has its own confirm</p><p style="font-size:22px;line-height:1.45;color:var(--sub)">The tracker shows where the agent is and what still needs attention.</p></div></div>
     <div style="display:flex;gap:28px;align-items:center"><div class="shot" data-crop="240 120 1200 480" style="width:500px"><img src="img/p-missing.png"></div><div><p class="cap" style="font-size:26px">Update is always active</p><p style="font-size:22px;line-height:1.45;color:var(--sub)">If something is missing, that section turns red and says what to do.</p></div></div>
   </div>
@@ -149,8 +149,8 @@ a{color:var(--blue);text-decoration:none;font-weight:700}
   <h1>Where the agent starts decides whether they update or book a new appointment</h1>
   <div class="body" style="flex-direction:column;gap:28px;top:250px">
     <div style="display:flex;gap:40px;align-items:center">
-      <div style="width:380px"><p class="cap">Update on the panel<small>Everything is filled in. A blue banner says which appointment is changing, with "Book a new one instead".</small></p></div>
-      <div class="shot" data-crop="0 0 1440 190" style="width:1340px"><img src="img/p-update.png"></div>
+      <div style="width:380px"><p class="cap">Update on the panel<small>Everything is already filled in, so the agent only changes what the caller asks for.</small></p></div>
+      <div class="shot" data-crop="0 0 1440 112" style="width:1340px"><img src="img/p-update.png"></div>
     </div>
     <div style="display:flex;gap:40px;align-items:center">
       <div style="width:380px"><p class="cap">+ New appointment<small>"Create a second appointment" is already picked.</small></p></div>
@@ -282,28 +282,6 @@ a{color:var(--blue);text-decoration:none;font-weight:700}
   <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>13</span></div>
 </section>
 
-<!-- 16 Next steps + closing -->
-<section style="background:var(--bg)">
-  <div class="kick">What's next</div>
-  <h1>Next, I want to test this with BDC agents on real calls</h1>
-  <p class="lead">So far, feedback has come from classmates and my instructor. I haven't tested it with BDC agents yet.</p>
-  <div style="position:absolute;left:80px;top:300px;width:1000px;display:flex;flex-direction:column;gap:34px">
-    <div class="note"><i>1</i><div><b>Test with BDC agents</b><span>I'd like to watch real calls and see whether agents catch an existing appointment every time, and whether booking is faster.</span></div></div>
-    <div class="note"><i>2</i><div><b>Use real slot rules</b><span>The prototype uses sample rules for transport and visit length. Real dealer schedules need to drive them.</span></div></div>
-    <div class="note"><i>3</i><div><b>Check the smaller screen</b><span>The current screen felt crowded on a smaller monitor. I want to check that both columns still work there.</span></div></div>
-    <div class="note"><i>4</i><div><b>Hand off the new components</b><span>Add the new components and their states to the myKaarma design system.</span></div></div>
-  </div>
-  <div style="position:absolute;left:1180px;top:300px;width:660px;background:#fff;border-radius:16px;padding:48px;box-shadow:0 8px 28px rgba(16,42,67,.1)">
-    <p style="font-size:30px;font-weight:900;margin-bottom:28px">Try it</p>
-    <p style="font-size:20px;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Figma prototype</p>
-    <p style="font-size:24px;margin:8px 0 30px;word-break:break-all"><a href="https://www.figma.com/proto/v8eAbmh2gRjoCdQOy8WuBp/?node-id=129-2168&amp;starting-point-node-id=129-2168">Open the Figma prototype</a></p>
-    <p style="font-size:20px;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Coded prototype</p>
-    <p style="font-size:24px;margin-top:8px"><a href="https://schedule-layouts.pages.dev">schedule-layouts.pages.dev</a></p>
-    <p style="font-size:26px;font-weight:700;margin-top:56px">Ruth Thomson</p>
-    <p style="font-size:20px;color:var(--sub);margin-top:4px">UC Irvine MHCID, Phase 3 final</p>
-  </div>
-  <div class="foot"><span>Ruth Thomson, UC Irvine MHCID, Phase 3</span><span>14</span></div>
-</section>
 
 <script>
 document.querySelectorAll('.shot[data-crop]').forEach(el=>{
