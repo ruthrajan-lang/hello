@@ -441,7 +441,7 @@ function render(){
   const app=$('#app');syncHash();
   if(S.view==='ledger'){app.innerHTML=ledgerView()+toastView();const i=$('#ls');if(i&&L._focus){i.focus();i.setSelectionRange(i.value.length,i.value.length);L._focus=false;}return;}
   app.innerHTML=headerView()+`<div class="page">${trackerView()}${bannerView()}
-  <div class="cols dp"><div class="col">${LAYOUT==='left'?`<div class="dp-row"><div class="dp-left"><div class="dp-stack">${svcView()}${trView()}</div>${reviewView()}</div>${dtView()}</div>`:`<div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div>${dtView()}</div>${reviewView()}`}</div><div class="col dp-hidden"></div></div></div>
+  <div class="cols dp"><div class="col">${LAYOUT==='left'?`<div class="dp-row"><div class="dp-left"><div class="dp-stack">${svcView()}${trView()}</div>${reviewView()}</div>${dtView()}</div>`:LAYOUT==='right'?`<div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div><div class="dp-left">${dtView()}${reviewView()}</div></div>`:`<div class="dp-row"><div class="dp-stack">${svcView()}${trView()}</div>${dtView()}</div>${reviewView()}`}</div><div class="col dp-hidden"></div></div></div>
   ${layoutSwitch()}
   ${stickyBar()}${modalView()}${toastView()}`;
   const q=$('#q');if(q&&S._focusQ){q.focus();q.setSelectionRange(q.value.length,q.value.length);S._focusQ=false;}
@@ -660,8 +660,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='q'){const b=document.querySelector('.menu button');if(b)b.click();}
 });
 // ---------- layout variants ----------
-let LAYOUT=(()=>{try{const q=new URLSearchParams(location.search).get('layout');if(q==='left'||q==='below')return q;return localStorage.getItem('layout')||'left';}catch(e){return 'left';}})();
-function layoutSwitch(){return `<div class="lswitch" role="group" aria-label="Layout variant">Review<button class="${LAYOUT==='left'?'on':''}" data-a="layout" data-v="left">Left</button><button class="${LAYOUT==='below'?'on':''}" data-a="layout" data-v="below">Below</button></div>`;}
+let LAYOUT=(()=>{try{const q=new URLSearchParams(location.search).get('layout');if(['left','right','below'].includes(q))return q;return localStorage.getItem('layout')||'left';}catch(e){return 'left';}})();
+function layoutSwitch(){return `<div class="lswitch" role="group" aria-label="Layout variant">Review<button class="${LAYOUT==='left'?'on':''}" data-a="layout" data-v="left">Left</button><button class="${LAYOUT==='right'?'on':''}" data-a="layout" data-v="right">Under calendar</button><button class="${LAYOUT==='below'?'on':''}" data-a="layout" data-v="below">Below</button></div>`;}
 // ---------- URL routing ----------
 const slug=v=>v.name.split(' ')[1].toLowerCase();
 function findVeh(sl){for(const c of CUSTOMERS)for(const v of c.vehicles)if(!v.inactive&&slug(v)===sl)return[c,v];return[CUSTOMERS[0],CUSTOMERS[0].vehicles[0]];}
