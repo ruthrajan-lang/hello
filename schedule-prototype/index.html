@@ -150,7 +150,7 @@ button{font:inherit;cursor:pointer}
 .chev.up{transform:rotate(180deg)}
 .card.closed{cursor:pointer}.card.closed:hover{border-color:var(--brand)}
 .card.review{margin-top:16px}
-.rfoot{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}.rfoot .sendrow{margin:0}.rfoot .msg{margin:0}
+.rfoot{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}.rfoot .sendrow{margin:0}.barin .sendrow{margin:0}.rfoot .msg{margin:0}
 .barsum{flex:1;color:var(--muted);font-size:13px;line-height:1.4;white-space:pre-line}
 .barin .msg{margin:0}
 .panel{position:fixed;left:0;right:0;bottom:0;z-index:14;background:#fff;box-shadow:0 -8px 24px rgba(0,0,0,.12);transform:translateY(100%);transition:transform .25s ease}
@@ -531,10 +531,9 @@ function reviewView(){
   return `<section id="sec-rv" class="card review"><div class="shead" style="cursor:default"><span class="num ${allDone()?'ok':''}">${allDone()?'✓':4}</span><h2>Review and schedule</h2></div>
   <div style="margin-top:8px">${rows.map(([k,v,ok,key])=>`<div class="rrow ${ok?'':'missing'}"><span class="k">${k}</span><span class="v">${ok?esc(v):(v?esc(v)+' (not confirmed)':'Not picked yet')}</span><button class="link" data-a="goto" data-k="${key}">Edit</button></div>`).join('')}</div>
   ${S.existing?`<p class="note" style="margin-top:10px">ⓘ ${S.choice==='overwrite'?'Overwrites '+S.exLabel+'.':S.choice==='second'?'Keeps '+S.exLabel+' and adds this as a second appointment.':'Choose whether this overwrites '+S.exLabel+' or is a second appointment.'}</p>`:''}
-  <div class="rfoot"><div class="sendrow">Send confirmation <label><input type="checkbox" data-a="send" data-k="text" ${S.send.text?'checked':''}>Text</label><label><input type="checkbox" data-a="send" data-k="email" ${S.send.email?'checked':''}>Email</label></div>
-  </div></section>`;}
+  </section>`;}
 function stickyBar(){
-  return `<div class="bar"><div class="barin"><div class="barsum">${esc(summaryText())}</div><button class="btn lg" data-a="update">Update appointment</button></div></div>`;}
+  return `<div class="bar"><div class="barin"><div class="barsum">${esc(summaryText())}</div><div class="sendrow">Send confirmation <label><input type="checkbox" data-a="send" data-k="text" ${S.send.text?'checked':''}>Text</label><label><input type="checkbox" data-a="send" data-k="email" ${S.send.email?'checked':''}>Email</label></div><button class="btn lg" data-a="update">Update appointment</button></div></div>`;}
 function modalView(){
   if(S.modal!=='leave')return'';
   return `<div class="modalwrap"><div class="modal" role="dialog" aria-modal="true"><h3>Leave without scheduling?</h3><p>Nothing has been booked yet. Save a draft to finish it later, or discard what you entered.</p>
