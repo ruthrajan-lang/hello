@@ -8,7 +8,7 @@
 - `img/fig-*.png`, `img/c-*.png`: Figma exports (Phase 2 mid-fi, Week 8 type and color, Week 9 component sets)
 
 ## To do
-- Replace `FIGMA_PROTO_LINK` on slide 1 and slide 16, then run `node render.js`.
+- Figma prototype link added to slides 1 and 16 (shown as "Open the Figma prototype"): https://www.figma.com/proto/v8eAbmh2gRjoCdQOy8WuBp/?node-id=129-2168&starting-point-node-id=129-2168
 
 ## Please verify
 - **Current state (slide 3):** there was no screenshot of the live product in the Figma files I could read, so slide 3 uses text only. If you have a screenshot of today's screen, it would make this slide stronger.
@@ -25,4 +25,4 @@
 - Editable deck: https://www.figma.com/slides/SNVvdJ1dRJhH726LW1M4Bz (myKaarma Design Team drafts)
 - Text, cards, dividers and number markers are native Figma layers. Screenshots are image fills on rectangles named "Screenshot".
 - Changes made in Figma don't flow back to `slides.html` or the PDF. Export the PDF from Figma once you edit there.
-- `FIGMA_PROTO_LINK` appears on slides 1 and 16 in both versions.
+- The Figma prototype link is on slides 1 and 16 in both versions.
