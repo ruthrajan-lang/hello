@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference Cards: Play</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #fffdf8; --ink: #1d1b18; --muted: #6b655b;
+    --line: #e4ddd0; --accent: #b4442f; --good: #2f7a4f; --bad: #b4442f;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Georgia, "Times New Roman", serif; padding: 40px 20px 80px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 32px; margin: 0 0 4px; font-weight: normal; }
+  .sub { margin: 0 0 24px; color: var(--muted); font: 14px var(--sans); }
+  .sub a { color: var(--muted); }
+
+  /* Mode tabs */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .tab {
+    font: 600 14px var(--sans); padding: 10px 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .tab:hover { border-color: var(--ink); }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .tab small { display: block; font-weight: 400; opacity: .7; font-size: 12px; }
+  .panel[hidden] { display: none; }
+  .hint { font: 14px var(--sans); color: var(--muted); margin: 0 0 20px; }
+
+  .label { font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .chip { font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; background: rgba(255,253,248,.92); color: var(--accent); padding: 6px 8px; border-radius: 6px; }
+  .img { background: #e9e3d7 center / cover no-repeat; position: relative; }
+  .img .chip { position: absolute; top: 12px; left: 12px; }
+  .heard { border-left: 3px solid var(--accent); padding-left: 12px; font-style: italic; }
+  .btn {
+    font: 600 15px var(--sans); padding: 12px 18px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    transition: transform .1s, background .15s, border-color .15s;
+  }
+  .btn:hover { border-color: var(--ink); }
+  .btn:active { transform: scale(.98); }
+  .btn.primary { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .btn:focus-visible, .tab:focus-visible, .flip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* 1. Flip cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+  .flip { perspective: 1200px; height: 360px; cursor: pointer; border-radius: 14px; }
+  .flip-inner { position: relative; width: 100%; height: 100%; transition: transform .6s cubic-bezier(.2,.7,.2,1); transform-style: preserve-3d; }
+  .flip.on .flip-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px; overflow: hidden;
+    background: var(--card); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.06);
+    display: flex; flex-direction: column;
+  }
+  .flip:hover .face.front { box-shadow: 0 12px 32px rgba(0,0,0,.12); }
+  .front .img { flex: 1; }
+  .front .cap { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .front .cap h3 { margin: 0; font-size: 20px; font-weight: normal; }
+  .front .cap span { font: 12px var(--sans); color: var(--muted); }
+  .back { transform: rotateY(180deg); padding: 18px; gap: 10px; overflow-y: auto; font-size: 15px; }
+  .back h3 { margin: 0; font-size: 19px; }
+  .back p { margin: 0; }
+
+  /* 2 & 3. Quizzes */
+  .quiz { max-width: 560px; margin: 0 auto; }
+  .bar { display: flex; justify-content: space-between; align-items: center; font: 14px var(--sans); color: var(--muted); margin-bottom: 10px; }
+  .progress { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 18px; }
+  .progress > i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+  .qcard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+  .qcard .img { aspect-ratio: 16 / 10; }
+  .qbody { padding: 20px; }
+  .qbody h2 { margin: 0 0 14px; font-size: 22px; font-weight: normal; }
+  .quote { font-size: 24px; line-height: 1.35; font-style: italic; margin: 6px 0 18px; }
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    text-align: left; font: 16px/1.4 var(--sans); padding: 14px 16px; border-radius: 10px; cursor: pointer;
+    background: var(--bg); border: 1px solid var(--line); color: var(--ink);
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--ink); }
+  .opt:disabled { cursor: default; }
+  .opt.right { background: #e3f1e8; border-color: var(--good); }
+  .opt.wrong { background: #f6e1dc; border-color: var(--bad); animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .reveal { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 10px; animation: fade .3s; }
+  .reveal .verdict { font: 600 15px var(--sans); }
+  .reveal .verdict.good { color: var(--good); }
+  .reveal .verdict.bad { color: var(--bad); }
+  .reveal p { margin: 0; }
+  .reveal .btn { justify-self: end; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } }
+  .done { text-align: center; padding: 32px 20px; }
+  .done .big { font-size: 56px; line-height: 1; margin: 8px 0; }
+  .done ul { text-align: left; display: inline-block; margin: 12px 0 20px; }
+
+  /* 4. Deck */
+  .deck { max-width: 400px; margin: 0 auto; }
+  .stack { position: relative; height: 470px; }
+  .dcard {
+    position: absolute; inset: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.08); display: flex; flex-direction: column;
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), opacity .35s;
+    touch-action: pan-y; user-select: none;
+  }
+  .dcard.under { transform: translateY(10px) scale(.96); opacity: .7; }
+  .dcard.out-left { transform: translateX(-130%) rotate(-12deg); opacity: 0; }
+  .dcard.out-right { transform: translateX(130%) rotate(12deg); opacity: 0; }
+  .dcard .img { height: 240px; flex: none; }
+  .dcard .dbody { padding: 18px; display: grid; gap: 8px; overflow-y: auto; font-size: 15px; }
+  .dcard h3 { margin: 0; font-size: 22px; font-weight: normal; }
+  .dcard .meta { font: 13px var(--sans); color: var(--muted); }
+  .dcard .more { display: none; gap: 10px; }
+  .dcard.open .more { display: grid; animation: fade .3s; }
+  .dcard .ask { font: 14px var(--sans); color: var(--muted); }
+  .dcard.open .ask { display: none; }
+  .actions { display: flex; gap: 12px; justify-content: center; margin-top: 18px; }
+  .actions .btn { flex: 1; }
+  .tally { display: flex; justify-content: center; gap: 24px; font: 14px var(--sans); color: var(--muted); margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Reference Cards</h1>
+  <p class="sub">Four ways to play. Pick one. <a href="./">See all cards</a></p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-mode="flip" aria-selected="true">Flip<small>Guess, then flip</small></button>
+    <button class="tab" role="tab" data-mode="picture" aria-selected="false">Picture quiz<small>Name what you see</small></button>
+    <button class="tab" role="tab" data-mode="overheard" aria-selected="false">Overheard<small>What did they mean?</small></button>
+    <button class="tab" role="tab" data-mode="deck" aria-selected="false">Deck<small>Know it or new to me</small></button>
+  </div>
+
+  <section class="panel" id="flip">
+    <p class="hint">Look at the picture, say what you think it is, then tap to flip.</p>
+    <div class="grid" id="flipGrid"></div>
+  </section>
+  <section class="panel quiz" id="picture" hidden></section>
+  <section class="panel quiz" id="overheard" hidden></section>
+  <section class="panel deck" id="deck" hidden></section>
+</div>
+
+<script>
+const CARDS = [
+  { title: "Jackson Pollock", meta: "American painter · 1912–1956", category: "Art", wiki: "Jackson_Pollock", file: "en/f/fa/Autumn_Rhythm.jpg",
+    gist: "Laid huge canvases on the floor and dripped, flung and poured paint onto them. It looks chaotic but became the face of Abstract Expressionism.",
+    why: "Shorthand for messy art people argue about, and for the tortured, hard-drinking genius type.",
+    quote: "“Your kitchen wall looks like a Pollock.”",
+    means: "It's covered in random splatters and drips" },
+  { title: "Lolita", meta: "Novel by Vladimir Nabokov · 1955", category: "Books", wiki: "Lolita", file: "commons/5/57/Lolita_1955.JPG",
+    gist: "Narrated by Humbert Humbert, a charming, self-justifying man who abuses his 12-year-old stepdaughter. Gorgeous prose wrapped around something monstrous.",
+    why: "“A Lolita” became slang for a sexualized young girl, a reading most critics say gets the book backward: she's the victim.",
+    quote: "“That perfume ad is very Lolita.”",
+    means: "It sexualizes someone who looks underage" },
+  { title: "Kafkaesque", meta: "From Franz Kafka · 1883–1924", category: "Books", wiki: "Franz_Kafka", file: "commons/2/26/Franz_Kafka%2C_1923.jpg",
+    gist: "Kafka wrote about people trapped in absurd systems: a man arrested for a crime no one will name, a man who wakes up as a giant bug.",
+    why: "Used for any maze of pointless rules where nobody is in charge and nothing makes sense.",
+    quote: "“Renewing my license at the DMV was Kafkaesque.”",
+    means: "It was a nightmare of confusing, pointless bureaucracy" },
+  { title: "Rashomon", meta: "Film by Akira Kurosawa · 1950", category: "Film", wiki: "Rashomon", file: "commons/6/61/Rashomon_poster.jpg",
+    gist: "Four witnesses describe the same crime, and every account contradicts the others. You never learn which is true.",
+    why: "“The Rashomon effect” means people remembering one event in completely different ways.",
+    quote: "“Ask all three of them about the breakup and you'll get Rashomon.”",
+    means: "Everyone will tell a different, conflicting version" },
+  { title: "Watergate", meta: "US political scandal · 1972–1974", category: "History", wiki: "Watergate_scandal", file: "commons/1/1f/Watergate_complex.jpg",
+    gist: "Burglars tied to President Nixon broke into the Democrats' offices at the Watergate building. The cover-up forced Nixon to resign.",
+    why: "It's why every scandal gets “-gate” stuck on the end, and why people say “the cover-up is worse than the crime.”",
+    quote: "“The office fridge thief? We're calling it Yogurtgate.”",
+    means: "It's being treated as a juicy scandal" },
+  { title: "Sisyphus", meta: "Greek myth", category: "Myth", wiki: "Sisyphus", file: "commons/5/58/Nekyia_Staatliche_Antikensammlungen_1494_n2.jpg",
+    gist: "A king punished by the gods to roll a boulder up a hill forever. Every time it nears the top, it rolls back down.",
+    why: "“Sisyphean” means endless, futile work you can never finish.",
+    quote: "“Keeping this inbox at zero is Sisyphean.”",
+    means: "It's endless work that never stays done" },
+  { title: "Andy Warhol", meta: "American artist · 1928–1987", category: "Art", wiki: "Andy_Warhol", file: "commons/a/a3/Campbell%27s_Soup_Cans_by_Andy_Warhol.jpg",
+    gist: "Pop artist who painted soup cans and celebrities and silkscreened them over and over, treating art like a factory product.",
+    why: "Coined the idea of “15 minutes of fame,” now used for anyone briefly famous.",
+    quote: "“That viral guy is getting his 15 minutes.”",
+    means: "He's briefly famous and it won't last" },
+  { title: "Catch-22", meta: "Novel by Joseph Heller · 1961", category: "Books", wiki: "Catch-22", file: "commons/8/80/Catch-22_%281961%29_front_cover%2C_first_edition.jpg",
+    gist: "A WWII pilot can be sent home if he's insane, but asking to go home proves he's sane. So no one ever gets out.",
+    why: "A catch-22 is any trap where the rules make the way out impossible.",
+    quote: "“You need experience to get the job, but the job to get experience. Total catch-22.”",
+    means: "A no-win loop where each requirement blocks the other" },
+];
+
+// Fetch each Wikipedia image once and share it across modes.
+const imgCache = new Map();
+function wikiImage(slug) {
+  if (!imgCache.has(slug)) {
+    imgCache.set(slug, fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(slug))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => d && (d.originalimage?.source || d.thumbnail?.source))
+      .catch(() => null));
+  }
+  return imgCache.get(slug);
+}
+// Try a 960px thumbnail, then the full original, then ask Wikipedia's API.
+const W = "https://upload.wikimedia.org/wikipedia/";
+const loads = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(src); i.onerror = () => ok(null); i.src = src; });
+async function paint(el, card) {
+  let src = null;
+  if (card.file) {
+    const [site, ...rest] = card.file.split("/"), name = rest.at(-1);
+    src = await loads(`${W}${site}/thumb/${rest.join("/")}/960px-${name}`) || await loads(W + card.file);
+  }
+  src = src || await wikiImage(card.wiki);
+  if (src) el.style.backgroundImage = `url("${src}")`;
+}
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+const h = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
+
+/* Tabs */
+const tabs = document.querySelectorAll(".tab");
+const started = {};
+tabs.forEach(t => t.onclick = () => {
+  tabs.forEach(x => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(".panel").forEach(p => p.hidden = p.id !== t.dataset.mode);
+  if (!started[t.dataset.mode]) { started[t.dataset.mode] = true; START[t.dataset.mode](); }
+});
+
+/* 1. Flip */
+function startFlip() {
+  const grid = document.getElementById("flipGrid");
+  CARDS.forEach(c => {
+    const el = h(`<div class="flip" tabindex="0" role="button" aria-label="Flip card">
+      <div class="flip-inner">
+        <div class="face front"><div class="img"><span class="chip">${c.category}</span></div>
+          <div class="cap"><h3>?</h3><span>Tap to flip</span></div></div>
+        <div class="face back">
+          <h3>${c.title}</h3><div class="label" style="margin:0">${c.meta}</div>
+          <p>${c.gist}</p>
+          <div><div class="label">Why it comes up</div>${c.why}</div>
+          <div><div class="label">You'll hear it as</div><div class="heard">${c.quote}</div></div>
+        </div>
+      </div></div>`);
+    const toggle = () => el.classList.toggle("on");
+    el.onclick = toggle;
+    el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+    paint(el.querySelector(".img"), c);
+    grid.appendChild(el);
+  });
+}
+
+/* 2 & 3. Multiple-choice quizzes share one engine */
+function quiz(root, { prompt, answerOf, render }) {
+  let order, i, score, missed;
+  const reset = () => { order = shuffle(CARDS); i = 0; score = 0; missed = []; next(); };
+  function next() {
+    if (i === order.length) return finish();
+    const c = order[i];
+    const choices = shuffle([c, ...shuffle(CARDS.filter(x => x !== c)).slice(0, 3)]);
+    root.innerHTML = "";
+    root.append(h(`<div><div class="bar"><span>${i + 1} of ${order.length}</span><span>Score ${score}</span></div>
+      <div class="progress"><i style="width:${i / order.length * 100}%"></i></div></div>`));
+    const q = h(`<div class="qcard">${render(c)}<div class="qbody"><h2>${prompt}</h2><div class="opts"></div></div></div>`);
+    const img = q.querySelector(".img"); if (img) paint(img, c);
+    const opts = q.querySelector(".opts");
+    choices.forEach(o => {
+      const b = h(`<button class="opt">${answerOf(o)}</button>`);
+      b.onclick = () => {
+        const ok = o === c;
+        if (ok) score++; else missed.push(c);
+        opts.querySelectorAll(".opt").forEach((x, k) => {
+          x.disabled = true;
+          if (choices[k] === c) x.classList.add("right");
+        });
+        if (!ok) b.classList.add("wrong");
+        const r = h(`<div class="reveal">
+          <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Right." : "Not quite. It's " + c.title + "."}</div>
+          <p>${c.gist}</p><div><div class="label">Why it comes up</div>${c.why}</div>
+          <button class="btn primary">${i + 1 === order.length ? "See results" : "Next"}</button></div>`);
+        r.querySelector("button").onclick = () => { i++; next(); };
+        opts.parentNode.append(r);
+        r.querySelector("button").focus({ preventScroll: true });
+      };
+      opts.append(b);
+    });
+    root.append(q);
+  }
+  function finish() {
+    root.innerHTML = "";
+    const d = h(`<div class="qcard done"><div class="label">Your score</div>
+      <div class="big">${score}/${order.length}</div>
+      ${missed.length ? `<p>Worth a second look:</p><ul>${missed.map(m => `<li>${m.title}</li>`).join("")}</ul>` : "<p>Perfect. You know your references.</p>"}
+      <div><button class="btn primary">Play again</button></div></div>`);
+    d.querySelector("button").onclick = reset;
+    root.append(d);
+  }
+  reset();
+}
+
+const START = {
+  flip: startFlip,
+  picture: () => quiz(document.getElementById("picture"), {
+    prompt: "What is this?",
+    answerOf: c => c.title,
+    render: c => `<div class="img"><span class="chip">${c.category}</span></div>`,
+  }),
+  overheard: () => quiz(document.getElementById("overheard"), {
+    prompt: "What do they mean?",
+    answerOf: c => c.means,
+    render: c => `<div class="qbody" style="padding-bottom:0"><div class="label">Someone says</div><div class="quote">${c.quote}</div></div>`,
+  }),
+  deck: startDeck,
+};
+
+/* 4. Deck: say whether you know it, then see the answer */
+function startDeck() {
+  const root = document.getElementById("deck");
+  let order, i, known, fresh;
+  const reset = () => { order = shuffle(CARDS); i = 0; known = 0; fresh = []; draw(); };
+  function cardEl(c) {
+    const el = h(`<div class="dcard"><div class="img"><span class="chip">${c.category}</span></div>
+      <div class="dbody"><h3>${c.title}</h3><div class="meta">${c.meta}</div>
+        <div class="ask">Do you know this one?</div>
+        <div class="more"><p style="margin:0">${c.gist}</p>
+          <div><div class="label">Why it comes up</div>${c.why}</div>
+          <div><div class="label">You'll hear it as</div><div class="heard">${c.quote}</div></div></div></div></div>`);
+    paint(el.querySelector(".img"), c);
+    return el;
+  }
+  function draw() {
+    root.innerHTML = "";
+    if (i === order.length) {
+      const d = h(`<div class="qcard done"><div class="label">Deck finished</div>
+        <div class="big">${known}/${order.length}</div><p>you already knew.</p>
+        ${fresh.length ? `<p>New to you:</p><ul>${fresh.map(f => `<li>${f.title}</li>`).join("")}</ul>` : ""}
+        <div><button class="btn primary">Shuffle again</button></div></div>`);
+      d.querySelector("button").onclick = reset;
+      return root.append(d);
+    }
+    const stack = h(`<div class="stack"></div>`);
+    if (order[i + 1]) { const u = cardEl(order[i + 1]); u.classList.add("under"); stack.append(u); }
+    const top = cardEl(order[i]); stack.append(top);
+    const actions = h(`<div class="actions"><button class="btn">New to me</button><button class="btn primary">I know it</button></div>`);
+    const tally = h(`<div class="tally"><span>${i + 1} of ${order.length}</span><span>Known ${known}</span><span>New ${fresh.length}</span></div>`);
+    const [newBtn, knowBtn] = actions.querySelectorAll("button");
+
+    // First answer reveals the back; the next tap moves on.
+    let answered = false;
+    function answer(knew) {
+      if (answered) return;
+      answered = true;
+      if (knew) known++; else fresh.push(order[i]);
+      top.classList.add("open");
+      actions.innerHTML = "";
+      const go = h(`<button class="btn primary">Next card</button>`);
+      go.onclick = () => leave(knew);
+      actions.append(go); go.focus({ preventScroll: true });
+    }
+    function leave(knew) {
+      top.classList.add(knew ? "out-right" : "out-left");
+      setTimeout(() => { i++; draw(); }, 300);
+    }
+    newBtn.onclick = () => answer(false);
+    knowBtn.onclick = () => answer(true);
+
+    // Swipe right = know it, left = new to me.
+    let x0 = null;
+    top.addEventListener("pointerdown", e => { if (!answered) { x0 = e.clientX; top.style.transition = "none"; } });
+    top.addEventListener("pointermove", e => { if (x0 !== null) { const dx = e.clientX - x0; top.style.transform = `translateX(${dx}px) rotate(${dx / 25}deg)`; } });
+    const end = e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      top.style.transition = ""; top.style.transform = "";
+      if (Math.abs(dx) > 90) answer(dx > 0);
+    };
+    top.addEventListener("pointerup", end);
+    top.addEventListener("pointercancel", end);
+
+    root.append(stack, actions, tally);
+  }
+  reset();
+}
+
+startFlip(); started.flip = true;
+</script>
+</body>
+</html>
