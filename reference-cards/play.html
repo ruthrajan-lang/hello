@@ -119,217 +119,222 @@
   .actions { display: flex; gap: 12px; justify-content: center; margin-top: 18px; }
   .actions .btn { flex: 1; }
   .tally { display: flex; justify-content: center; gap: 24px; font: 14px var(--sans); color: var(--muted); margin-top: 14px; }
+
+  /* Category filter */
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .filter { font: 13px var(--sans); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+  .filter span { color: var(--muted); }
+  .filter:hover { border-color: var(--ink); }
+  .filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .filter[aria-pressed="true"] span { color: rgba(255,255,255,.75); }
+  .filter:focus-visible, .opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .img.none { background: repeating-linear-gradient(45deg, #ebe5d9 0 12px, #e5dfd2 12px 24px); }
+  .qbody > .chip { display: inline-block; margin-bottom: 12px; border: 1px solid var(--line); }
+  .qbody h2 { line-height: 1.3; }
+  .rhead { display: flex; gap: 12px; align-items: center; }
+  .thumb { width: 56px; height: 56px; flex: none; border-radius: 8px; background: #e9e3d7 center / cover no-repeat; }
+  .rtitle { font-size: 19px; }
+  .meta { font: 13px var(--sans); color: var(--muted); }
+  .rfoot { display: flex; justify-content: space-between; align-items: center; font: 14px var(--sans); }
+  .rfoot a { color: var(--muted); }
+  .front .cap { padding: 14px 16px; font-size: 17px; line-height: 1.3; }
+  .front .text { flex: 1; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+    background: linear-gradient(160deg, var(--card), #f1ebdf); }
+  .front .text .chip { border: 1px solid var(--line); }
+  .front .ask { font-size: 23px; line-height: 1.25; }
+  .front .tap { font: 12px var(--sans); color: var(--muted); }
+  .back .answer { font: 600 17px var(--sans); color: var(--good); margin-bottom: 6px; }
+  .dcard .ask-line { font: 14px var(--sans); color: var(--muted); }
+  .dcard.open .ask-line { display: none; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Reference Cards</h1>
-  <p class="sub">Four ways to play. Pick one. <a href="./">See all cards</a></p>
+  <p class="sub"><span id="count"></span> names and stories people drop without explaining. <a href="./">See all cards</a></p>
+
+  <div class="filters" id="filters" aria-label="Category"></div>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-mode="flip" aria-selected="true">Flip<small>Guess, then flip</small></button>
-    <button class="tab" role="tab" data-mode="picture" aria-selected="false">Picture quiz<small>Name what you see</small></button>
-    <button class="tab" role="tab" data-mode="overheard" aria-selected="false">Overheard<small>What did they mean?</small></button>
+    <button class="tab" role="tab" data-mode="quiz" aria-selected="true">Quiz<small>10 mixed questions</small></button>
+    <button class="tab" role="tab" data-mode="flip" aria-selected="false">Flip<small>Answer, then flip</small></button>
     <button class="tab" role="tab" data-mode="deck" aria-selected="false">Deck<small>Know it or new to me</small></button>
   </div>
 
-  <section class="panel" id="flip">
-    <p class="hint">Look at the picture, say what you think it is, then tap to flip.</p>
-    <div class="grid" id="flipGrid"></div>
-  </section>
-  <section class="panel quiz" id="picture" hidden></section>
-  <section class="panel quiz" id="overheard" hidden></section>
+  <section class="panel quiz" id="quiz"></section>
+  <section class="panel" id="flip" hidden></section>
   <section class="panel deck" id="deck" hidden></section>
 </div>
 
+<script src="cards.js"></script>
 <script>
-const CARDS = [
-  { title: "Jackson Pollock", meta: "American painter · 1912–1956", category: "Art", wiki: "Jackson_Pollock", file: "en/f/fa/Autumn_Rhythm.jpg",
-    gist: "Laid huge canvases on the floor and dripped, flung and poured paint onto them. It looks chaotic but became the face of Abstract Expressionism.",
-    why: "Shorthand for messy art people argue about, and for the tortured, hard-drinking genius type.",
-    quote: "“Your kitchen wall looks like a Pollock.”",
-    means: "It's covered in random splatters and drips",
-    decoys: ["It's painted one bold, bright color", "It's covered in framed family photos", "It's peeling and needs repainting"] },
-  { title: "Lolita", meta: "Novel by Vladimir Nabokov · 1955", category: "Books", wiki: "Lolita", file: "commons/5/57/Lolita_1955.JPG",
-    gist: "Narrated by Humbert Humbert, a charming, self-justifying man who abuses his 12-year-old stepdaughter. Gorgeous prose wrapped around something monstrous.",
-    why: "“A Lolita” became slang for a sexualized young girl, a reading most critics say gets the book backward: she's the victim.",
-    quote: "“That perfume ad is very Lolita.”",
-    means: "It sexualizes someone who looks underage",
-    decoys: ["It's playful and flirty in a harmless way", "It has a vintage 1950s look", "It feels sweet and innocent"] },
-  { title: "Kafkaesque", meta: "From Franz Kafka · 1883–1924", category: "Books", wiki: "Franz_Kafka", file: "commons/2/26/Franz_Kafka%2C_1923.jpg",
-    gist: "Kafka wrote about people trapped in absurd systems: a man arrested for a crime no one will name, a man who wakes up as a giant bug.",
-    why: "Used for any maze of pointless rules where nobody is in charge and nothing makes sense.",
-    quote: "“Renewing my license at the DMV was Kafkaesque.”",
-    means: "It was a nightmare of confusing, pointless bureaucracy",
-    decoys: ["It was surprisingly quick and painless", "It felt very old-fashioned", "It was full of rude, angry people"] },
-  { title: "Rashomon", meta: "Film by Akira Kurosawa · 1950", category: "Film", wiki: "Rashomon", file: "commons/6/61/Rashomon_poster.jpg",
-    gist: "Four witnesses describe the same crime, and every account contradicts the others. You never learn which is true.",
-    why: "“The Rashomon effect” means people remembering one event in completely different ways.",
-    quote: "“Ask all three of them about the breakup and you'll get Rashomon.”",
-    means: "Everyone will tell a different, conflicting version",
-    decoys: ["They'll all refuse to talk about it", "They'll all say it was mutual", "It'll be dramatic, like an old movie"] },
-  { title: "Watergate", meta: "US political scandal · 1972–1974", category: "History", wiki: "Watergate_scandal", file: "commons/1/1f/Watergate_complex.jpg",
-    gist: "Burglars tied to President Nixon broke into the Democrats' offices at the Watergate building. The cover-up forced Nixon to resign.",
-    why: "It's why every scandal gets “-gate” stuck on the end, and why people say “the cover-up is worse than the crime.”",
-    quote: "“The office fridge thief? We're calling it Yogurtgate.”",
-    means: "It's being treated as a juicy scandal",
-    decoys: ["Someone is going to get fired over it", "It's a cold case nobody will solve", "The yogurt was imported and expensive"] },
-  { title: "Sisyphus", meta: "Greek myth", category: "Myth", wiki: "Sisyphus", file: "commons/5/58/Nekyia_Staatliche_Antikensammlungen_1494_n2.jpg",
-    gist: "A king punished by the gods to roll a boulder up a hill forever. Every time it nears the top, it rolls back down.",
-    why: "“Sisyphean” means endless, futile work you can never finish.",
-    quote: "“Keeping this inbox at zero is Sisyphean.”",
-    means: "It's endless work that never stays done",
-    decoys: ["It's too overwhelming to even start", "It takes slow, steady effort", "It runs on an ancient, outdated system"] },
-  { title: "Andy Warhol", meta: "American artist · 1928–1987", category: "Art", wiki: "Andy_Warhol", file: "commons/a/a3/Campbell%27s_Soup_Cans_by_Andy_Warhol.jpg",
-    gist: "Pop artist who painted soup cans and celebrities and silkscreened them over and over, treating art like a factory product.",
-    why: "Coined the idea of “15 minutes of fame,” now used for anyone briefly famous.",
-    quote: "“That viral guy is getting his 15 minutes.”",
-    means: "He's briefly famous and it won't last",
-    decoys: ["He's about to give a short speech", "He's taking a quick break from the spotlight", "He's being fact-checked by the media"] },
-  { title: "Catch-22", meta: "Novel by Joseph Heller · 1961", category: "Books", wiki: "Catch-22", file: "commons/8/80/Catch-22_%281961%29_front_cover%2C_first_edition.jpg",
-    gist: "A WWII pilot can be sent home if he's insane, but asking to go home proves he's sane. So no one ever gets out.",
-    why: "A catch-22 is any trap where the rules make the way out impossible.",
-    quote: "“You need experience to get the job, but the job to get experience. Total catch-22.”",
-    means: "A no-win loop where each requirement blocks the other",
-    decoys: ["A lucky break you shouldn't pass up", "A job that's too good to be true", "A rule hidden in the fine print"] },
-];
+const ALL = window.CARDS;
+let cat = "All", mode = "quiz";
+const pool = () => cat === "All" ? ALL : ALL.filter(c => c.cat === cat);
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const h = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
+const curly = q => `“${q}”`;
 
-// Fetch each Wikipedia image once and share it across modes.
+/* Images: each card's picture comes from its Wikipedia page, looked up once and only when it scrolls into view. */
 const imgCache = new Map();
 function wikiImage(slug) {
   if (!imgCache.has(slug)) {
-    imgCache.set(slug, fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(slug))
-      .then(r => r.ok ? r.json() : null)
-      .then(d => d && (d.originalimage?.source || d.thumbnail?.source))
-      .catch(() => null));
+    const get = () => fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(slug))
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(d => d.originalimage?.source || d.thumbnail?.source || null);
+    imgCache.set(slug, get().catch(() => new Promise(r => setTimeout(r, 1500)).then(get)).catch(() => null));
   }
   return imgCache.get(slug);
 }
-// Try a 960px thumbnail, then the full original, then ask Wikipedia's API.
-const W = "https://upload.wikimedia.org/wikipedia/";
-const loads = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(src); i.onerror = () => ok(null); i.src = src; });
-async function paint(el, card) {
-  let src = null;
-  if (card.file) {
-    const [site, ...rest] = card.file.split("/"), name = rest.at(-1);
-    src = await loads(`${W}${site}/thumb/${rest.join("/")}/960px-${name}`) || await loads(W + card.file);
-  }
-  src = src || await wikiImage(card.wiki);
-  if (src) el.style.backgroundImage = `url("${src}")`;
+async function paint(el, slug) {
+  const src = await wikiImage(slug);
+  if (src) el.style.backgroundImage = `url("${src}")`; else el.classList.add("none");
+  return !!src;
 }
-const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
-const h = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { io.unobserve(e.target); paint(e.target, e.target.dataset.slug).then(ok => ok || e.target.onfail?.()); }
+}), { rootMargin: "400px" });
+const lazy = (el, slug, onfail) => { el.dataset.slug = slug; el.onfail = onfail; io.observe(el); };
+const cardImg = c => c.img || c.w;
+
+/* Questions: each card's written questions plus its "Overheard" phrase. */
+function questionsFor(c) {
+  const qs = c.qs.map(([prompt, a, w1, w2, w3, pic]) => ({ c, prompt, a, w: [w1, w2, w3], pic }));
+  qs.push({ c, prompt: "What do they mean?", quote: c.quote, a: c.means, w: c.decoys });
+  return qs;
+}
+function details(c, { quote = true } = {}) {
+  return `<p>${c.gist}</p>
+    <div><div class="label">Why it comes up</div>${c.why}</div>
+    ${quote ? `<div><div class="label">You'll hear it as</div><div class="heard">${curly(c.quote)}</div></div>` : ""}`;
+}
+
+/* Category filter */
+const cats = ["All", ...new Set(ALL.map(c => c.cat))];
+const filters = document.getElementById("filters");
+cats.forEach(k => {
+  const n = k === "All" ? ALL.length : ALL.filter(c => c.cat === k).length;
+  const b = h(`<button class="filter" aria-pressed="${k === cat}">${k} <span>${n}</span></button>`);
+  b.onclick = () => {
+    cat = k;
+    filters.querySelectorAll(".filter").forEach(x => x.setAttribute("aria-pressed", x === b));
+    START[mode]();
+  };
+  filters.append(b);
+});
+document.getElementById("count").textContent = ALL.length;
 
 /* Tabs */
 const tabs = document.querySelectorAll(".tab");
-const started = {};
 tabs.forEach(t => t.onclick = () => {
+  mode = t.dataset.mode;
   tabs.forEach(x => x.setAttribute("aria-selected", x === t));
-  document.querySelectorAll(".panel").forEach(p => p.hidden = p.id !== t.dataset.mode);
-  if (!started[t.dataset.mode]) { started[t.dataset.mode] = true; START[t.dataset.mode](); }
+  document.querySelectorAll(".panel").forEach(p => p.hidden = p.id !== mode);
+  START[mode]();
 });
 
-/* 1. Flip */
-function startFlip() {
-  const grid = document.getElementById("flipGrid");
-  CARDS.forEach(c => {
-    const el = h(`<div class="flip" tabindex="0" role="button" aria-label="Flip card">
-      <div class="flip-inner">
-        <div class="face front"><div class="img"><span class="chip">${c.category}</span></div>
-          <div class="cap"><h3>?</h3><span>Tap to flip</span></div></div>
-        <div class="face back">
-          <h3>${c.title}</h3><div class="label" style="margin:0">${c.meta}</div>
-          <p>${c.gist}</p>
-          <div><div class="label">Why it comes up</div>${c.why}</div>
-          <div><div class="label">You'll hear it as</div><div class="heard">${c.quote}</div></div>
-        </div>
-      </div></div>`);
-    const toggle = () => el.classList.toggle("on");
-    el.onclick = toggle;
-    el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
-    paint(el.querySelector(".img"), c);
-    grid.appendChild(el);
-  });
-}
-
-/* 2 & 3. Multiple-choice quizzes share one engine */
-function quiz(root, { prompt, answerOf, optionsOf, render }) {
+/* Quiz: 10 cards, one random question each. Picture questions whose image won't load fall back to a text question. */
+function startQuiz() {
+  const root = document.getElementById("quiz");
   let order, i, score, missed;
-  const reset = () => { order = shuffle(CARDS); i = 0; score = 0; missed = []; next(); };
-  function next() {
+  const reset = () => {
+    order = shuffle(pool()).slice(0, 10).map(c => pick(questionsFor(c)));
+    i = 0; score = 0; missed = []; next();
+  };
+  async function next() {
     if (i === order.length) return finish();
-    const c = order[i];
-    const right = answerOf(c), choices = shuffle([right, ...optionsOf(c)]);
+    let q = order[i];
+    if (q.pic && !(await Promise.race([wikiImage(q.pic), new Promise(r => setTimeout(r, 5000, null))]))) {
+      q = order[i] = pick(questionsFor(q.c).filter(x => !x.pic));
+    }
+    // Warm the next picture while this question is up.
+    if (order[i + 1]?.pic) wikiImage(order[i + 1].pic);
+    const c = q.c, choices = shuffle([q.a, ...q.w]);
     root.innerHTML = "";
     root.append(h(`<div><div class="bar"><span>${i + 1} of ${order.length}</span><span>Score ${score}</span></div>
       <div class="progress"><i style="width:${i / order.length * 100}%"></i></div></div>`));
-    const q = h(`<div class="qcard">${render(c)}<div class="qbody"><h2>${prompt}</h2><div class="opts"></div></div></div>`);
-    const img = q.querySelector(".img"); if (img) paint(img, c);
-    const opts = q.querySelector(".opts");
+    const card = h(`<div class="qcard">
+      ${q.pic ? `<div class="img"><span class="chip">${c.cat}</span></div>` : ""}
+      <div class="qbody">
+        ${q.pic ? "" : `<span class="chip">${c.cat}</span>`}
+        ${q.quote ? `<div class="label">Someone says</div><div class="quote">${curly(q.quote)}</div>` : ""}
+        <h2>${q.prompt}</h2><div class="opts"></div>
+      </div></div>`);
+    if (q.pic) paint(card.querySelector(".img"), q.pic);
+    const opts = card.querySelector(".opts");
     choices.forEach(o => {
       const b = h(`<button class="opt"></button>`); b.textContent = o;
       b.onclick = () => {
-        const ok = o === right;
+        const ok = o === q.a;
         if (ok) score++; else missed.push(c);
-        opts.querySelectorAll(".opt").forEach((x, k) => {
-          x.disabled = true;
-          if (choices[k] === right) x.classList.add("right");
-        });
+        opts.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; if (choices[k] === q.a) x.classList.add("right"); });
         if (!ok) b.classList.add("wrong");
         const r = h(`<div class="reveal">
-          <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Right: " + c.title + "." : "Not quite. This one is " + c.title + "."}</div>
-          <p>${c.gist}</p><div><div class="label">Why it comes up</div>${c.why}</div>
-          <button class="btn primary">${i + 1 === order.length ? "See results" : "Next"}</button></div>`);
+          <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Right." : "Not quite."}</div>
+          <div class="rhead"><div class="thumb"></div><div><div class="rtitle">${c.t}</div><div class="meta">${c.m}</div></div></div>
+          ${details(c, { quote: !q.quote })}
+          <div class="rfoot"><a href="https://en.wikipedia.org/wiki/${c.w}" target="_blank" rel="noopener">Read more</a>
+          <button class="btn primary">${i + 1 === order.length ? "See results" : "Next"}</button></div></div>`);
+        paint(r.querySelector(".thumb"), cardImg(c));
         r.querySelector("button").onclick = () => { i++; next(); };
         opts.parentNode.append(r);
         r.querySelector("button").focus({ preventScroll: true });
       };
       opts.append(b);
     });
-    root.append(q);
+    root.append(card);
   }
   function finish() {
     root.innerHTML = "";
     const d = h(`<div class="qcard done"><div class="label">Your score</div>
       <div class="big">${score}/${order.length}</div>
-      ${missed.length ? `<p>Worth a second look:</p><ul>${missed.map(m => `<li>${m.title}</li>`).join("")}</ul>` : "<p>Perfect. You know your references.</p>"}
-      <div><button class="btn primary">Play again</button></div></div>`);
+      ${missed.length ? `<p>Worth a second look:</p><ul>${missed.map(m => `<li>${m.t}</li>`).join("")}</ul>` : "<p>Perfect. You know your references.</p>"}
+      <div><button class="btn primary">New round</button></div></div>`);
     d.querySelector("button").onclick = reset;
     root.append(d);
   }
   reset();
 }
 
-const START = {
-  flip: startFlip,
-  picture: () => quiz(document.getElementById("picture"), {
-    prompt: "What is this?",
-    answerOf: c => c.title,
-    optionsOf: c => shuffle(CARDS.filter(x => x !== c)).slice(0, 3).map(x => x.title),
-    render: c => `<div class="img"><span class="chip">${c.category}</span></div>`,
-  }),
-  overheard: () => quiz(document.getElementById("overheard"), {
-    prompt: "What do they mean?",
-    answerOf: c => c.means,
-    optionsOf: c => c.decoys,
-    render: c => `<div class="qbody" style="padding-bottom:0"><div class="label">Someone says</div><div class="quote">${c.quote}</div></div>`,
-  }),
-  deck: startDeck,
-};
+/* Flip: the front asks one question (with a picture when it won't give the answer away). */
+function startFlip() {
+  const root = document.getElementById("flip");
+  root.innerHTML = `<p class="hint">Answer in your head, then tap to flip.</p><div class="grid"></div>`;
+  const grid = root.querySelector(".grid");
+  pool().forEach(c => {
+    const all = questionsFor(c), q = all.find(x => x.pic) || all[0];
+    const front = q => q.pic
+      ? `<div class="img"><span class="chip">${c.cat}</span></div><div class="cap">${q.prompt}</div>`
+      : `<div class="text"><span class="chip">${c.cat}</span><div class="ask">${q.prompt}</div><span class="tap">Tap to flip</span></div>`;
+    const back = q => `<div class="label" style="margin:0">Answer</div><div class="answer">${q.a}</div>
+      ${q.a === c.t ? "" : `<h3>${c.t}</h3>`}<div class="meta">${c.m}</div>${details(c)}`;
+    const el = h(`<div class="flip" tabindex="0" role="button" aria-label="Flip card">
+      <div class="flip-inner"><div class="face front">${front(q)}</div><div class="face back">${back(q)}</div></div></div>`);
+    const toggle = () => el.classList.toggle("on");
+    el.onclick = toggle;
+    el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+    // If the picture won't load, ask a text question instead.
+    if (q.pic) lazy(el.querySelector(".img"), q.pic, () => {
+      const t = all.find(x => !x.pic);
+      el.querySelector(".front").innerHTML = front(t);
+      el.querySelector(".back").innerHTML = back(t);
+    });
+    grid.append(el);
+  });
+}
 
-/* 4. Deck: say whether you know it, then see the answer */
+/* Deck: say whether you know it, then see the details. Swipe right = know it, left = new to me. */
 function startDeck() {
   const root = document.getElementById("deck");
   let order, i, known, fresh;
-  const reset = () => { order = shuffle(CARDS); i = 0; known = 0; fresh = []; draw(); };
+  const reset = () => { order = shuffle(pool()); i = 0; known = 0; fresh = []; draw(); };
   function cardEl(c) {
-    const el = h(`<div class="dcard"><div class="img"><span class="chip">${c.category}</span></div>
-      <div class="dbody"><h3>${c.title}</h3><div class="meta">${c.meta}</div>
-        <div class="ask">Do you know this one?</div>
-        <div class="more"><p style="margin:0">${c.gist}</p>
-          <div><div class="label">Why it comes up</div>${c.why}</div>
-          <div><div class="label">You'll hear it as</div><div class="heard">${c.quote}</div></div></div></div></div>`);
-    paint(el.querySelector(".img"), c);
+    const el = h(`<div class="dcard"><div class="img"><span class="chip">${c.cat}</span></div>
+      <div class="dbody"><h3>${c.t}</h3><div class="meta">${c.m}</div>
+        <div class="ask-line">Do you know this one?</div>
+        <div class="more">${details(c)}</div></div></div>`);
+    paint(el.querySelector(".img"), cardImg(c));
     return el;
   }
   function draw() {
@@ -337,19 +342,17 @@ function startDeck() {
     if (i === order.length) {
       const d = h(`<div class="qcard done"><div class="label">Deck finished</div>
         <div class="big">${known}/${order.length}</div><p>you already knew.</p>
-        ${fresh.length ? `<p>New to you:</p><ul>${fresh.map(f => `<li>${f.title}</li>`).join("")}</ul>` : ""}
+        ${fresh.length ? `<p>New to you:</p><ul>${fresh.map(f => `<li>${f.t}</li>`).join("")}</ul>` : ""}
         <div><button class="btn primary">Shuffle again</button></div></div>`);
       d.querySelector("button").onclick = reset;
       return root.append(d);
     }
-    const stack = h(`<div class="stack"></div>`);
-    if (order[i + 1]) { const u = cardEl(order[i + 1]); u.classList.add("under"); stack.append(u); }
-    const top = cardEl(order[i]); stack.append(top);
+    if (order[i + 1]) wikiImage(cardImg(order[i + 1]));
+    const stack = h(`<div class="stack"></div>`), top = cardEl(order[i]);
+    stack.append(top);
     const actions = h(`<div class="actions"><button class="btn">New to me</button><button class="btn primary">I know it</button></div>`);
     const tally = h(`<div class="tally"><span>${i + 1} of ${order.length}</span><span>Known ${known}</span><span>New ${fresh.length}</span></div>`);
     const [newBtn, knowBtn] = actions.querySelectorAll("button");
-
-    // First answer reveals the back; the next tap moves on.
     let answered = false;
     function answer(knew) {
       if (answered) return;
@@ -358,17 +361,11 @@ function startDeck() {
       top.classList.add("open");
       actions.innerHTML = "";
       const go = h(`<button class="btn primary">Next card</button>`);
-      go.onclick = () => leave(knew);
+      go.onclick = () => { top.classList.add(knew ? "out-right" : "out-left"); setTimeout(() => { i++; draw(); }, 300); };
       actions.append(go); go.focus({ preventScroll: true });
-    }
-    function leave(knew) {
-      top.classList.add(knew ? "out-right" : "out-left");
-      setTimeout(() => { i++; draw(); }, 300);
     }
     newBtn.onclick = () => answer(false);
     knowBtn.onclick = () => answer(true);
-
-    // Swipe right = know it, left = new to me.
     let x0 = null;
     top.addEventListener("pointerdown", e => { if (!answered) { x0 = e.clientX; top.style.transition = "none"; } });
     top.addEventListener("pointermove", e => { if (x0 !== null) { const dx = e.clientX - x0; top.style.transform = `translateX(${dx}px) rotate(${dx / 25}deg)`; } });
@@ -380,13 +377,13 @@ function startDeck() {
     };
     top.addEventListener("pointerup", end);
     top.addEventListener("pointercancel", end);
-
     root.append(stack, actions, tally);
   }
   reset();
 }
 
-startFlip(); started.flip = true;
+const START = { quiz: startQuiz, flip: startFlip, deck: startDeck };
+startQuiz();
 </script>
 </body>
 </html>

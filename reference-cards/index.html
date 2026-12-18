@@ -67,64 +67,39 @@
 </header>
 <main class="grid" id="grid"></main>
 
+<script src="cards.js"></script>
 <script>
-const CARDS = [
-  {
-    title: "Jackson Pollock",
-    meta: "American painter · 1912–1956",
-    category: "Art",
-    wiki: "Jackson_Pollock",
-    // Prefer a painting over the portrait; the wiki summary is the fallback.
-    image: "Autumn_Rhythm_(Number_30)",
-    gist: "Laid huge canvases on the floor and dripped, flung and poured paint onto them. The result looks chaotic but became the face of Abstract Expressionism.",
-    why: "Shorthand for “messy art people argue about” and for the tortured, hard-drinking genius type.",
-    heard: "“My kid could do that.” / “The wall looks like a Pollock.”"
-  },
-  {
-    title: "Lolita",
-    meta: "Novel by Vladimir Nabokov · 1955",
-    category: "Books",
-    wiki: "Lolita",
-    gist: "Narrated by Humbert Humbert, a charming, self-justifying man who abuses his 12-year-old stepdaughter. Famous for gorgeous prose wrapped around something monstrous.",
-    why: "“A Lolita” became slang for a sexualized young girl, a reading most critics say gets the book backward: she's the victim, not a temptress.",
-    heard: "“That ad is very Lolita.” / “He's a real Humbert Humbert.”"
-  }
-];
-
 const API = "https://en.wikipedia.org/api/rest_v1/page/summary/";
+const wikiImage = slug => fetch(API + encodeURIComponent(slug)).then(r => r.ok ? r.json() : null)
+  .then(d => d && (d.originalimage?.source || d.thumbnail?.source)).catch(() => null);
 
-async function wikiImage(slug) {
-  const r = await fetch(API + encodeURIComponent(slug));
-  if (!r.ok) return null;
-  const d = await r.json();
-  return d.originalimage?.source || d.thumbnail?.source || null;
-}
+// Load each card's picture only when it scrolls near the screen.
+const io = new IntersectionObserver(es => es.forEach(async e => {
+  if (!e.isIntersecting) return;
+  io.unobserve(e.target);
+  const src = await wikiImage(e.target.dataset.slug);
+  e.target.classList.remove("loading");
+  if (src) e.target.style.backgroundImage = `url("${src}")`;
+}), { rootMargin: "400px" });
 
 function render(c) {
   const el = document.createElement("article");
   el.className = "card";
   el.innerHTML = `
-    <div class="img loading"><span class="chip">${c.category}</span></div>
+    <div class="img loading"><span class="chip">${c.cat}</span></div>
     <div class="body">
-      <div>
-        <h2 class="title">${c.title}</h2>
-        <div class="meta">${c.meta}</div>
-      </div>
+      <div><h2 class="title">${c.t}</h2><div class="meta">${c.m}</div></div>
       <p class="gist">${c.gist}</p>
       <div><div class="label">Why it comes up</div>${c.why}</div>
-      <div><div class="label">You'll hear it as</div><div class="heard">${c.heard}</div></div>
+      <div><div class="label">You'll hear it as</div><div class="heard">“${c.quote}”</div></div>
       <div class="foot">
-        <a href="https://en.wikipedia.org/wiki/${c.wiki}" target="_blank" rel="noopener">Read more</a>
+        <a href="https://en.wikipedia.org/wiki/${c.w}" target="_blank" rel="noopener">Read more</a>
         <span class="credit">Image: Wikimedia</span>
       </div>
     </div>`;
   const img = el.querySelector(".img");
-  (async () => {
-    let src = c.image ? await wikiImage(c.image).catch(() => null) : null;
-    src = src || await wikiImage(c.wiki).catch(() => null);
-    img.classList.remove("loading");
-    if (src) img.style.backgroundImage = `url("${src}")`;
-  })();
+  img.dataset.slug = c.img || c.w;
+  io.observe(img);
   return el;
 }
 
