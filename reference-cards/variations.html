@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference Cards: Card Variations</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #fffdf8; --ink: #1d1b18; --muted: #6b655b; --line: #e4ddd0;
+    --accent: #b4442f; --good: #2f7a4f; --bad: #b4442f;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+    --q: 520px; --a: 400px; --h: 580px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--serif); padding: 28px 20px 40px; transition: background .3s; }
+  body.dark { background: #16151a; }
+  .top { max-width: 960px; margin: 0 auto 22px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between; }
+  .top h1 { font-size: 26px; font-weight: normal; margin: 0; }
+  .top p { margin: 2px 0 0; font: 14px var(--sans); color: var(--muted); }
+  .top a { color: var(--muted); }
+  body.dark .top h1 { color: #f3efe6; }
+  .vtabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .vtab { font: 600 13px var(--sans); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .vtab b { color: var(--accent); margin-right: 4px; }
+  .vtab[aria-selected="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  body.dark .vtab { background: #24232a; border-color: #34333b; color: #ddd8cc; }
+  body.dark .vtab[aria-selected="true"] { background: #f3efe6; color: #16151a; }
+  .vtab:focus-visible, .opt:focus-visible, .next:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .keys { text-align: center; font: 12px var(--sans); color: var(--muted); margin-top: 14px; }
+  .keys kbd { font: 11px var(--sans); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; background: var(--card); color: var(--ink); }
+
+  /* ---------- Shared skeleton: question on the left, answer opens to the right ---------- */
+  .stage {
+    display: flex; margin: 0 auto; height: var(--h);
+    width: var(--q); transition: width .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .stage.answered { width: calc(var(--q) + var(--a)); }
+  .qside { flex: 0 0 var(--q); display: flex; flex-direction: column; overflow: hidden; position: relative; z-index: 1; }
+  .aside { flex: 0 0 0; width: 0; overflow: hidden; transition: flex-basis .5s cubic-bezier(.2,.7,.2,1); position: relative; }
+  .answered .aside { flex-basis: var(--a); }
+  .aside-in { width: var(--a); height: 100%; display: flex; flex-direction: column; }
+  .aside-body { flex: 1; overflow-y: auto; padding: 22px 24px 8px; display: grid; gap: 10px; align-content: start; }
+  .aside-foot { padding: 14px 24px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 14px var(--sans); }
+  .aside-foot a { color: inherit; opacity: .7; }
+  .verdict { font: 700 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+  .rhead { display: flex; gap: 12px; align-items: center; }
+  .thumb { width: 60px; height: 60px; flex: none; border-radius: 8px; background: rgba(0,0,0,.08) center / cover no-repeat; }
+  .rtitle { font-size: 21px; line-height: 1.2; }
+  .meta { font: 13px var(--sans); opacity: .7; }
+  .label { font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .65; margin-bottom: 4px; }
+  .aside-body p { margin: 0; }
+  .heard { border-left: 3px solid currentColor; padding-left: 10px; font-style: italic; }
+  .pic { flex: none; background: rgba(0,0,0,.06) center / cover no-repeat; }
+  .qbody { flex: 1; display: flex; flex-direction: column; padding: 22px 24px 24px; min-height: 0; }
+  .chip { align-self: flex-start; font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 6px 8px; border-radius: 6px; }
+  .quote { font-size: 22px; line-height: 1.35; font-style: italic; margin: 4px 0 6px; }
+  .prompt { margin: 10px 0 16px; font-weight: normal; }
+  .opts { display: grid; gap: 10px; margin-top: auto; }
+  .opt { text-align: left; cursor: pointer; font: 15px/1.35 var(--sans); color: inherit; transition: transform .1s, background .15s, border-color .15s, opacity .2s; }
+  .opt:disabled { cursor: default; }
+  .opt .k { font: 700 12px var(--sans); opacity: .55; margin-right: 10px; }
+  .next { font: 600 15px var(--sans); padding: 12px 20px; border-radius: 10px; cursor: pointer; border: 0; }
+  .count { font: 13px var(--sans); opacity: .7; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .opt.wrong { animation: shake .3s; }
+
+  /* Text-only questions: center the question and choices instead of leaving a gap (the poster keeps them low). */
+  .stage:not(.vB) .nopic .qbody > .chip + * { margin-top: auto; }
+  .stage:not(.vB) .nopic .opts { margin-top: 8px; margin-bottom: auto; }
+  .stage:not(.vB) .nopic .prompt { font-size: 28px; }
+  .vD .nopic .prompt { font-size: 30px; }
+
+  /* ---------- A. Book: cream card, answer opens like a facing page ---------- */
+  .vA .qside { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.07); transition: border-radius .5s; }
+  .vA.answered .qside { border-radius: 16px 0 0 16px; }
+  .vA .aside { background: #f8f4ec; border: 1px solid var(--line); border-left: 0; border-radius: 0 16px 16px 0; box-shadow: 0 10px 30px rgba(0,0,0,.07), inset 14px 0 18px -14px rgba(0,0,0,.18); }
+  .vA .pic { height: 230px; }
+  .vA .chip { color: var(--accent); border: 1px solid var(--line); background: var(--card); }
+  .vA .prompt { font-size: 24px; line-height: 1.25; }
+  .vA .opt { padding: 13px 16px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+  .vA .opt:hover:not(:disabled) { border-color: var(--ink); }
+  .vA .opt.right { background: #e3f1e8; border-color: var(--good); }
+  .vA .opt.wrong { background: #f6e1dc; border-color: var(--bad); }
+  .vA .verdict.good { color: var(--good); } .vA .verdict.bad { color: var(--bad); }
+  .vA .heard { border-color: var(--accent); }
+  .vA .next { background: var(--ink); color: var(--card); }
+
+  /* ---------- B. Poster: full-bleed image, answer slides out as a panel ---------- */
+  .vB .qside { border-radius: 18px; color: #fff; background: #2a2622; box-shadow: 0 16px 40px rgba(0,0,0,.18); }
+  .vB .pic { position: absolute; inset: 0; height: auto; }
+  .vB .qside::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.35) 40%, rgba(0,0,0,.85) 100%); }
+  .vB .qside.nopic { background: radial-gradient(120% 90% at 0% 0%, #c2563d 0%, #7a2e20 55%, #2a1612 100%); }
+  .vB .qside.nopic::before { content: attr(data-cat); position: absolute; top: 40px; right: -10px; font: 700 120px/1 var(--sans); letter-spacing: -.04em; color: rgba(255,255,255,.08); text-transform: uppercase; }
+  .vB .qbody { position: relative; z-index: 1; justify-content: flex-end; }
+  .vB .chip { background: rgba(255,255,255,.16); color: #fff; backdrop-filter: blur(6px); margin-bottom: auto; }
+  .vB .prompt { font-size: 28px; line-height: 1.2; margin-top: 16px; }
+  .vB .quote { font-size: 24px; }
+  .vB .opts { grid-template-columns: 1fr 1fr; margin-top: 0; }
+  .vB .opt { padding: 13px 14px; border-radius: 12px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(8px); }
+  .vB .opt:hover:not(:disabled) { background: rgba(255,255,255,.26); }
+  .vB .opt.right { background: #2f7a4f; border-color: #5fbf86; }
+  .vB .opt.wrong { background: #9c3a28; border-color: #e07a62; }
+  .vB .answered .opt:disabled:not(.right):not(.wrong), .vB.answered .opt:disabled:not(.right):not(.wrong) { opacity: .45; }
+  .vB .qside { transition: border-radius .5s; }
+  .vB.answered .qside { border-radius: 18px 0 0 18px; }
+  .vB .aside { background: var(--card); border-radius: 0 18px 18px 0; box-shadow: 0 16px 40px rgba(0,0,0,.14); }
+  .vB .verdict.good { color: var(--good); } .vB .verdict.bad { color: var(--bad); }
+  .vB .heard { border-color: var(--accent); }
+  .vB .next { background: var(--accent); color: #fff; }
+
+  /* ---------- C. Index card: typed flashcard, the answer card swings open on a hinge ---------- */
+  .vC { --serif: "Courier Prime", "Courier New", Courier, monospace; font-family: var(--serif); }
+  .vC .qside, .vC .aside-in {
+    background-color: #fffef9;
+    background-image: linear-gradient(90deg, transparent 46px, rgba(214,90,90,.45) 46px 48px, transparent 48px),
+                      repeating-linear-gradient(180deg, transparent 0 31px, rgba(80,130,190,.22) 31px 32px);
+    background-position: 0 0, 0 70px;
+    box-shadow: 0 2px 0 #e9e4d6, 0 14px 30px rgba(0,0,0,.1);
+  }
+  .vC .qside { border-radius: 4px; transform: rotate(-.6deg); }
+  .vC .qbody { padding: 24px 26px 24px 64px; }
+  .vC .pic { height: 210px; margin: 18px 22px 0 64px; border: 6px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.15); transform: rotate(1.2deg); }
+  .vC .chip { padding: 0; font: 700 12px var(--sans); color: #c0453a; letter-spacing: .14em; }
+  .vC .prompt { font-size: 22px; line-height: 32px; margin: 8px 0 14px; }
+  .vC .quote { font-size: 20px; line-height: 32px; }
+  .vC .opt { padding: 8px 0; background: none; border: 0; border-bottom: 1px dashed rgba(0,0,0,.18); font: 17px/1.4 var(--serif); border-radius: 0; }
+  .vC .opt .k { font: 700 14px var(--serif); opacity: .6; }
+  .vC .opt:hover:not(:disabled) { background: rgba(255,235,120,.35); }
+  .vC .opt.right { background: rgba(140,220,150,.45); }
+  .vC .opt.wrong { text-decoration: line-through; text-decoration-color: #c0453a; text-decoration-thickness: 2px; }
+  .vC .aside { perspective: 1400px; overflow: visible; }
+  .vC .aside-in { border-radius: 4px; transform-origin: left center; transform: rotateY(-95deg); opacity: 0; transition: transform .7s cubic-bezier(.2,.7,.2,1), opacity .3s; margin-left: 10px; }
+  .vC.answered .aside-in { transform: rotateY(0) rotate(.5deg); opacity: 1; }
+  .vC .aside-body { padding-left: 64px; line-height: 32px; font-size: 15px; gap: 4px; }
+  .vC .rtitle { font-size: 20px; }
+  .vC .verdict { font: 700 22px var(--serif); text-transform: none; letter-spacing: 0; transform: rotate(-3deg); display: inline-block; }
+  .vC .verdict.good { color: #2f7a4f; } .vC .verdict.bad { color: #c0453a; }
+  .vC .heard { border-color: #c0453a; }
+  .vC .aside-foot { padding-left: 64px; }
+  .vC .next { background: #1d1b18; color: #fffef9; border-radius: 3px; font-family: var(--serif); }
+
+  /* ---------- D. Bold: dark stage, big type, color tiles, answer drawer ---------- */
+  .vD { --q: 560px; color: #f3efe6; }
+  .vD .qside { background: #22212a; border-radius: 22px; }
+  .vD .pic { height: 210px; border-radius: 14px; margin: 16px 16px 0; }
+  .vD .chip { background: #f3efe6; color: #22212a; }
+  .vD .prompt { font: 700 26px/1.2 var(--sans); letter-spacing: -.01em; }
+  .vD .quote { font: italic 600 22px/1.3 var(--serif); color: #f6c54c; }
+  .vD .opts { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vD .opt { min-height: 76px; padding: 14px; border-radius: 14px; border: 0; color: #fff; font: 600 15px/1.3 var(--sans); display: flex; align-items: center; }
+  .vD .opt .k { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: rgba(0,0,0,.25); opacity: 1; flex: none; }
+  .vD .opt:nth-child(1) { background: #c2563d; } .vD .opt:nth-child(2) { background: #2b7f86; }
+  .vD .opt:nth-child(3) { background: #b8892a; } .vD .opt:nth-child(4) { background: #6b4a8f; }
+  .vD .opt:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+  .vD .opt:disabled:not(.right) { opacity: .25; }
+  .vD .opt.right { outline: 3px solid #fff; outline-offset: -3px; }
+  .vD .opt.right::after { content: "✓"; margin-left: auto; font-size: 20px; }
+  .vD .opt.wrong { opacity: .9 !important; text-decoration: line-through; }
+  .vD .opt.wrong::after { content: "✕"; margin-left: auto; font-size: 18px; }
+  .vD .aside { margin-left: 12px; background: #f3efe6; color: #1d1b18; border-radius: 22px; }
+  .vD .stage.answered, .vD.answered { width: calc(var(--q) + var(--a) + 12px); }
+  .vD .verdict { font: 800 30px/1 var(--sans); text-transform: none; letter-spacing: -.02em; }
+  .vD .verdict.good { color: var(--good); } .vD .verdict.bad { color: var(--bad); }
+  .vD .heard { border-color: #6b4a8f; }
+  .vD .next { background: #22212a; color: #f3efe6; border-radius: 12px; }
+
+  /* Small screens: the answer comes up as a sheet with Next always in reach. */
+  @media (max-width: 980px) {
+    :root { --q: min(560px, 100%); --h: auto; }
+    .stage, .stage.answered, .vD.answered { width: min(560px, 100%) !important; display: block; }
+    .qside { min-height: 560px; width: 100%; }
+    .aside { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-height: 70vh; z-index: 5; transform: translateY(105%); transition: transform .4s cubic-bezier(.2,.7,.2,1); margin: 0 !important; padding: 0 !important; border-radius: 18px 18px 0 0 !important; box-shadow: 0 -10px 30px rgba(0,0,0,.2) !important; }
+    .answered .aside { transform: none; }
+    .aside-in { width: 100%; max-height: 70vh; transform: none !important; opacity: 1 !important; margin: 0 !important; }
+    .vC .aside-in { background-position: 0 0, 0 70px; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>Card variations</h1>
+    <p>Same questions, four designs. The answer opens to the right, so Next never needs a scroll. <a href="play">Back to the quiz</a></p>
+  </div>
+  <div class="vtabs" role="tablist">
+    <button class="vtab" role="tab" data-v="A" aria-selected="true"><b>A</b>Book</button>
+    <button class="vtab" role="tab" data-v="B" aria-selected="false"><b>B</b>Poster</button>
+    <button class="vtab" role="tab" data-v="C" aria-selected="false"><b>C</b>Index card</button>
+    <button class="vtab" role="tab" data-v="D" aria-selected="false"><b>D</b>Bold</button>
+  </div>
+</div>
+
+<main id="stage" class="stage vA"></main>
+<div class="keys">Keys: <kbd>1</kbd>–<kbd>4</kbd> to answer · <kbd>Enter</kbd> or <kbd>→</kbd> for next</div>
+
+<script src="cards.js"></script>
+<script>
+const ALL = window.CARDS;
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const h = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
+
+const imgCache = new Map();
+function wikiImage(slug) {
+  if (!imgCache.has(slug)) {
+    const get = () => fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(slug))
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(d => d.originalimage?.source || d.thumbnail?.source || null);
+    imgCache.set(slug, get().catch(() => new Promise(r => setTimeout(r, 1500)).then(get)).catch(() => null));
+  }
+  return imgCache.get(slug);
+}
+const bg = (el, src) => { if (src) el.style.backgroundImage = `url("${src}")`; };
+function questionsFor(c) {
+  const qs = c.qs.map(([prompt, a, w1, w2, w3, pic]) => ({ c, prompt, a, w: [w1, w2, w3], pic }));
+  qs.push({ c, prompt: "What do they mean?", quote: c.quote, a: c.means, w: c.decoys });
+  return qs;
+}
+
+// Endless run: shuffled cards, one question each, with every third one a picture question when there is one.
+let deck = [], n = 0, score = 0, current = null, variant = "A";
+function nextQuestion() {
+  if (!deck.length) deck = shuffle(ALL);
+  const c = deck.pop(), qs = questionsFor(c), pics = qs.filter(q => q.pic);
+  return (n % 3 === 0 && pics.length) ? pick(pics) : pick(qs.filter(q => !q.pic));
+}
+
+const stage = document.getElementById("stage");
+async function show(q) {
+  if (q.pic && !(await Promise.race([wikiImage(q.pic), new Promise(r => setTimeout(r, 5000, null))]))) {
+    q = pick(questionsFor(q.c).filter(x => !x.pic));
+  }
+  current = q;
+  const c = q.c, choices = shuffle([q.a, ...q.w]);
+  stage.classList.remove("answered");
+  stage.innerHTML = "";
+  const qside = h(`<section class="qside ${q.pic ? "" : "nopic"}" data-cat="${c.cat}">
+    ${q.pic ? `<div class="pic"></div>` : ""}
+    <div class="qbody">
+      <span class="chip">${c.cat}</span>
+      ${q.quote ? `<div class="label" style="margin-top:14px">Someone says</div><div class="quote">“${q.quote}”</div>` : ""}
+      <h2 class="prompt">${q.prompt}</h2>
+      <div class="opts"></div>
+    </div></section>`);
+  if (q.pic) wikiImage(q.pic).then(src => bg(qside.querySelector(".pic"), src));
+  const opts = qside.querySelector(".opts");
+  choices.forEach((o, k) => {
+    const b = h(`<button class="opt"><span class="k">${k + 1}</span><span></span></button>`);
+    b.lastChild.textContent = o;
+    b.onclick = () => answer(o, b, choices, opts);
+    opts.append(b);
+  });
+  const aside = h(`<aside class="aside" aria-live="polite"><div class="aside-in"></div></aside>`);
+  stage.append(qside, aside);
+}
+
+function answer(o, btn, choices, opts) {
+  if (stage.classList.contains("answered")) return;
+  const q = current, c = q.c, ok = o === q.a;
+  n++; if (ok) score++;
+  opts.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; if (choices[k] === q.a) x.classList.add("right"); });
+  if (!ok) btn.classList.add("wrong");
+  const inner = stage.querySelector(".aside-in");
+  inner.innerHTML = `
+    <div class="aside-body">
+      <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Right" : "Not quite"}</div>
+      <div class="rhead"><div class="thumb"></div><div><div class="rtitle">${c.t}</div><div class="meta">${c.m}</div></div></div>
+      ${ok ? "" : `<div><div class="label">Answer</div>${q.a}</div>`}
+      <p>${c.gist}</p>
+      <div><div class="label">Why it comes up</div>${c.why}</div>
+      ${q.quote ? "" : `<div><div class="label">You'll hear it as</div><div class="heard">“${c.quote}”</div></div>`}
+    </div>
+    <div class="aside-foot">
+      <span class="count">${score} of ${n} right · <a href="https://en.wikipedia.org/wiki/${c.w}" target="_blank" rel="noopener">Read more</a></span>
+      <button class="next">Next →</button>
+    </div>`;
+  wikiImage(c.img || c.w).then(src => bg(inner.querySelector(".thumb"), src));
+  inner.querySelector(".next").onclick = go;
+  stage.classList.add("answered");
+  setTimeout(() => inner.querySelector(".next").focus({ preventScroll: true }), 50);
+}
+const go = () => show(nextQuestion());
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const answered = stage.classList.contains("answered");
+  if (!answered && /^[1-4]$/.test(e.key)) stage.querySelectorAll(".opt")[e.key - 1]?.click();
+  // Enter on a focused button or link does its own thing.
+  else if (answered && (e.key === "ArrowRight" || (e.key === "Enter" && !e.target.closest("button, a")))) go();
+});
+
+document.querySelectorAll(".vtab").forEach(t => t.onclick = () => {
+  variant = t.dataset.v;
+  document.querySelectorAll(".vtab").forEach(x => x.setAttribute("aria-selected", x === t));
+  stage.className = stage.className.replace(/\bv[A-D]\b/, "v" + variant);
+  document.body.classList.toggle("dark", variant === "D");
+});
+
+go();
+</script>
+</body>
+</html>
