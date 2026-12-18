@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference Cards</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #fffdf8; --ink: #1d1b18; --muted: #6b655b;
+    --line: #e4ddd0; --accent: #b4442f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 Georgia, "Times New Roman", serif;
+    min-height: 100vh; padding: 48px 24px;
+  }
+  header { max-width: 960px; margin: 0 auto 32px; }
+  h1 { font-size: 32px; margin: 0 0 4px; font-weight: normal; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); font-family: system-ui, sans-serif; font-size: 14px; }
+  .grid {
+    max-width: 960px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+    display: flex; flex-direction: column;
+  }
+  .img {
+    aspect-ratio: 4 / 3; background: #e9e3d7 center / cover no-repeat;
+    position: relative;
+  }
+  .img.loading::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent);
+    animation: shimmer 1.2s infinite;
+  }
+  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .chip {
+    position: absolute; top: 12px; left: 12px;
+    font: 600 11px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase;
+    background: rgba(255,253,248,.92); color: var(--accent); padding: 6px 8px; border-radius: 6px;
+  }
+  .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .title { font-size: 22px; margin: 0; line-height: 1.2; }
+  .meta { font: 13px/1.3 system-ui, sans-serif; color: var(--muted); margin-top: 2px; }
+  .gist { margin: 0; }
+  .label {
+    font: 600 11px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 4px;
+  }
+  .heard { border-left: 3px solid var(--accent); padding-left: 12px; font-style: italic; }
+  .foot {
+    margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font: 13px system-ui, sans-serif;
+  }
+  .foot a { color: var(--muted); }
+  .credit { font: 11px system-ui, sans-serif; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Reference Cards</h1>
+  <p>The names and stories people drop without explaining.</p>
+</header>
+<main class="grid" id="grid"></main>
+
+<script>
+const CARDS = [
+  {
+    title: "Jackson Pollock",
+    meta: "American painter · 1912–1956",
+    category: "Art",
+    wiki: "Jackson_Pollock",
+    // Prefer a painting over the portrait; the wiki summary is the fallback.
+    image: "Autumn_Rhythm_(Number_30)",
+    gist: "Laid huge canvases on the floor and dripped, flung and poured paint onto them. The result looks chaotic but became the face of Abstract Expressionism.",
+    why: "Shorthand for “messy art people argue about” and for the tortured, hard-drinking genius type.",
+    heard: "“My kid could do that.” / “The wall looks like a Pollock.”"
+  },
+  {
+    title: "Lolita",
+    meta: "Novel by Vladimir Nabokov · 1955",
+    category: "Books",
+    wiki: "Lolita",
+    gist: "Narrated by Humbert Humbert, a charming, self-justifying man who abuses his 12-year-old stepdaughter. Famous for gorgeous prose wrapped around something monstrous.",
+    why: "“A Lolita” became slang for a sexualized young girl, a reading most critics say gets the book backward: she's the victim, not a temptress.",
+    heard: "“That ad is very Lolita.” / “He's a real Humbert Humbert.”"
+  }
+];
+
+const API = "https://en.wikipedia.org/api/rest_v1/page/summary/";
+
+async function wikiImage(slug) {
+  const r = await fetch(API + encodeURIComponent(slug));
+  if (!r.ok) return null;
+  const d = await r.json();
+  return d.originalimage?.source || d.thumbnail?.source || null;
+}
+
+function render(c) {
+  const el = document.createElement("article");
+  el.className = "card";
+  el.innerHTML = `
+    <div class="img loading"><span class="chip">${c.category}</span></div>
+    <div class="body">
+      <div>
+        <h2 class="title">${c.title}</h2>
+        <div class="meta">${c.meta}</div>
+      </div>
+      <p class="gist">${c.gist}</p>
+      <div><div class="label">Why it comes up</div>${c.why}</div>
+      <div><div class="label">You'll hear it as</div><div class="heard">${c.heard}</div></div>
+      <div class="foot">
+        <a href="https://en.wikipedia.org/wiki/${c.wiki}" target="_blank" rel="noopener">Read more</a>
+        <span class="credit">Image: Wikimedia</span>
+      </div>
+    </div>`;
+  const img = el.querySelector(".img");
+  (async () => {
+    let src = c.image ? await wikiImage(c.image).catch(() => null) : null;
+    src = src || await wikiImage(c.wiki).catch(() => null);
+    img.classList.remove("loading");
+    if (src) img.style.backgroundImage = `url("${src}")`;
+  })();
+  return el;
+}
+
+const grid = document.getElementById("grid");
+CARDS.forEach(c => grid.appendChild(render(c)));
+</script>
+</body>
+</html>
