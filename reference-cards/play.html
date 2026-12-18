@@ -146,6 +146,65 @@
   .back .answer { font: 600 17px var(--sans); color: var(--good); margin-bottom: 6px; }
   .dcard .ask-line { font: 14px var(--sans); color: var(--muted); }
   .dcard.open .ask-line { display: none; }
+
+  /* Quiz: Book card. The answer page swings open to the right on a hinge, with Next always in view. */
+  #quiz { --q: 520px; --a: 400px; --h: clamp(470px, calc(100svh - 170px), 600px); --ease: cubic-bezier(.2,.7,.2,1); }
+  #quiz .qwrap { width: var(--q); margin: 0 auto 64px; transition: width .5s var(--ease); scroll-margin: 16px; }
+  #quiz .qwrap.answered { width: calc(var(--q) + var(--a)); }
+  #quiz .stage { display: flex; height: var(--h); }
+  #quiz .qside {
+    flex: 0 0 var(--q); display: flex; flex-direction: column; overflow: hidden; position: relative; z-index: 1;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.07); transition: border-radius .5s;
+  }
+  #quiz .answered .qside { border-radius: 16px 0 0 16px; }
+  #quiz .pic { flex: none; height: clamp(150px, calc(var(--h) * .38), 230px); background: #e9e3d7 center / cover no-repeat; }
+  #quiz .qbody { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 22px 24px 36px; }
+  #quiz .qbody > .chip { align-self: flex-start; margin: 0; color: var(--accent); border: 1px solid var(--line); background: var(--card); }
+  #quiz .quote { font-size: 22px; line-height: 1.35; margin: 4px 0 0; }
+  #quiz .prompt { font: normal 24px/1.25 var(--serif, Georgia, serif); margin: 12px 0 16px; }
+  #quiz .opts { display: grid; gap: 10px; margin-top: auto; }
+  #quiz .nopic .qbody > .chip + * { margin-top: auto; }
+  #quiz .nopic .opts { margin-top: 8px; margin-bottom: auto; }
+  #quiz .nopic .prompt { font-size: 28px; }
+  #quiz .opt { padding: 12px 16px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font: 15px/1.35 var(--sans); }
+  #quiz .opt:hover:not(:disabled) { border-color: var(--ink); }
+  #quiz .opt.right { background: #e3f1e8; border-color: var(--good); }
+  #quiz .opt.wrong { background: #f6e1dc; border-color: var(--bad); }
+  #quiz .opt .k { font: 700 12px var(--sans); color: var(--muted); margin-right: 10px; }
+  #quiz .aside { flex: 0 0 0; transition: flex-basis .5s var(--ease); perspective: 1600px; }
+  #quiz .answered .aside { flex-basis: var(--a); }
+  #quiz .aside-in {
+    width: var(--a); height: 100%; display: flex; flex-direction: column;
+    background: #f8f4ec; border: 1px solid var(--line); border-left: 0; border-radius: 0 16px 16px 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,.07), inset 14px 0 18px -14px rgba(0,0,0,.18);
+    transform-origin: left center; transform: rotateY(-95deg); opacity: 0;
+    transition: transform .75s var(--ease), opacity .3s;
+  }
+  #quiz .answered .aside-in { transform: none; opacity: 1; }
+  #quiz .aside-body { flex: 1; overflow-y: auto; padding: 22px 24px 8px; display: grid; gap: 10px; align-content: start; }
+  #quiz .aside-body p { margin: 0; }
+  #quiz .aside-foot { padding: 14px 24px 28px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 14px var(--sans); color: var(--muted); }
+  #quiz .aside-foot a { color: var(--muted); }
+  #quiz .verdict { font: 700 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+  #quiz .verdict.good { color: var(--good); } #quiz .verdict.bad { color: var(--bad); }
+  #quiz .rhead { display: flex; gap: 12px; align-items: center; }
+  #quiz .thumb { width: 60px; height: 60px; }
+  #quiz .rtitle { font-size: 21px; line-height: 1.2; }
+  #quiz .next { font: 600 15px var(--sans); padding: 12px 20px; border-radius: 10px; border: 0; cursor: pointer; background: var(--ink); color: var(--card); white-space: nowrap; }
+  #quiz .next:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #quiz .keys { text-align: center; font: 12px var(--sans); color: var(--muted); margin-top: 14px; }
+  #quiz .keys kbd { font: 11px var(--sans); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; background: var(--card); }
+  #quiz .done { max-width: 560px; margin: 0 auto 64px; }
+  @media (max-width: 980px) {
+    #quiz .qwrap, #quiz .qwrap.answered { width: min(560px, 100%); }
+    #quiz .stage { display: block; height: auto; }
+    #quiz .qside { min-height: 520px; }
+    #quiz .answered .qside { border-radius: 16px; }
+    #quiz .aside { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; perspective: none; transform: translateY(105%); transition: transform .4s var(--ease); }
+    #quiz .answered .aside { transform: none; }
+    #quiz .aside-in { width: 100%; height: auto; max-height: 72vh; transform: none; opacity: 1; border: 1px solid var(--line); border-radius: 18px 18px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.2); }
+  }
 </style>
 </head>
 <body>
@@ -161,7 +220,7 @@
     <button class="tab" role="tab" data-mode="deck" aria-selected="false">Deck<small>Know it or new to me</small></button>
   </div>
 
-  <section class="panel quiz" id="quiz"></section>
+  <section class="panel" id="quiz"></section>
   <section class="panel" id="flip" hidden></section>
   <section class="panel deck" id="deck" hidden></section>
 </div>
@@ -248,43 +307,70 @@ function startQuiz() {
     if (q.pic && !(await Promise.race([wikiImage(q.pic), new Promise(r => setTimeout(r, 5000, null))]))) {
       q = order[i] = pick(questionsFor(q.c).filter(x => !x.pic));
     }
-    // Warm the next picture while this question is up.
     if (order[i + 1]?.pic) wikiImage(order[i + 1].pic);
     const c = q.c, choices = shuffle([q.a, ...q.w]);
     root.innerHTML = "";
-    root.append(h(`<div><div class="bar"><span>${i + 1} of ${order.length}</span><span>Score ${score}</span></div>
-      <div class="progress"><i style="width:${i / order.length * 100}%"></i></div></div>`));
-    const card = h(`<div class="qcard">
-      ${q.pic ? `<div class="img"><span class="chip">${c.cat}</span></div>` : ""}
-      <div class="qbody">
-        ${q.pic ? "" : `<span class="chip">${c.cat}</span>`}
-        ${q.quote ? `<div class="label">Someone says</div><div class="quote">${curly(q.quote)}</div>` : ""}
-        <h2>${q.prompt}</h2><div class="opts"></div>
-      </div></div>`);
-    if (q.pic) paint(card.querySelector(".img"), q.pic);
-    const opts = card.querySelector(".opts");
-    choices.forEach(o => {
-      const b = h(`<button class="opt"></button>`); b.textContent = o;
-      b.onclick = () => {
-        const ok = o === q.a;
-        if (ok) score++; else missed.push(c);
-        opts.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; if (choices[k] === q.a) x.classList.add("right"); });
-        if (!ok) b.classList.add("wrong");
-        const r = h(`<div class="reveal">
-          <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Right." : "Not quite."}</div>
-          <div class="rhead"><div class="thumb"></div><div><div class="rtitle">${c.t}</div><div class="meta">${c.m}</div></div></div>
-          ${details(c, { quote: !q.quote })}
-          <div class="rfoot"><a href="https://en.wikipedia.org/wiki/${c.w}" target="_blank" rel="noopener">Read more</a>
-          <button class="btn primary">${i + 1 === order.length ? "See results" : "Next"}</button></div></div>`);
-        paint(r.querySelector(".thumb"), cardImg(c));
-        r.querySelector("button").onclick = () => { i++; next(); };
-        opts.parentNode.append(r);
-        r.querySelector("button").focus({ preventScroll: true });
-      };
+    const wrap = h(`<div class="qwrap">
+      <div class="bar"><span>${i + 1} of ${order.length}</span><span>Score ${score}</span></div>
+      <div class="progress"><i style="width:${i / order.length * 100}%"></i></div>
+      <div class="stage">
+        <section class="qside ${q.pic ? "" : "nopic"}">
+          ${q.pic ? `<div class="pic"></div>` : ""}
+          <div class="qbody">
+            <span class="chip">${c.cat}</span>
+            ${q.quote ? `<div><div class="label" style="margin-top:14px">Someone says</div><div class="quote">${curly(q.quote)}</div></div>` : ""}
+            <h2 class="prompt">${q.prompt}</h2>
+            <div class="opts"></div>
+          </div>
+        </section>
+        <aside class="aside" aria-live="polite"><div class="aside-in"></div></aside>
+      </div>
+      <div class="keys"><kbd>1</kbd>–<kbd>4</kbd> to answer · <kbd>Enter</kbd> or <kbd>→</kbd> for next</div>
+    </div>`);
+    if (q.pic) paint(wrap.querySelector(".pic"), q.pic);
+    const opts = wrap.querySelector(".opts");
+    choices.forEach((o, k) => {
+      const b = h(`<button class="opt"><span class="k">${k + 1}</span><span></span></button>`);
+      b.lastChild.textContent = o;
+      b.onclick = () => answer(o, b);
       opts.append(b);
     });
-    root.append(card);
+    function answer(o, b) {
+      if (wrap.classList.contains("answered")) return;
+      const ok = o === q.a;
+      if (ok) score++; else missed.push(c);
+      opts.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; if (choices[k] === q.a) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong");
+      const inner = wrap.querySelector(".aside-in");
+      inner.innerHTML = `
+        <div class="aside-body">
+          <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Right" : "Not quite"}</div>
+          <div class="rhead"><div class="thumb"></div><div><div class="rtitle">${c.t}</div><div class="meta">${c.m}</div></div></div>
+          ${ok ? "" : `<div><div class="label">Answer</div>${q.a}</div>`}
+          ${details(c, { quote: !q.quote })}
+        </div>
+        <div class="aside-foot">
+          <span>${score} of ${i + 1} right · <a href="https://en.wikipedia.org/wiki/${c.w}" target="_blank" rel="noopener">Read more</a></span>
+          <button class="next">${i + 1 === order.length ? "See results" : "Next →"}</button>
+        </div>`;
+      paint(inner.querySelector(".thumb"), cardImg(c));
+      inner.querySelector(".next").onclick = go;
+      wrap.classList.add("answered");
+      setTimeout(() => inner.querySelector(".next").focus({ preventScroll: true }), 50);
+    }
+    root.append(wrap);
+    // Keep the whole card on screen so Next never needs a scroll.
+    const top = wrap.getBoundingClientRect().top, bottom = wrap.getBoundingClientRect().bottom;
+    if (top < 0 || bottom > innerHeight - 32) scrollBy(0, Math.min(top - 16, bottom - innerHeight + 40));
   }
+  const go = () => { i++; next(); };
+  quizKeys = e => {
+    const wrap = root.querySelector(".qwrap");
+    if (!wrap) return;
+    const answered = wrap.classList.contains("answered");
+    if (!answered && /^[1-4]$/.test(e.key)) wrap.querySelectorAll(".opt")[e.key - 1]?.click();
+    else if (answered && (e.key === "ArrowRight" || (e.key === "Enter" && !e.target.closest("button, a")))) go();
+  };
   function finish() {
     root.innerHTML = "";
     const d = h(`<div class="qcard done"><div class="label">Your score</div>
@@ -296,6 +382,10 @@ function startQuiz() {
   }
   reset();
 }
+let quizKeys = null;
+document.addEventListener("keydown", e => {
+  if (mode === "quiz" && quizKeys && !e.metaKey && !e.ctrlKey && !e.altKey) quizKeys(e);
+});
 
 /* Flip: the front asks one question (with a picture when it won't give the answer away). */
 function startFlip() {
