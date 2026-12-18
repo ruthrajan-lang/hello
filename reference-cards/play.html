@@ -148,42 +148,50 @@ const CARDS = [
     gist: "Laid huge canvases on the floor and dripped, flung and poured paint onto them. It looks chaotic but became the face of Abstract Expressionism.",
     why: "Shorthand for messy art people argue about, and for the tortured, hard-drinking genius type.",
     quote: "“Your kitchen wall looks like a Pollock.”",
-    means: "It's covered in random splatters and drips" },
+    means: "It's covered in random splatters and drips",
+    decoys: ["It's painted one bold, bright color", "It's covered in framed family photos", "It's peeling and needs repainting"] },
   { title: "Lolita", meta: "Novel by Vladimir Nabokov · 1955", category: "Books", wiki: "Lolita", file: "commons/5/57/Lolita_1955.JPG",
     gist: "Narrated by Humbert Humbert, a charming, self-justifying man who abuses his 12-year-old stepdaughter. Gorgeous prose wrapped around something monstrous.",
     why: "“A Lolita” became slang for a sexualized young girl, a reading most critics say gets the book backward: she's the victim.",
     quote: "“That perfume ad is very Lolita.”",
-    means: "It sexualizes someone who looks underage" },
+    means: "It sexualizes someone who looks underage",
+    decoys: ["It's playful and flirty in a harmless way", "It has a vintage 1950s look", "It feels sweet and innocent"] },
   { title: "Kafkaesque", meta: "From Franz Kafka · 1883–1924", category: "Books", wiki: "Franz_Kafka", file: "commons/2/26/Franz_Kafka%2C_1923.jpg",
     gist: "Kafka wrote about people trapped in absurd systems: a man arrested for a crime no one will name, a man who wakes up as a giant bug.",
     why: "Used for any maze of pointless rules where nobody is in charge and nothing makes sense.",
     quote: "“Renewing my license at the DMV was Kafkaesque.”",
-    means: "It was a nightmare of confusing, pointless bureaucracy" },
+    means: "It was a nightmare of confusing, pointless bureaucracy",
+    decoys: ["It was surprisingly quick and painless", "It felt very old-fashioned", "It was full of rude, angry people"] },
   { title: "Rashomon", meta: "Film by Akira Kurosawa · 1950", category: "Film", wiki: "Rashomon", file: "commons/6/61/Rashomon_poster.jpg",
     gist: "Four witnesses describe the same crime, and every account contradicts the others. You never learn which is true.",
     why: "“The Rashomon effect” means people remembering one event in completely different ways.",
     quote: "“Ask all three of them about the breakup and you'll get Rashomon.”",
-    means: "Everyone will tell a different, conflicting version" },
+    means: "Everyone will tell a different, conflicting version",
+    decoys: ["They'll all refuse to talk about it", "They'll all say it was mutual", "It'll be dramatic, like an old movie"] },
   { title: "Watergate", meta: "US political scandal · 1972–1974", category: "History", wiki: "Watergate_scandal", file: "commons/1/1f/Watergate_complex.jpg",
     gist: "Burglars tied to President Nixon broke into the Democrats' offices at the Watergate building. The cover-up forced Nixon to resign.",
     why: "It's why every scandal gets “-gate” stuck on the end, and why people say “the cover-up is worse than the crime.”",
     quote: "“The office fridge thief? We're calling it Yogurtgate.”",
-    means: "It's being treated as a juicy scandal" },
+    means: "It's being treated as a juicy scandal",
+    decoys: ["Someone is going to get fired over it", "It's a cold case nobody will solve", "The yogurt was imported and expensive"] },
   { title: "Sisyphus", meta: "Greek myth", category: "Myth", wiki: "Sisyphus", file: "commons/5/58/Nekyia_Staatliche_Antikensammlungen_1494_n2.jpg",
     gist: "A king punished by the gods to roll a boulder up a hill forever. Every time it nears the top, it rolls back down.",
     why: "“Sisyphean” means endless, futile work you can never finish.",
     quote: "“Keeping this inbox at zero is Sisyphean.”",
-    means: "It's endless work that never stays done" },
+    means: "It's endless work that never stays done",
+    decoys: ["It's too overwhelming to even start", "It takes slow, steady effort", "It runs on an ancient, outdated system"] },
   { title: "Andy Warhol", meta: "American artist · 1928–1987", category: "Art", wiki: "Andy_Warhol", file: "commons/a/a3/Campbell%27s_Soup_Cans_by_Andy_Warhol.jpg",
     gist: "Pop artist who painted soup cans and celebrities and silkscreened them over and over, treating art like a factory product.",
     why: "Coined the idea of “15 minutes of fame,” now used for anyone briefly famous.",
     quote: "“That viral guy is getting his 15 minutes.”",
-    means: "He's briefly famous and it won't last" },
+    means: "He's briefly famous and it won't last",
+    decoys: ["He's about to give a short speech", "He's taking a quick break from the spotlight", "He's being fact-checked by the media"] },
   { title: "Catch-22", meta: "Novel by Joseph Heller · 1961", category: "Books", wiki: "Catch-22", file: "commons/8/80/Catch-22_%281961%29_front_cover%2C_first_edition.jpg",
     gist: "A WWII pilot can be sent home if he's insane, but asking to go home proves he's sane. So no one ever gets out.",
     why: "A catch-22 is any trap where the rules make the way out impossible.",
     quote: "“You need experience to get the job, but the job to get experience. Total catch-22.”",
-    means: "A no-win loop where each requirement blocks the other" },
+    means: "A no-win loop where each requirement blocks the other",
+    decoys: ["A lucky break you shouldn't pass up", "A job that's too good to be true", "A rule hidden in the fine print"] },
 ];
 
 // Fetch each Wikipedia image once and share it across modes.
@@ -245,13 +253,13 @@ function startFlip() {
 }
 
 /* 2 & 3. Multiple-choice quizzes share one engine */
-function quiz(root, { prompt, answerOf, render }) {
+function quiz(root, { prompt, answerOf, optionsOf, render }) {
   let order, i, score, missed;
   const reset = () => { order = shuffle(CARDS); i = 0; score = 0; missed = []; next(); };
   function next() {
     if (i === order.length) return finish();
     const c = order[i];
-    const choices = shuffle([c, ...shuffle(CARDS.filter(x => x !== c)).slice(0, 3)]);
+    const right = answerOf(c), choices = shuffle([right, ...optionsOf(c)]);
     root.innerHTML = "";
     root.append(h(`<div><div class="bar"><span>${i + 1} of ${order.length}</span><span>Score ${score}</span></div>
       <div class="progress"><i style="width:${i / order.length * 100}%"></i></div></div>`));
@@ -259,17 +267,17 @@ function quiz(root, { prompt, answerOf, render }) {
     const img = q.querySelector(".img"); if (img) paint(img, c);
     const opts = q.querySelector(".opts");
     choices.forEach(o => {
-      const b = h(`<button class="opt">${answerOf(o)}</button>`);
+      const b = h(`<button class="opt"></button>`); b.textContent = o;
       b.onclick = () => {
-        const ok = o === c;
+        const ok = o === right;
         if (ok) score++; else missed.push(c);
         opts.querySelectorAll(".opt").forEach((x, k) => {
           x.disabled = true;
-          if (choices[k] === c) x.classList.add("right");
+          if (choices[k] === right) x.classList.add("right");
         });
         if (!ok) b.classList.add("wrong");
         const r = h(`<div class="reveal">
-          <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Right." : "Not quite. It's " + c.title + "."}</div>
+          <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Right: " + c.title + "." : "Not quite. This one is " + c.title + "."}</div>
           <p>${c.gist}</p><div><div class="label">Why it comes up</div>${c.why}</div>
           <button class="btn primary">${i + 1 === order.length ? "See results" : "Next"}</button></div>`);
         r.querySelector("button").onclick = () => { i++; next(); };
@@ -297,11 +305,13 @@ const START = {
   picture: () => quiz(document.getElementById("picture"), {
     prompt: "What is this?",
     answerOf: c => c.title,
+    optionsOf: c => shuffle(CARDS.filter(x => x !== c)).slice(0, 3).map(x => x.title),
     render: c => `<div class="img"><span class="chip">${c.category}</span></div>`,
   }),
   overheard: () => quiz(document.getElementById("overheard"), {
     prompt: "What do they mean?",
     answerOf: c => c.means,
+    optionsOf: c => c.decoys,
     render: c => `<div class="qbody" style="padding-bottom:0"><div class="label">Someone says</div><div class="quote">${c.quote}</div></div>`,
   }),
   deck: startDeck,
