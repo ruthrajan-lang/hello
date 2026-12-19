@@ -146,7 +146,7 @@
   .dcard.open .ask-line { display: none; }
 
   /* Quiz: Book card. The answer page swings open to the right on a hinge, with Next always in view. */
-  #quiz { --q: 520px; --a: 400px; --h: clamp(470px, calc(100svh - 170px), 600px); --ease: cubic-bezier(.2,.7,.2,1); }
+  #quiz { --q: 520px; --a: 400px; --h: clamp(440px, calc(100svh - 210px), 600px); --ease: cubic-bezier(.2,.7,.2,1); }
   #quiz .qwrap { width: var(--q); margin: 0 auto 64px; transition: width .5s var(--ease); scroll-margin: 16px; }
   #quiz .qwrap.answered { width: calc(var(--q) + var(--a)); }
   #quiz .stage { display: flex; height: var(--h); }
@@ -366,6 +366,7 @@
 </main>
 <div id="sheet" class="sheet-wrap" hidden></div>
 
+<script src="icons.js"></script>
 <script src="cards.js"></script>
 <script src="myths.js"></script>
 <script src="quotes.js"></script>
@@ -386,7 +387,7 @@ function markMissed(c, wrong) {
   updateMissedChip();
   logAnswer(c, !wrong);
 }
-const pool = () => cat === "All" ? ALL : cat === "Missed" ? ALL.filter(c => missedSet.has(c.t)) : ALL.filter(c => c.cat === cat);
+const pool = () => cat === "All" ? ALL : cat === "Missed" ? ALL.filter(c => missedSet.has(c.t)) : cat === "Mine" ? ALL.filter(c => stats.topics.includes(c.cat)) : ALL.filter(c => c.cat === cat);
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const h = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
@@ -443,16 +444,17 @@ let challenge = null;
 function startQuiz() {
   const root = document.getElementById("quiz");
   let order, i, score, missed;
-  let seed, rival = null;
+  let seed, rival = null, daily = false, marks;
   const reset = () => {
     // Every round is built from a seed, so a friend opening the challenge link gets the same 10 questions.
     seed = challenge ? challenge.seed : Math.floor(Math.random() * 1e9);
     rival = challenge ? challenge.score : null;
+    daily = !!challenge?.daily; // today's quiz: the same 10 questions for everyone
     challenge = null;
     const real = Math.random; Math.random = seeded(seed);
     order = shuffle(pool()).slice(0, 10).map(c => pick(questionsFor(c)));
     Math.random = real;
-    i = 0; score = 0; missed = []; next();
+    i = 0; score = 0; missed = []; marks = []; next();
   };
   async function next() {
     if (i === order.length) return finish();
@@ -492,6 +494,7 @@ function startQuiz() {
       if (wrap.classList.contains("answered")) return;
       const ok = o === q.a;
       if (ok) score++; else missed.push(c);
+      marks.push(ok);
       markMissed(c, !ok);
       opts.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; if (choices[k] === q.a) x.classList.add("right"); });
       if (!ok) b.classList.add("wrong");
@@ -515,9 +518,10 @@ function startQuiz() {
     root.append(wrap);
     // Keep the whole card on screen so Next never needs a scroll.
     const top = wrap.getBoundingClientRect().top, bottom = wrap.getBoundingClientRect().bottom;
-    if (top < 56 || bottom > innerHeight - 32) scrollBy(0, Math.min(top - 72, bottom - innerHeight + 40)); // 56px sticky game bar
+    if (top < 110 || bottom > innerHeight - 24) scrollBy(0, Math.min(top - 110, bottom - innerHeight + 32)); // leave room for the sticky game bar and the progress row
   }
-  const go = () => { i++; next(); };
+  let busy = false; // a picture question can take a moment to arrive; ignore extra presses of Next meanwhile
+  const go = () => { if (busy) return; busy = true; i++; next().finally(() => busy = false); };
   quizKeys = e => {
     const wrap = root.querySelector(".qwrap");
     if (!wrap) return;
@@ -527,21 +531,25 @@ function startQuiz() {
   };
   function finish() {
     root.innerHTML = "";
-    const d = h(`<div class="qcard done"><div class="label">Your score</div>
+    const first = daily ? (stats.daily[dayKey()] ??= score) : null;
+    if (daily) saveStats();
+    if (score >= 8) party();
+    const d = h(`<div class="qcard done"><div class="label">${daily ? `Today's quiz · ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric" })}` : "Your score"}</div>
       <div class="big">${score}/${order.length}</div>
+      ${daily ? `<p class="squares">${marks.map((m, n) => `<i class="${m ? "y" : "n"}" style="animation-delay:${n * 70}ms"></i>`).join("")}</p>${first !== score ? `<p class="hint">Your first try today was ${first}/10.</p>` : ""}` : ""}
       ${rival != null ? `<p><b>${score > rival ? "You won." : score === rival ? "A tie." : "Your friend won."}</b> They scored ${rival}/10.</p>` : ""}
       ${missed.length ? `<p>Worth a second look:</p><ul>${missed.map(m => `<li>${m.t}</li>`).join("")}</ul>` : "<p>Perfect. You know your references.</p>"}
-      <div class="done-btns"><button class="btn primary">New round</button>${cat === "Missed" ? "" : `<button class="btn share">Challenge a friend</button>`}</div>
+      <div class="done-btns"><button class="btn primary">${daily ? "Play a random round" : "New round"}</button>${cat === "Missed" || cat === "Mine" ? "" : `<button class="btn share">${daily ? "Share result" : "Challenge a friend"}</button>`}</div>
       <p class="hint share-note" hidden></p></div>`);
     d.querySelector(".btn.primary").onclick = reset;
     const sh = d.querySelector(".share");
     if (sh) sh.onclick = async () => {
-      const url = `${location.origin}${location.pathname}?c=${seed}&s=${score}${cat === "All" ? "" : `&k=${encodeURIComponent(cat)}`}`;
-      const text = `I got ${score}/10 on this culture quiz. Can you beat me?`;
+      const url = daily ? `${location.origin}${location.pathname}#/go/daily` : `${location.origin}${location.pathname}?c=${seed}&s=${score}${cat === "All" ? "" : `&k=${encodeURIComponent(cat)}`}`;
+      const text = daily ? `Reference Cards daily, ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${score}/10\n${marks.map(m => m ? "🟩" : "🟥").join("")}\n` : `I got ${score}/10 on this culture quiz. Can you beat me?`;
       const note = d.querySelector(".share-note");
       try {
         if (navigator.share) await navigator.share({ text, url });
-        else { await navigator.clipboard.writeText(`${text} ${url}`); note.textContent = "Link copied. Send it to a friend: they get the same 10 questions."; note.hidden = false; }
+        else { await navigator.clipboard.writeText(`${text} ${url}`); note.textContent = daily ? "Copied. Paste it to a friend." : "Link copied. Send it to a friend: they get the same 10 questions."; note.hidden = false; }
       } catch { note.textContent = url; note.hidden = false; }
     };
     root.append(d);
@@ -694,6 +702,7 @@ function whichFirst(body, dated) {
     answered = true;
     const first = pair[0].y <= pair[1].y ? 0 : 1, ok = k === first;
     if (ok) score++;
+    logGame(ok);
     const btns = body.querySelectorAll(".tl-card");
     btns.forEach((b, i) => {
       b.disabled = true;
@@ -797,6 +806,7 @@ function guessYear(body, dated) {
     locked = true;
     const err = Math.abs(g - c.y), pts = Math.round(100 * Math.exp(-err / tolerance(c.y)));
     total += pts;
+    logGame(pts >= 50, c);
     body.querySelector("input").disabled = true;
     const t = body.querySelector(".gy-true");
     t.hidden = false; t.style.left = yearToPos(c.y) * 100 + "%"; t.title = fmtYear(c.y);
@@ -847,6 +857,7 @@ function startMyths() {
     answered = true;
     const m = order[i], ok = saysFact === m.a;
     if (ok) score++;
+    logGame(ok);
     root.querySelectorAll(".mf-b").forEach(b => {
       b.disabled = true;
       if ((b.dataset.v === "1") === m.a) b.classList.add("right"); else if (!ok) b.classList.add("wrong");
@@ -905,6 +916,7 @@ function mcGame(id, items, make, endLine) {
     answered = true;
     const ok = cur.opts[n].ok;
     if (ok) score++;
+    logGame(ok);
     root.querySelectorAll(".mf-b").forEach((b, k) => {
       b.disabled = true;
       if (cur.opts[k].ok) b.classList.add("right"); else if (k === n) b.classList.add("wrong");
@@ -995,6 +1007,7 @@ function startChains() {
     answered = true;
     const ok = opts[n].ok, s = ch.steps[si];
     if (ok) score++;
+    logGame(ok);
     root.querySelectorAll(".mf-b").forEach((b, k) => { b.disabled = true; if (opts[k].ok) b.classList.add("right"); else if (k === n) b.classList.add("wrong"); });
     root.querySelector(".mf-slot").innerHTML = `<div class="mf-res">
       <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Right" : "Not quite"} · ${fmtYear(s.y)}</div><p>${s.why}</p>
@@ -1057,6 +1070,7 @@ function startMap() {
     const c = order[i], [lat, lon, place] = window.PLACES[c.t], d = km(g, [lat, lon]);
     const pts = Math.round(100 * Math.exp(-d / 1500));
     total += pts;
+    logGame(pts >= 50, c);
     const X = v => v[1] + 180, Y = v => 90 - v[0];
     root.querySelector(".marks").innerHTML = `<line x1="${X(g)}" y1="${Y(g)}" x2="${X([lat, lon])}" y2="${Y([lat, lon])}" class="mp-line"/>
       <circle cx="${X(g)}" cy="${Y(g)}" r="2.2" class="mp-you"/><circle cx="${X([lat, lon])}" cy="${Y([lat, lon])}" r="2.6" class="mp-true"/>`;
@@ -1130,20 +1144,80 @@ const view = document.getElementById("view"), gameEl = document.getElementById("
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const CAT_N = ALL.reduce((m, c) => (m[c.cat] = (m[c.cat] || 0) + 1, m), {});
 const CATS = Object.keys(CAT_N).sort((a, b) => CAT_N[b] - CAT_N[a]);
-const topicName = k => k === "All" ? "Everything" : k === "Missed" ? "Review pile" : k;
+// Each topic has an icon and a tint, used on tiles and wherever a picture is missing.
+const TOPIC = { Science: ["flask-conical", "#cfe3ea"], History: ["landmark", "#ead9c0"], Psychology: ["brain", "#ecd0dc"], Books: ["library", "#d9d3ea"], Philosophy: ["lightbulb", "#d5dfd0"], Art: ["palette", "#f3d3c4"], War: ["swords", "#dcd6cf"],
+  Money: ["coins", "#dbe8c6"], "Pop Culture": ["tv", "#f3dfae"], Film: ["clapperboard", "#d8d3d0"], "Word Origins": ["languages", "#cfe0e6"], Music: ["music", "#e6d3ec"], "Ancient World": ["amphora", "#ecd9bd"], Religion: ["bird", "#e3e6f0"],
+  Places: ["compass", "#cfe6dc"], Politics: ["vote", "#dcdcec"], Sports: ["trophy", "#f1e2b8"], Myth: ["wand-sparkles", "#d8e6cf"], Design: ["drafting-compass", "#e9dccf"], Style: ["shirt", "#f0d5de"], Food: ["utensils", "#f5dcc0"] };
+const emo = k => TOPIC[k]?.[0] || "layers", tint = k => TOPIC[k]?.[1] || "#e9e3d7";
+const topicName = k => k === "All" ? "Everything" : k === "Missed" ? "Review pile" : k === "Mine" ? "My topics" : k;
+const mine = () => stats.topics?.length ? stats.topics.filter(k => CAT_N[k]) : [];
 
 /* Progress: answers, accuracy by topic and the days you played, kept in this browser. */
 const STATS_KEY = "refcards.stats";
 let stats;
 try { stats = JSON.parse(localStorage.getItem(STATS_KEY)) || null; } catch {}
-stats ||= { answered: 0, right: 0, cats: {}, days: [] };
-const saveStats = () => { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {} };
+const freshStats = () => ({ answered: 0, right: 0, cats: {}, days: [], games: {}, known: [], daily: {}, topics: null });
+stats = { ...freshStats(), ...stats }; // games: right/total per game; known: cards you've got right once; topics: your favorites (null until you pick)
+let knownSet = new Set(stats.known), curGame = "";
+const saveStats = () => { stats.t = Date.now(); try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {} syncSoon(); };
 const dayKey = (d = new Date()) => d.toLocaleDateString("en-CA");
 function logDay() { const d = dayKey(); if (stats.days.at(-1) !== d) { stats.days.push(d); stats.days = stats.days.slice(-400); saveStats(); } }
+let run = 0; // right answers in a row, for a little fanfare
 function logAnswer(c, ok) {
   stats.answered++; if (ok) stats.right++;
-  const k = stats.cats[c.cat] ||= [0, 0]; k[1]++; if (ok) k[0]++;
+  run = ok ? run + 1 : 0;
+  if ([3, 5, 10, 20].includes(run)) toast(`${run} in a row`, "flame");
+  try { navigator.vibrate?.(ok ? 12 : [20, 50, 20]); } catch {}
+  const g = stats.games[curGame] ||= [0, 0]; g[1]++; if (ok) g[0]++;
+  if (c) {
+    const k = stats.cats[c.cat] ||= [0, 0]; k[1]++; if (ok) k[0]++;
+    if (ok && !knownSet.has(c.t)) { knownSet.add(c.t); stats.known.push(c.t); cheer(c); }
+  }
   logDay(); saveStats();
+}
+// Games that aren't about one card (myths, quotes…) still count toward your totals.
+const logGame = (ok, c) => logAnswer(c, ok);
+
+/* Small celebrations: a rank that grows with the cards you know, and a toast when you level up or finish a topic. */
+const RANKS = [[0, "Curious newcomer", "sprout"], [10, "Good listener", "ear"], [40, "Dinner-party regular", "wine"], [100, "Trivia-night ringer", "target"], [250, "Walking footnote", "paperclip"], [500, "Human encyclopedia", "library-big"], [ALL.length, "Knows every reference", "crown"]];
+const rankOf = n => RANKS.findLast(([k]) => n >= k);
+const knownIn = k => ALL.reduce((n, c) => n + (c.cat === k && knownSet.has(c.t)), 0);
+function cheer(c) {
+  const r = RANKS.find(([k]) => k === knownSet.size);
+  if (r) { toast(`${r[0]} cards known. You're now a “${r[1]}”.`, r[2]); party(); }
+  else if (knownIn(c.cat) === CAT_N[c.cat]) { toast(`You know every card in ${c.cat}.`, "award"); party(); }
+}
+// Numbers count up to their value when a screen opens.
+function countUp(el) {
+  const m = el.textContent.match(/^(\d+)(.*)$/); if (!m || +m[1] < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const to = +m[1], t0 = performance.now();
+  (function step(t) { const p = Math.min(1, (t - t0) / 700), e = 1 - (1 - p) ** 3; el.textContent = Math.round(to * e) + m[2]; if (p < 1) requestAnimationFrame(step); })(t0);
+}
+function toast(msg, ic = "sparkles") {
+  const t = h(`<div class="toast" role="status">${svg(ic)}<span></span></div>`); t.lastChild.textContent = msg;
+  document.body.append(t); setTimeout(() => t.remove(), 4200);
+}
+// Confetti: paper pieces thrown up from the bottom corners, with gravity, drag and a tumble.
+function party() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = h(`<canvas class="party" aria-hidden="true"></canvas>`), g = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
+  document.body.append(cv);
+  const colors = ["#b4442f", "#2f7a4f", "#e0b23c", "#2b7a99", "#1d1b18", "#d98a6a"];
+  const bits = Array.from({ length: 130 }, (_, n) => {
+    const left = n % 2, a = (left ? -1 : -2) * Math.PI / 3 + (Math.random() - .5) * .9, v = 9 + Math.random() * 11;
+    return { x: left ? 0 : W, y: H * .92, vx: Math.cos(a) * v * (W < 600 ? .6 : 1), vy: Math.sin(a) * v * 1.25, w: 6 + Math.random() * 6, h: 9 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: colors[n % colors.length], t: Math.random() * 6 };
+  });
+  let frame = 0;
+  (function tick() {
+    g.clearRect(0, 0, W, H);
+    for (const b of bits) {
+      b.vy += .32; b.vx *= .985; b.vy *= .985; b.x += b.vx + Math.sin(b.t += .08) * .8; b.y += b.vy; b.r += b.vr;
+      g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.scale(1, Math.cos(b.t)); // the scale makes each piece flip as it falls
+      g.globalAlpha = Math.max(0, Math.min(1, (190 - frame) / 40)); g.fillStyle = b.c; g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); g.restore();
+    }
+    ++frame < 190 ? requestAnimationFrame(tick) : cv.remove();
+  })();
 }
 function streak() {
   const set = new Set(stats.days); let n = 0; const d = new Date();
@@ -1156,21 +1230,28 @@ function updateMissedChip() { document.querySelectorAll("[data-badge=missed]").f
 
 /* Activities: everything that opens full screen */
 const ACTS = {
-  quiz:     { name: "Quiz", sub: "10 mixed questions", icon: "❓", color: "#f3c5b6", topic: true, panel: "quiz" },
-  myths:    { name: "Myth or fact", sub: "Things you were told", icon: "🧐", color: "#bcdbe6", panel: "myths" },
-  quotes:   { name: "Who said it?", sub: "Famous lines", icon: "💬", color: "#f3dfae", panel: "quotes" },
-  first:    { name: "Which came first?", sub: "Put two events in order", icon: "⚖️", color: "#cfe0c3", topic: true, panel: "timeline", tl: "game" },
-  guess:    { name: "Guess the year", sub: "Slide to the date", icon: "📅", color: "#dccfea", topic: true, panel: "timeline", tl: "guess" },
-  map:      { name: "Where did it happen?", sub: "Tap the spot on a map", icon: "🗺️", color: "#bfe3dd", topic: true, panel: "map" },
-  chains:   { name: "Cause & effect", sub: "What happened next?", icon: "🔗", color: "#ecd2b8", panel: "chains" },
-  truths:   { name: "Two truths and a lie", sub: "Spot the lie", icon: "🕵️", color: "#ecc8d6", panel: "truths" },
-  story:    { name: "Story", sub: "Walk through time, card by card", icon: "📖", color: "#c9d6ea", topic: true, panel: "story" },
-  flip:     { name: "Flip cards", sub: "Answer in your head, then flip", icon: "🔄", color: "#ddd8e6", topic: true, panel: "flip" },
-  deck:     { name: "Know it or not", sub: "Sort what you know from what's new", icon: "🗂️", color: "#e8d5c8", topic: true, panel: "deck" },
-  timeline: { name: "Timeline", sub: "Every dated card, by era", icon: "⏳", color: "#cbd8ec", topic: true, panel: "timeline", tl: "list" },
+  daily:    { name: "Daily quiz", sub: "Today's 10, the same for everyone", icon: "sun", color: "#f6d98f", panel: "quiz", daily: true },
+  quiz:     { name: "Quiz", sub: "10 mixed questions", icon: "circle-help", color: "#f3c5b6", topic: true, panel: "quiz" },
+  myths:    { name: "Myth or fact", sub: "Things you were told", icon: "glasses", color: "#bcdbe6", panel: "myths" },
+  quotes:   { name: "Who said it?", sub: "Famous lines", icon: "quote", color: "#f3dfae", panel: "quotes" },
+  first:    { name: "Which came first?", sub: "Put two events in order", icon: "scale", color: "#cfe0c3", topic: true, panel: "timeline", tl: "game" },
+  guess:    { name: "Guess the year", sub: "Slide to the date", icon: "calendar-days", color: "#dccfea", topic: true, panel: "timeline", tl: "guess" },
+  map:      { name: "Where did it happen?", sub: "Tap the spot on a map", icon: "map-pin", color: "#bfe3dd", topic: true, panel: "map" },
+  chains:   { name: "Cause & effect", sub: "What happened next?", icon: "link", color: "#ecd2b8", panel: "chains" },
+  truths:   { name: "Two truths and a lie", sub: "Spot the lie", icon: "venetian-mask", color: "#ecc8d6", panel: "truths" },
+  story:    { name: "Story", sub: "Walk through time, card by card", icon: "book-open", color: "#c9d6ea", topic: true, panel: "story" },
+  flip:     { name: "Flip cards", sub: "Answer in your head, then flip", icon: "refresh-cw", color: "#ddd8e6", topic: true, panel: "flip" },
+  deck:     { name: "Know it or not", sub: "Sort what you know from what's new", icon: "layers", color: "#e8d5c8", topic: true, panel: "deck" },
+  timeline: { name: "Timeline", sub: "Every dated card, by era", icon: "hourglass", color: "#cbd8ec", topic: true, panel: "timeline", tl: "list" },
 };
-const icon = (a, lg) => `<span class="ic${lg ? " lg" : ""}" style="background:${a.color}">${a.icon}</span>`;
-const go = (id, topic) => location.hash = `#/go/${id}${topic ? `?t=${encodeURIComponent(topic)}` : ""}`;
+const svg = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${window.ICONS[name] || ""}</svg>`;
+const icon = (a, lg) => `<span class="ic${lg ? " lg" : ""}" style="background:${a.color}">${svg(a.icon)}</span>`;
+let viaLink = false; // set when a game is opened from inside the app, so ✕ can simply go back
+function go(id, topic) {
+  const to = `#/go/${id}${topic ? `?t=${encodeURIComponent(topic)}` : ""}`;
+  if (!gameEl.hidden) return location.replace(to); // changing topic mid-game shouldn't add a history entry
+  viaLink = true; location.hash = to;
+}
 function launch(id) { ACTS[id].topic ? topicSheet(id) : go(id); }
 
 /* Sheets */
@@ -1192,12 +1273,13 @@ function closeSheet(now) {
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if (sheetOpen) closeSheet(); else if (!gameEl.hidden) closeGame(true); } });
 
 function topicSheet(id) {
-  const a = ACTS[id], last = localStorage.getItem("refcards.topic") || "All";
-  const opts = ["All", ...(missedSet.size ? ["Missed"] : []), ...CATS];
+  const a = ACTS[id], last = localStorage.getItem("refcards.topic") || (mine().length ? "Mine" : "All");
+  const opts = ["All", ...(mine().length ? ["Mine"] : []), ...(missedSet.size ? ["Missed"] : []), ...CATS];
+  const count = k => k === "All" ? ALL.length : k === "Missed" ? missedSet.size : k === "Mine" ? mine().reduce((n, t) => n + CAT_N[t], 0) : CAT_N[k];
   const s = openSheet(`<div class="sheet-head">${icon(a, true)}<div><h2>${a.name}</h2><small>${a.sub}</small></div></div>
     <div class="eyebrow" style="margin:0 0 8px 4px">Choose a topic</div>
     <div class="group">${opts.map(k => `<label class="row pick"><input type="radio" name="topic" value="${esc(k)}" ${k === (opts.includes(last) ? last : "All") ? "checked" : ""}><span class="dot"></span>
-      <span class="rt"><b>${esc(topicName(k))}</b></span><span class="end">${k === "All" ? ALL.length : k === "Missed" ? missedSet.size : CAT_N[k]}</span></label>`).join("")}</div>
+      <span class="rt"><b>${esc(topicName(k))}</b></span><span class="end">${count(k)}</span></label>`).join("")}</div>
     <div class="sheet-foot"><button class="btn-block">Start</button></div>`);
   s.querySelector(".btn-block").onclick = () => {
     const t = s.querySelector("input:checked").value;
@@ -1207,12 +1289,28 @@ function topicSheet(id) {
   setTimeout(() => s.querySelector("input:checked")?.scrollIntoView({ block: "center" }), 50);
 }
 
-function openCard(c) {
+/* Related cards: ones this card mentions (or that mention it), then neighbors in topic and time. */
+const bare = t => t.toLowerCase().replace(/^(the|a|an) /, "");
+const mentions = (text, t) => t.length > 4 && new RegExp("\\b" + t.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + "\\b").test(text);
+function related(c) {
+  const text = `${c.gist} ${c.why}`.toLowerCase(), me = bare(c.t);
+  return ALL.filter(o => o !== c).map(o => [o,
+    (mentions(text, bare(o.t)) ? 6 : 0) + (mentions(`${o.gist} ${o.why}`.toLowerCase(), me) ? 6 : 0) +
+    (o.cat === c.cat ? 1 : 0) + (c.y != null && o.y != null && Math.abs(o.y - c.y) <= 12 ? 2 : 0)])
+    .filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1] || Math.abs((a[0].y ?? 9e9) - (c.y ?? 0)) - Math.abs((b[0].y ?? 9e9) - (c.y ?? 0))).slice(0, 4).map(([o]) => o);
+}
+const surprise = () => openCard(pick(mine().length ? ALL.filter(c => mine().includes(c.cat)) : ALL), true);
+function openCard(c, again) {
+  const rel = related(c);
   const s = openSheet(`<div class="cs-pic"></div>
     <div class="cs-body"><span class="chip">${c.cat}</span><h2>${c.t}</h2><div class="meta">${c.m}</div>
       ${details(c)}
       <div class="cs-acts"><a class="btn" href="https://en.wikipedia.org/wiki/${c.w}" target="_blank" rel="noopener">Read more on Wikipedia</a>
-      <button class="btn" id="cs-review">${missedSet.has(c.t) ? "Remove from review" : "Add to review pile"}</button></div></div>`);
+      <button class="btn" id="cs-review">${missedSet.has(c.t) ? "Remove from review" : "Add to review pile"}</button>
+      ${again ? `<button class="btn primary" id="cs-again">Another one</button>` : ""}</div>
+      ${rel.length ? `<div class="cs-rel"><div class="label">Goes well with</div><div class="group">${rel.map((o, n) => `<button class="row" data-rel="${n}"><span class="rt"><b>${o.t}</b><small>${o.m}</small></span><span class="chev">›</span></button>`).join("")}</div></div>` : ""}</div>`);
+  s.querySelectorAll("[data-rel]").forEach(b => b.onclick = () => openCard(rel[b.dataset.rel], again));
+  if (again) s.querySelector("#cs-again").onclick = surprise;
   s.classList.add("card-sheet");
   const pic = s.querySelector(".cs-pic");
   paint(pic, cardImg(c)).then(ok => ok || pic.remove());
@@ -1220,16 +1318,18 @@ function openCard(c) {
     const add = !missedSet.has(c.t);
     if (add) missedSet.add(c.t); else missedSet.delete(c.t);
     try { localStorage.setItem(MISSED_KEY, JSON.stringify([...missedSet])); } catch {}
-    updateMissedChip();
+    updateMissedChip(); saveStats();
     e.target.textContent = add ? "Remove from review" : "Add to review pile";
   };
 }
 
 /* Full-screen activities */
-let returnTo = "#/play", inApp = false;
+let returnTo = "#/play", fromScreen = false; // fromScreen: the history entry before this game is the screen it was opened from
 function openGame(id, topic) {
   const a = ACTS[id];
-  cat = topic && (topic === "All" || topic === "Missed" || CAT_N[topic]) ? topic : "All";
+  cat = topic && (topic === "All" || topic === "Missed" || CAT_N[topic] || (topic === "Mine" && mine().length)) ? topic : "All";
+  curGame = id; run = 0;
+  if (a.daily) { const d = new Date(); challenge = { seed: d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), score: null, daily: true }; }
   document.body.classList.add("in-game");
   view.hidden = true; gameEl.hidden = false;
   gameEl.querySelector(".g-title").textContent = a.name;
@@ -1245,7 +1345,7 @@ function closeGame(nav) {
   document.body.classList.remove("in-game");
   gameEl.hidden = true; view.hidden = false; mode = "";
   gameEl.querySelectorAll(".panel").forEach(p => p.innerHTML = "");
-  if (nav) inApp ? history.back() : (location.hash = returnTo);
+  if (nav) fromScreen ? history.back() : location.replace(returnTo);
 }
 gameEl.querySelector(".g-x").onclick = () => closeGame(true);
 
@@ -1267,30 +1367,58 @@ function storyPlace() {
   return list[Math.min(i, list.length - 1)] && { c: list[Math.min(i, list.length - 1)], i, n: list.length };
 }
 
+// A topic tile with a ring that fills as you get its cards right.
+function topicTile(k) {
+  const n = knownIn(k), p = n / CAT_N[k], R = 15, C = 2 * Math.PI * R;
+  return `<a class="topic" href="#/library?t=${encodeURIComponent(k)}"><span class="ring-wrap" style="background:${tint(k)}"><svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="${R}"/>${n ? `<circle class="on" cx="18" cy="18" r="${R}" stroke-dasharray="${(p * C).toFixed(1)} ${C.toFixed(1)}"/>` : ""}</svg>${svg(emo(k))}</span>
+    <span><b>${esc(k)}</b><small>${n ? `${n} of ${CAT_N[k]} known` : `${CAT_N[k]} cards`}</small></span></a>`;
+}
+// Pick favorite topics: shown on first run and from Home and You.
+function topicsSheet(first) {
+  const sel = new Set(mine());
+  const s = openSheet(`<div class="sheet-head">${icon({ color: "#f6d98f", icon: "sparkles" }, true)}<div><h2>${first ? "What are you into?" : "Your topics"}</h2><small>Pick a few and Home will lean toward them. Change it anytime.</small></div></div>
+    <div class="chips-pick">${CATS.map(k => `<button class="filter" data-k="${esc(k)}" aria-pressed="${sel.has(k)}">${esc(k)}</button>`).join("")}</div>
+    <div class="sheet-foot"><button class="btn-block"></button></div>`);
+  const btn = s.querySelector(".btn-block"), label = () => btn.textContent = sel.size ? `Done · ${sel.size} topic${sel.size === 1 ? "" : "s"}` : "A bit of everything";
+  s.querySelectorAll(".filter").forEach(b => b.onclick = () => { const k = b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); b.setAttribute("aria-pressed", sel.has(k)); label(); });
+  label();
+  const done = () => { stats.topics = CATS.filter(k => sel.has(k)); if (!mine().length && localStorage.getItem("refcards.topic") === "Mine") localStorage.removeItem("refcards.topic"); saveStats(); closeSheet(true); if (gameEl.hidden) route(); };
+  btn.onclick = done;
+  if (first) s.querySelector(".sheet-x").onclick = sheetWrap.querySelector(".scrim").onclick = done; // closing still counts as "everything"
+}
+
 const SCREENS = {
   home(root) {
-    const c = todayCard(), sp = storyPlace(), st = streak();
+    const c = todayCard(), sp = storyPlace(), st = streak(), today = stats.daily[dayKey()], fav = mine();
     root.innerHTML = `<div class="screen">
       <div class="eyebrow">${new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</div>
-      <h1 class="lt">Today</h1>
-      <button class="hero" id="today-card"><div class="pic"></div><div class="hb">
+      <div class="home-h"><h1 class="lt">${(h => h < 5 ? "Up late?" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening")(new Date().getHours())}</h1>${st ? `<a class="streak" href="#/you" title="${st}-day streak">${svg("flame")}${st}</a>` : ""}</div>
+      <button class="hero" id="today-card"><div class="pic" style="background-color:${tint(c.cat)}">${svg(emo(c.cat))}</div><div class="hb">
         <div class="eyebrow">Card of the day · ${esc(c.cat)}</div><h2>${c.t}</h2>
         <div class="label">If it comes up at dinner</div><p class="line">${oneLine(c)}</p><span class="more">Open card</span></div></button>
       <div class="section-h"><h2>Keep going</h2></div>
       <div class="group">
-        ${missedSet.size ? `<button class="row" data-act="review"><span class="ic" style="background:#f3c5b6">🔁</span><span class="rt"><b>Review pile</b><small>${missedSet.size} card${missedSet.size === 1 ? "" : "s"} you missed or marked new</small></span><span class="chev">›</span></button>` : ""}
+        ${missedSet.size ? `<button class="row" data-act="review">${icon({ color: "#f3c5b6", icon: "rotate-ccw" })}<span class="rt"><b>Review pile</b><small>${missedSet.size} card${missedSet.size === 1 ? "" : "s"} you missed or marked new</small></span><span class="chev">›</span></button>` : ""}
         <button class="row" data-act="story">${icon(ACTS.story)}<span class="rt"><b>${sp ? "Continue the story" : "Start the story"}</b><small>${sp ? `${fmtYear(sp.c.y)} · ${esc(sp.c.t)} · ${sp.i + 1} of ${sp.n}` : "Every dated card in order, from the ancient world on"}</small></span><span class="chev">›</span></button>
-        <button class="row" data-go="quiz">${icon(ACTS.quiz)}<span class="rt"><b>Daily quiz</b><small>${st ? `${st}-day streak. Keep it going` : "10 questions, a couple of minutes"}</small></span><span class="chev">›</span></button>
+        <button class="row" data-go="daily">${icon(ACTS.daily)}<span class="rt"><b>Daily quiz</b><small>${today != null ? `Done: ${today}/10 today. A new one tomorrow` : st > 1 ? `${st}-day streak. Keep it going` : "Today's 10 questions, the same for everyone"}</small></span><span class="end ok">${today != null ? svg("check") : ""}</span><span class="chev">›</span></button>
+        <button class="row" data-act="surprise">${icon({ color: "#d9e6c8", icon: "dices" })}<span class="rt"><b>Surprise me</b><small>A random card${fav.length ? " from your topics" : ""}</small></span><span class="chev">›</span></button>
       </div>
+      <div class="section-h"><h2>Your topics</h2><button data-act="topics">${fav.length ? "Edit" : "Choose"}</button></div>
+      ${fav.length ? `<div class="topics">${fav.map(topicTile).join("")}</div>
+        <div style="margin-top:10px" class="group"><button class="row" data-act="mix">${icon(ACTS.quiz)}<span class="rt"><b>Quiz me on my topics</b><small>10 questions from ${fav.length === 1 ? esc(fav[0]) : `your ${fav.length} topics`}</small></span><span class="chev">›</span></button></div>`
+        : `<p class="note">Pick a few favorites and they show up here with your progress.</p>`}
       <div class="section-h"><h2>Quick play</h2><a href="#/play">All games</a></div>
       ${tiles(["myths", "quotes", "truths"])}
-      <div style="margin-top:12px"><a class="banner-tile" href="party"><span class="ic lg" style="background:#f3dfae">🎉</span><span><b>Play with friends</b><small>Start a room. Everyone joins on their phone.</small></span><span class="chev">›</span></a></div>
+      <div style="margin-top:12px"><a class="banner-tile" href="party">${icon({ color: "#f3dfae", icon: "party-popper" }, true)}<span><b>Play with friends</b><small>Start a room. Everyone joins on their phone.</small></span><span class="chev">›</span></a></div>
     </div>`;
     const pic = root.querySelector(".hero .pic");
-    lazy(pic, cardImg(c), () => pic.remove());
+    lazy(pic, cardImg(c));
     root.querySelector("#today-card").onclick = () => openCard(c);
     root.querySelector('[data-act="story"]').onclick = () => go("story", "All");
     root.querySelector('[data-act="review"]')?.addEventListener("click", () => go("quiz", "Missed"));
+    root.querySelector('[data-act="surprise"]').onclick = surprise;
+    root.querySelector('[data-act="topics"]').onclick = () => topicsSheet();
+    root.querySelector('[data-act="mix"]')?.addEventListener("click", () => go("quiz", "Mine"));
     wire(root);
   },
   learn(root) {
@@ -1300,14 +1428,14 @@ const SCREENS = {
       <div class="section-h"><h2>Study</h2></div>
       ${rows(["story", "flip", "deck", "timeline"])}
       <div class="section-h"><h2>Topics</h2><a href="#/library">See all cards</a></div>
-      <div class="topics">${CATS.map(k => `<a class="topic" href="#/library?t=${encodeURIComponent(k)}"><b>${esc(k)}</b><small>${CAT_N[k]} cards</small></a>`).join("")}</div>
+      <div class="topics">${CATS.map(topicTile).join("")}</div>
     </div>`;
     wire(root);
   },
   library(root, q) {
     let topic = q.get("t") && (CAT_N[q.get("t")] || q.get("t") === "Missed") ? q.get("t") : "All", text = "";
     root.innerHTML = `<div class="screen">
-      <a class="back" href="#/learn">‹ Learn</a>
+      <a class="back-link" href="#/learn">‹ Learn</a>
       <h1 class="lt">Library</h1>
       <label class="search">${SEARCH_ICON}<input type="search" placeholder="Search ${ALL.length} cards" aria-label="Search cards"></label>
       <div class="filters lib-chips">${["All", ...(missedSet.size ? ["Missed"] : []), ...CATS].map(k => `<button class="filter" data-k="${esc(k)}" aria-pressed="${k === topic}">${esc(topicName(k))}</button>`).join("")}</div>
@@ -1320,7 +1448,7 @@ const SCREENS = {
     function more() {
       const next = items.slice(shown, shown + 60); shown += next.length;
       for (const c of next) {
-        const b = h(`<button class="row lib-row"><span class="thumb"></span><span class="rt"><b>${c.t}</b><small>${c.m}</small></span><span class="chip">${c.cat}</span></button>`);
+        const b = h(`<button class="row lib-row"><span class="thumb" style="background-color:${tint(c.cat)}">${svg(emo(c.cat))}</span><span class="rt"><b>${c.t}</b><small>${c.m}</small></span><span class="chip">${c.cat}</span></button>`);
         lazy(b.querySelector(".thumb"), cardImg(c));
         b.onclick = () => openCard(c);
         list.append(b);
@@ -1349,49 +1477,119 @@ const SCREENS = {
   play(root) {
     root.innerHTML = `<div class="screen">
       <h1 class="lt">Play</h1>
-      <a class="banner-tile" href="party"><span class="ic lg" style="background:#f3dfae">🎉</span><span><b>Play with friends</b><small>Start a room. Everyone joins on their phone.</small></span><span class="chev">›</span></a>
-      <div class="section-h"><h2>Quick rounds</h2></div>${tiles(["quiz", "myths", "quotes"])}
+      <a class="banner-tile" href="party">${icon({ color: "#f3dfae", icon: "party-popper" }, true)}<span><b>Play with friends</b><small>Start a room. Everyone joins on their phone.</small></span><span class="chev">›</span></a>
+      <div class="section-h"><h2>Quick rounds</h2></div>${tiles(["daily", "quiz", "myths", "quotes"])}
       <div class="section-h"><h2>Time and place</h2></div>${tiles(["first", "guess", "map"])}
       <div class="section-h"><h2>Think it through</h2></div>${tiles(["chains", "truths"])}
     </div>`;
     wire(root);
   },
   you(root) {
-    const acc = stats.answered ? Math.round(stats.right / stats.answered * 100) : null;
-    const byCat = Object.entries(stats.cats).filter(([, [, n]]) => n).sort((a, b) => b[1][1] - a[1][1]);
+    const acc = stats.answered ? Math.round(stats.right / stats.answered * 100) : null, kn = knownSet.size;
+    const rank = rankOf(kn), nextRank = RANKS[RANKS.indexOf(rank) + 1];
+    const byCat = CATS.map(k => [k, knownIn(k)]).filter(([, n]) => n).sort((a, b) => b[1] / CAT_N[b[0]] - a[1] / CAT_N[a[0]]);
+    const byGame = Object.entries(stats.games).filter(([id, [, n]]) => ACTS[id] && n).sort((a, b) => b[1][1] - a[1][1]);
     root.innerHTML = `<div class="screen">
       <h1 class="lt">You</h1>
+      <div class="rank"><span class="rank-e">${svg(rank[2])}</span><div class="eyebrow">Your rank</div><b>${rank[1]}</b>
+        ${nextRank ? `<span class="meter"><i style="width:${Math.round((kn - rank[0]) / (nextRank[0] - rank[0]) * 100)}%"></i></span><small>${nextRank[0] - kn} more card${nextRank[0] - kn === 1 ? "" : "s"} to “${nextRank[1]}”</small>` : ""}</div>
       <div class="stats">
         <div class="stat"><b>${streak()}</b><small>day streak</small></div>
-        <div class="stat"><b>${stats.answered.toLocaleString()}</b><small>cards answered</small></div>
-        <div class="stat"><b>${acc == null ? "–" : acc + "%"}</b><small>right</small></div>
+        <div class="stat"><b>${kn}</b><small>of ${ALL.length} cards known</small></div>
+        <div class="stat"><b>${acc == null ? "–" : acc + "%"}</b><small>right, of ${stats.answered.toLocaleString()} answers</small></div>
         <div class="stat"><b>${stats.days.length}</b><small>days played</small></div>
       </div>
       <div class="section-h"><h2>Review pile</h2>${missedSet.size ? `<a href="#/library?t=Missed">See cards</a>` : ""}</div>
       ${missedSet.size
-        ? `<div class="group"><button class="row" id="rev">${icon({ color: "#f3c5b6", icon: "🔁" })}<span class="rt"><b>Review ${missedSet.size} card${missedSet.size === 1 ? "" : "s"}</b><small>Quiz yourself on what you missed. Get one right and it leaves the pile.</small></span><span class="chev">›</span></button></div>`
+        ? `<div class="group"><button class="row" id="rev">${icon({ color: "#f3c5b6", icon: "rotate-ccw" })}<span class="rt"><b>Review ${missedSet.size} card${missedSet.size === 1 ? "" : "s"}</b><small>Quiz yourself on what you missed. Get one right and it leaves the pile.</small></span><span class="chev">›</span></button></div>`
         : `<div class="group"><div class="row" style="cursor:default"><span class="rt"><b>Nothing to review</b><small>Cards you miss, or mark “New to me”, collect here.</small></span></div></div>`}
-      <div class="section-h"><h2>By topic</h2></div>
-      ${byCat.length ? `<div class="group">${byCat.map(([k, [r, n]]) => `<div class="row bar-row"><span class="rt"><b>${esc(k)}</b>
-          <span class="bar"><i style="width:${Math.round(r / n * 100)}%"></i></span></span><span class="end">${r}/${n}</span></div>`).join("")}</div>`
-        : `<p class="note">Play a quiz and your results by topic show up here.</p>`}
+      <div class="section-h"><h2>By topic</h2><button id="edit-topics">${mine().length ? "Edit my topics" : "Choose my topics"}</button></div>
+      ${byCat.length ? `<div class="group">${byCat.map(([k, n]) => `<a class="row bar-row" href="#/library?t=${encodeURIComponent(k)}"><span class="rt"><b>${esc(k)}</b>
+          <span class="meter"><i style="width:${Math.max(2, Math.round(n / CAT_N[k] * 100))}%"></i></span></span><span class="end">${n} of ${CAT_N[k]}</span></a>`).join("")}</div>`
+        : `<p class="note">Get a card right in any game and its topic starts filling up here.</p>`}
+      ${byGame.length ? `<div class="section-h"><h2>By game</h2></div>
+        <div class="group">${byGame.map(([id, [r, n]]) => `<div class="row" style="cursor:default">${icon(ACTS[id])}<span class="rt"><b>${ACTS[id].name}</b></span><span class="end">${r} of ${n} right</span></div>`).join("")}</div>` : ""}
+      <div class="section-h"><h2>Sync</h2></div>
+      <div class="group">${syncCode
+        ? `<div class="row" style="cursor:default">${icon({ color: "#cfe0c3", icon: "smartphone" })}<span class="rt"><b class="code">${syncCode.slice(0, 4)}-${syncCode.slice(4)}</b><small>Enter this code on your other device</small></span><span class="end" id="sync-state">${syncState}</span></div>
+           <button class="row danger" id="sync-off">Stop syncing on this device</button>`
+        : `<button class="row" id="sync-on">${icon({ color: "#cfe0c3", icon: "smartphone" })}<span class="rt"><b>Sync with another device</b><small>Keep your progress on your phone and laptop. No account needed.</small></span><span class="chev">›</span></button>`}</div>
       <div class="section-h"><h2>More</h2></div>
       <div class="group">
         <a class="row" href="variations"><span class="rt"><b>Card design experiments</b><small>Four early takes on the quiz card</small></span><span class="chev">›</span></a>
         <button class="row danger" id="reset">Reset my progress</button>
       </div>
-      <p class="note">Progress is saved in this browser only.</p>
+      <p class="note">${syncCode ? "Progress is saved in this browser and synced with your code." : "Progress is saved in this browser only."}</p>
     </div>`;
+    root.querySelectorAll(".stat b").forEach(countUp);
     root.querySelector("#rev")?.addEventListener("click", () => go("quiz", "Missed"));
+    root.querySelector("#edit-topics").onclick = () => topicsSheet();
+    root.querySelector("#sync-on")?.addEventListener("click", syncSheet);
+    root.querySelector("#sync-off")?.addEventListener("click", () => { syncCode = null; localStorage.removeItem(SYNC_KEY); route(); });
     root.querySelector("#reset").onclick = () => {
-      if (!confirm("Clear your streak, stats and review pile on this device?")) return;
-      stats = { answered: 0, right: 0, cats: {}, days: [] }; saveStats();
+      if (!confirm(`Clear your streak, stats and review pile${syncCode ? " on every synced device" : " on this device"}?`)) return;
+      stats = freshStats(); knownSet = new Set();
       missedSet.clear(); try { localStorage.setItem(MISSED_KEY, "[]"); } catch {}
       Object.keys(localStorage).filter(k => k.startsWith("refcards.story.")).forEach(k => localStorage.removeItem(k));
-      updateMissedChip(); route();
+      localStorage.removeItem("refcards.topic");
+      saveStats(); updateMissedChip(); route(); topicsSheet(true);
     };
   },
 };
+
+/* Sync: your progress is stored under a short code (the code is the only key, so there's no account). */
+const SYNC_KEY = "refcards.sync";
+let syncCode = localStorage.getItem(SYNC_KEY), syncState = "", syncTimer = 0;
+const syncUrl = () => `api/sync/${syncCode}`;
+const snapshot = () => ({ v: 1, t: stats.t || 0, stats, missed: [...missedSet] });
+const setSync = t => { syncState = t; const el = document.getElementById("sync-state"); if (el) el.textContent = t; };
+function syncSoon() { if (!syncCode) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncPush, 4000); }
+async function syncPush() {
+  if (!syncCode) return; clearTimeout(syncTimer);
+  try { const r = await fetch(syncUrl(), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(snapshot()), keepalive: true }); setSync(r.ok ? "Synced" : "Sync failed"); }
+  catch { setSync("Offline"); }
+}
+// Merge what the other device saved: counts take the larger number, lists are combined, and the newer side wins for the review pile and topics.
+function mergeIn(r, joining) {
+  const o = r.stats || {}, newer = joining || (r.t || 0) > (stats.t || 0), mx = (a, b) => Math.max(a || 0, b || 0);
+  const pairs = (a = {}, b = {}) => { for (const k in b) a[k] = [mx(a[k]?.[0], b[k][0]), mx(a[k]?.[1], b[k][1])]; return a; };
+  stats.answered = mx(stats.answered, o.answered); stats.right = mx(stats.right, o.right);
+  stats.cats = pairs(stats.cats, o.cats); stats.games = pairs(stats.games, o.games);
+  stats.days = [...new Set([...stats.days, ...(o.days || [])])].sort().slice(-400);
+  stats.known = [...new Set([...stats.known, ...(o.known || [])])]; knownSet = new Set(stats.known);
+  stats.daily = { ...(o.daily || {}), ...stats.daily };
+  if (o.topics && (newer || !stats.topics)) stats.topics = o.topics;
+  if (newer && Array.isArray(r.missed)) { if (!joining) missedSet.clear(); r.missed.forEach(t => missedSet.add(t)); try { localStorage.setItem(MISSED_KEY, JSON.stringify([...missedSet])); } catch {} }
+  try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {}
+  updateMissedChip();
+}
+async function syncPull(joining) {
+  const r = await fetch(syncUrl(), { cache: "no-store" });
+  if (r.status === 404) return false;
+  if (!r.ok) throw new Error("sync");
+  mergeIn(await r.json(), joining); return true;
+}
+function syncSheet() {
+  const s = openSheet(`<div class="sheet-head">${icon({ color: "#cfe0c3", icon: "smartphone" }, true)}<div><h2>Sync your progress</h2><small>One code links your devices. Anyone with the code can see and change this progress, so keep it to yourself.</small></div></div>
+    <button class="btn-block" id="sync-new">Get a code for this device</button>
+    <p class="note" style="text-align:center;margin:16px 0 8px">or enter a code from another device</p>
+    <div class="sync-row"><input id="sync-in" maxlength="9" placeholder="ABCD-EFGH" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Sync code"><button class="btn primary" id="sync-join">Link</button></div>
+    <p class="note" id="sync-msg" role="status"></p>`);
+  const msg = t => s.querySelector("#sync-msg").textContent = t;
+  const finish = () => { localStorage.setItem(SYNC_KEY, syncCode); closeSheet(true); route(); syncPush(); };
+  s.querySelector("#sync-new").onclick = () => {
+    const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    syncCode = [...crypto.getRandomValues(new Uint8Array(8))].map(b => A[b % 32]).join(""); finish();
+  };
+  s.querySelector("#sync-join").onclick = async () => {
+    const code = s.querySelector("#sync-in").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) return msg("That doesn't look like a code. It's 8 letters and numbers.");
+    syncCode = code; msg("Looking…");
+    try { if (await syncPull(true)) finish(); else { syncCode = null; msg("No progress is saved under that code."); } }
+    catch { syncCode = null; msg("Couldn't reach the server. Try again in a moment."); }
+  };
+}
+addEventListener("visibilitychange", () => { if (document.hidden && syncTimer) syncPush(); });
 const SEARCH_ICON = `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
 const TAB_OF = { home: "home", learn: "learn", library: "learn", play: "play", you: "you" };
 
@@ -1400,7 +1598,8 @@ function route() {
   const [path, qs] = location.hash.replace(/^#\/?/, "").split("?");
   const parts = (path || "home").split("/"), q = new URLSearchParams(qs || "");
   closeSheet(true);
-  if (parts[0] === "go" && ACTS[parts[1]]) return openGame(parts[1], q.get("t"));
+  if (parts[0] === "go" && ACTS[parts[1]]) { if (gameEl.hidden) fromScreen = viaLink; viaLink = false; return openGame(parts[1], q.get("t")); }
+  viaLink = false;
   closeGame(false);
   const name = SCREENS[parts[0]] ? parts[0] : "home";
   returnTo = "#/" + name + (qs ? "?" + qs : "");
@@ -1409,11 +1608,14 @@ function route() {
   SCREENS[name](view, q);
   scrollTo(0, 0);
 }
-addEventListener("hashchange", () => { inApp = true; route(); });
+addEventListener("hashchange", route);
 updateMissedChip();
 // Challenge links (?c=…) open straight into that quiz.
-if (challenge && !location.hash.startsWith("#/go/")) history.replaceState(null, "", `#/go/quiz${cat !== "All" ? `?t=${encodeURIComponent(cat)}` : ""}`);
+if (challenge) history.replaceState(null, "", `#/go/quiz${cat !== "All" ? `?t=${encodeURIComponent(cat)}` : ""}`);
 route();
+if (!stats.topics && gameEl.hidden && !syncCode) topicsSheet(true); // first visit: ask what you're into
+if (syncCode) syncPull().then(found => { setSync("Synced"); if (gameEl.hidden && !sheetOpen) route(); if (!found) syncPush(); }).catch(() => setSync("Offline"));
+if ("serviceWorker" in navigator && location.protocol === "https:" || location.hostname === "127.0.0.1") navigator.serviceWorker?.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>

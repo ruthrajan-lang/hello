@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
     const p = await ctx.newPage(); p.setDefaultTimeout(4000);
     p.on('pageerror', e => errs.push(w+': '+e.message));
     await p.route(/wikipedia|wikimedia/, r => r.abort());
-    await p.goto('file:///home/user/hello/reference-cards/play.html');
+    await p.goto('http://127.0.0.1:8787/reference-cards/');
     for (const m of ['today','story','quotes','truths','chains','map']) {
       await p.click(`.tab[data-mode="${m}"]`); await p.waitForTimeout(400);
       if (m === 'story') { await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(400); }
@@ -34,8 +34,8 @@ const { chromium } = require('playwright');
   // Same seed gives same questions
   const ctx = await b.newContext(); const p = await ctx.newPage(); await p.route(/wikipedia|wikimedia/, r => r.abort());
   const prompts = async () => { const out = []; for (let k=0;k<3;k++){ out.push(await p.$eval('.prompt', e=>e.textContent)); await p.keyboard.press('1'); await p.waitForTimeout(150); await p.keyboard.press('Enter'); await p.waitForTimeout(250);} return out.join(' / '); };
-  await p.goto('file:///home/user/hello/reference-cards/play.html?c=12345&s=7&k=History'); const a = await prompts();
-  await p.goto('file:///home/user/hello/reference-cards/play.html?c=12345&s=7&k=History'); const c2 = await prompts();
+  await p.goto('http://127.0.0.1:8787/reference-cards/?c=12345&s=7&k=History'); const a = await prompts();
+  await p.goto('http://127.0.0.1:8787/reference-cards/?c=12345&s=7&k=History'); const c2 = await prompts();
   console.log('seed same?', a === c2, '|', a.slice(0,140), '| url now', p.url().split('/').pop());
   console.log('errors', errs); await b.close();
 })();

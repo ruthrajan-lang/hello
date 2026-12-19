@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
     p.setDefaultTimeout(4000);
     p.on('pageerror', e => errs.push(e.message));
     await p.route(/wikipedia|wikimedia/, r => r.abort());
-    await p.goto('file:///home/user/hello/reference-cards/play.html');
+    await p.goto('http://127.0.0.1:8787/reference-cards/');
     console.log(w, 'chips', await p.$$eval('.filter', e=>e.length), 'row h', await p.$eval('#filters', e=>e.offsetHeight));
     await p.click('.filter:has-text("Ancient World")'); await p.waitForTimeout(300);
     for (const m of ['quiz','flip','deck','timeline','myths']) {
