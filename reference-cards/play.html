@@ -256,6 +256,47 @@
     .tl-item summary { grid-template-columns: 58px 14px 1fr; } .tl-item .chip { display: none; }
     .tl-list::before { left: 70px; } .era { margin-left: 72px; } .tl-more { margin-left: 0; }
   }
+
+  /* Guess the year */
+  .gy-card { display: grid; grid-template-columns: 260px 1fr; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.07); }
+  .gy-card .img { min-height: 300px; }
+  .gy-body { padding: 22px 26px 30px; display: flex; flex-direction: column; gap: 4px; }
+  .gy-body .tname { font-size: 26px; line-height: 1.2; }
+  .gy-read { margin: 18px 0 6px; }
+  .gy-year { font: 700 40px var(--sans); letter-spacing: -.02em; }
+  .gy-track { position: relative; }
+  .gy-track input { width: 100%; accent-color: var(--accent); height: 28px; }
+  .gy-true { position: absolute; top: -10px; width: 4px; height: 48px; margin-left: -2px; background: var(--good); border-radius: 2px; animation: fade .4s; }
+  .gy-ticks { position: relative; height: 18px; font: 11px var(--sans); color: var(--muted); margin: 2px 8px 0; }
+  .gy-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .gy-ticks span:first-child { transform: none; } .gy-ticks span:last-child { transform: translateX(-100%); }
+  .gy-slot { margin-top: 18px; min-height: 48px; }
+  .gy-res { display: flex; align-items: center; justify-content: space-between; gap: 14px; font: 15px var(--sans); animation: fade .3s; }
+  .gy-res b { font-size: 18px; color: var(--good); }
+  .gy-pts { font-weight: 700; color: var(--accent); margin-top: 2px; }
+  .gy-gist { margin: 12px 0 0; font-size: 15px; color: var(--muted); }
+  /* Myth or fact */
+  .mf { max-width: 620px; }
+  .mf-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 28px 32px; box-shadow: 0 10px 30px rgba(0,0,0,.07); }
+  .mf-s { font-size: 28px; line-height: 1.3; margin: 8px 0 22px; }
+  .mf-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mf-b { font: 600 18px var(--sans); padding: 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; transition: border-color .15s, transform .1s; }
+  .mf-b .k { font-size: 12px; color: var(--muted); margin-right: 10px; }
+  .mf-b:hover:not(:disabled) { border-color: var(--ink); }
+  .mf-b:active { transform: scale(.98); }
+  .mf-b:disabled { cursor: default; }
+  .mf-b.right { background: #e3f1e8; border-color: var(--good); }
+  .mf-b.wrong { background: #f6e1dc; border-color: var(--bad); }
+  .mf-res { margin-top: 18px; display: grid; gap: 10px; animation: fade .3s; }
+  .mf-res p { margin: 0; }
+  .mf-res .verdict { font: 700 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+  .mf-res .verdict.good { color: var(--good); } .mf-res .verdict.bad { color: var(--bad); }
+  .mf-res .btn { justify-self: end; }
+  .filter.missed { border-style: dashed; }
+  @media (max-width: 640px) {
+    .gy-card { grid-template-columns: 1fr; } .gy-card .img { min-height: 150px; }
+    .mf-s { font-size: 23px; }
+  }
 </style>
 </head>
 <body>
@@ -269,20 +310,32 @@
     <button class="tab" role="tab" data-mode="quiz" aria-selected="true">Quiz<small>10 mixed questions</small></button>
     <button class="tab" role="tab" data-mode="flip" aria-selected="false">Flip<small>Answer, then flip</small></button>
     <button class="tab" role="tab" data-mode="deck" aria-selected="false">Deck<small>Know it or new to me</small></button>
-    <button class="tab" role="tab" data-mode="timeline" aria-selected="false">Timeline<small>Which came first?</small></button>
+    <button class="tab" role="tab" data-mode="timeline" aria-selected="false">Timeline<small>When did it happen?</small></button>
+    <button class="tab" role="tab" data-mode="myths" aria-selected="false">Myth or fact<small>History you were told</small></button>
   </div>
 
   <section class="panel" id="quiz"></section>
   <section class="panel" id="flip" hidden></section>
   <section class="panel deck" id="deck" hidden></section>
   <section class="panel" id="timeline" hidden></section>
+  <section class="panel" id="myths" hidden></section>
 </div>
 
 <script src="cards.js"></script>
+<script src="myths.js"></script>
 <script>
 const ALL = window.CARDS;
 let cat = "All", mode = "quiz";
-const pool = () => cat === "All" ? ALL : ALL.filter(c => c.cat === cat);
+// Cards you've missed are remembered in this browser so you can review them.
+const MISSED_KEY = "refcards.missed";
+let missedSet;
+try { missedSet = new Set(JSON.parse(localStorage.getItem(MISSED_KEY) || "[]")); } catch { missedSet = new Set(); }
+function markMissed(c, wrong) {
+  if (wrong) missedSet.add(c.t); else missedSet.delete(c.t);
+  try { localStorage.setItem(MISSED_KEY, JSON.stringify([...missedSet])); } catch {}
+  updateMissedChip();
+}
+const pool = () => cat === "All" ? ALL : cat === "Missed" ? ALL.filter(c => missedSet.has(c.t)) : ALL.filter(c => c.cat === cat);
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const h = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
@@ -335,6 +388,18 @@ cats.forEach(k => {
   };
   filters.append(b);
 });
+const missedChip = h(`<button class="filter missed" aria-pressed="false">Missed <span></span></button>`);
+missedChip.onclick = () => {
+  cat = "Missed";
+  filters.querySelectorAll(".filter").forEach(x => x.setAttribute("aria-pressed", x === missedChip));
+  START[mode]();
+};
+filters.append(missedChip);
+function updateMissedChip() {
+  missedChip.querySelector("span").textContent = missedSet.size;
+  missedChip.hidden = !missedSet.size && cat !== "Missed";
+}
+updateMissedChip();
 document.getElementById("count").textContent = ALL.length;
 
 /* Tabs */
@@ -392,6 +457,7 @@ function startQuiz() {
       if (wrap.classList.contains("answered")) return;
       const ok = o === q.a;
       if (ok) score++; else missed.push(c);
+      markMissed(c, !ok);
       opts.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; if (choices[k] === q.a) x.classList.add("right"); });
       if (!ok) b.classList.add("wrong");
       const inner = wrap.querySelector(".aside-in");
@@ -501,6 +567,7 @@ function startDeck() {
       if (answered) return;
       answered = true;
       if (knew) known++; else fresh.push(order[i]);
+      markMissed(order[i], !knew);
       top.classList.add("open");
       actions.innerHTML = "";
       const go = h(`<button class="btn primary">Next card</button>`);
@@ -535,13 +602,14 @@ function startTimeline() {
   const root = document.getElementById("timeline");
   root.innerHTML = `<div class="subtabs">
       <button class="subtab" data-v="game" aria-pressed="${tlView === "game"}">Which came first?</button>
+      <button class="subtab" data-v="guess" aria-pressed="${tlView === "guess"}">Guess the year</button>
       <button class="subtab" data-v="list" aria-pressed="${tlView === "list"}">Browse the timeline</button>
     </div><div class="tl-body"></div>`;
   root.querySelectorAll(".subtab").forEach(b => b.onclick = () => { tlView = b.dataset.v; startTimeline(); });
   const body = root.querySelector(".tl-body");
   const dated = pool().filter(c => Number.isInteger(c.y));
   if (dated.length < 2) { body.innerHTML = `<p class="hint" style="text-align:center">Not enough dated cards in this category. Try “All”.</p>`; return; }
-  (tlView === "game" ? whichFirst : browse)(body, dated);
+  ({ game: whichFirst, guess: guessYear, list: browse })[tlView](body, dated);
 }
 
 function whichFirst(body, dated) {
@@ -623,7 +691,147 @@ document.addEventListener("keydown", e => {
   if (mode === "timeline" && timelineKeys && !e.metaKey && !e.ctrlKey && !e.altKey) timelineKeys(e);
 });
 
-const START = { quiz: startQuiz, flip: startFlip, deck: startDeck, timeline: startTimeline };
+/* Guess the year: a stretched slider (ancient centuries are squeezed, recent ones get room). */
+const SCALE = [[0, -3000], [0.16, 0], [0.30, 1000], [0.45, 1500], [0.62, 1800], [0.8, 1945], [1, 2025]];
+function posToYear(p) {
+  for (let i = 1; i < SCALE.length; i++) if (p <= SCALE[i][0]) {
+    const [p0, y0] = SCALE[i - 1], [p1, y1] = SCALE[i];
+    return Math.round(y0 + (p - p0) / (p1 - p0) * (y1 - y0));
+  }
+  return 2025;
+}
+function yearToPos(y) {
+  for (let i = 1; i < SCALE.length; i++) if (y <= SCALE[i][1]) {
+    const [p0, y0] = SCALE[i - 1], [p1, y1] = SCALE[i];
+    return p0 + (y - y0) / (y1 - y0) * (p1 - p0);
+  }
+  return 1;
+}
+// Points fall off faster for recent events, where being 50 years out is a bigger miss.
+const tolerance = y => y >= 1800 ? 20 : y >= 1500 ? 40 : y >= 1000 ? 80 : y >= 0 ? 150 : 400;
+function guessYear(body, dated) {
+  const ROUNDS = 10;
+  let round = 0, total = 0, order = shuffle(dated).slice(0, ROUNDS), locked = false;
+  function draw() {
+    if (round === order.length) {
+      body.innerHTML = `<div class="qcard done" style="max-width:560px;margin:0 auto 64px"><div class="label">Guess the year</div>
+        <div class="big">${total}</div><p>points out of ${order.length * 100}</p>
+        <div><button class="btn primary">Play again</button></div></div>`;
+      body.querySelector("button").onclick = () => { round = 0; total = 0; order = shuffle(dated).slice(0, ROUNDS); draw(); };
+      return;
+    }
+    const c = order[round];
+    locked = false;
+    body.innerHTML = `<div class="tl-game gy">
+      <div class="bar"><span>${round + 1} of ${order.length}</span><span>${total} points</span></div>
+      <div class="progress"><i style="width:${round / order.length * 100}%"></i></div>
+      <div class="gy-card">
+        <div class="img"><span class="chip">${c.cat}</span></div>
+        <div class="gy-body">
+          <div class="label">When was it?</div>
+          <div class="tname">${c.t}</div><div class="meta">${undated(c.m)}</div>
+          <div class="gy-read"><span class="gy-year">1500</span></div>
+          <div class="gy-track"><input type="range" min="0" max="1000" value="${Math.round(yearToPos(1500) * 1000)}" aria-label="Your guess"><i class="gy-true" hidden></i></div>
+          <div class="gy-ticks">${[-3000, 0, 1000, 1500, 1800, 1945, 2025].map(y => `<span style="left:${yearToPos(y) * 100}%">${y === 0 ? "AD 1" : fmtYear(y)}</span>`).join("")}</div>
+          <div class="gy-slot"><button class="btn primary gy-lock">Lock in</button></div>
+        </div>
+      </div>
+      <div class="tl-keys">Drag the slider or use <kbd>←</kbd> <kbd>→</kbd> · <kbd>Enter</kbd> to lock in</div>
+    </div>`;
+    paint(body.querySelector(".img"), cardImg(c));
+    const range = body.querySelector("input"), out = body.querySelector(".gy-year");
+    const guess = () => posToYear(range.value / 1000);
+    range.oninput = () => { out.textContent = fmtYear(guess()); };
+    range.focus({ preventScroll: true });
+    body.querySelector(".gy-lock").onclick = () => lock(c, guess());
+  }
+  function lock(c, g) {
+    if (locked) return;
+    locked = true;
+    const err = Math.abs(g - c.y), pts = Math.round(100 * Math.exp(-err / tolerance(c.y)));
+    total += pts;
+    body.querySelector("input").disabled = true;
+    const t = body.querySelector(".gy-true");
+    t.hidden = false; t.style.left = yearToPos(c.y) * 100 + "%"; t.title = fmtYear(c.y);
+    body.querySelector(".gy-slot").innerHTML = `<div class="gy-res">
+        <div><b>${fmtYear(c.y)}</b> · you said ${fmtYear(g)} · ${err === 0 ? "exactly right!" : `${err.toLocaleString()} year${err === 1 ? "" : "s"} off`}
+          <div class="gy-pts">+${pts} points</div></div>
+        <button class="btn primary">${round + 1 === order.length ? "See results" : "Next →"}</button></div>
+      <p class="gy-gist">${c.gist}</p>`;
+    const next = body.querySelector(".gy-res .btn");
+    next.onclick = () => { round++; draw(); };
+    setTimeout(() => next.focus({ preventScroll: true }), 0);
+  }
+  timelineKeys = e => {
+    if (tlView !== "guess" || e.key !== "Enter" || e.target.closest("button, a")) return;
+    e.preventDefault(); // don't let this same Enter also press the Next button that appears
+    if (!locked) body.querySelector(".gy-lock")?.click(); else body.querySelector(".gy-res .btn")?.click();
+  };
+  draw();
+}
+
+/* Myth or fact */
+function startMyths() {
+  const root = document.getElementById("myths");
+  const ROUNDS = 10;
+  let order = shuffle(window.MYTHS).slice(0, ROUNDS), i = 0, score = 0, answered = false;
+  function draw() {
+    if (i === order.length) {
+      root.innerHTML = `<div class="qcard done" style="max-width:560px;margin:0 auto 64px"><div class="label">Myth or fact</div>
+        <div class="big">${score}/${order.length}</div><p>${score >= 8 ? "Hard to fool." : "History is full of good stories that aren't true."}</p>
+        <div><button class="btn primary">New round</button></div></div>`;
+      root.querySelector("button").onclick = () => { order = shuffle(window.MYTHS).slice(0, ROUNDS); i = 0; score = 0; draw(); };
+      return;
+    }
+    const m = order[i];
+    answered = false;
+    root.innerHTML = `<div class="tl-game mf">
+      <div class="bar"><span>${i + 1} of ${order.length}</span><span>Score ${score}</span></div>
+      <div class="progress"><i style="width:${i / order.length * 100}%"></i></div>
+      <div class="mf-card"><div class="label">Myth or fact?</div><div class="mf-s">${m.s}</div>
+        <div class="mf-btns"><button class="mf-b" data-v="0"><span class="k">1</span>Myth</button><button class="mf-b" data-v="1"><span class="k">2</span>Fact</button></div>
+        <div class="mf-slot"></div></div>
+      <div class="tl-keys"><kbd>1</kbd> Myth · <kbd>2</kbd> Fact · <kbd>Enter</kbd> for next</div>
+    </div>`;
+    root.querySelectorAll(".mf-b").forEach(b => b.onclick = () => choose(b.dataset.v === "1"));
+  }
+  function choose(saysFact) {
+    if (answered) return;
+    answered = true;
+    const m = order[i], ok = saysFact === m.a;
+    if (ok) score++;
+    root.querySelectorAll(".mf-b").forEach(b => {
+      b.disabled = true;
+      if ((b.dataset.v === "1") === m.a) b.classList.add("right"); else if (!ok) b.classList.add("wrong");
+    });
+    root.querySelector(".mf-slot").innerHTML = `<div class="mf-res">
+      <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Right" : "Not quite"}: it's a ${m.a ? "fact" : "myth"}</div>
+      <p>${m.ex}</p>
+      <button class="btn primary">${i + 1 === order.length ? "See results" : "Next →"}</button></div>`;
+    const next = root.querySelector(".mf-res .btn");
+    next.onclick = () => { i++; draw(); };
+    next.focus({ preventScroll: true });
+    const r = next.getBoundingClientRect();
+    if (r.bottom > innerHeight - 24) scrollBy({ top: r.bottom - innerHeight + 40, behavior: "smooth" });
+  }
+  mythKeys = e => {
+    if (!answered && (e.key === "1" || e.key === "2")) choose(e.key === "2");
+    else if (answered && (e.key === "ArrowRight" || (e.key === "Enter" && !e.target.closest("button, a")))) root.querySelector(".mf-res .btn")?.click();
+  };
+  draw();
+}
+let mythKeys = null;
+document.addEventListener("keydown", e => {
+  if (mode === "myths" && mythKeys && !e.metaKey && !e.ctrlKey && !e.altKey) mythKeys(e);
+});
+
+const START = { quiz: startQuiz, flip: startFlip, deck: startDeck, timeline: startTimeline, myths: startMyths };
+// Empty filters (like Missed before you've missed anything) get a friendly note instead of a blank screen.
+for (const k of ["quiz", "flip", "deck"]) {
+  const f = START[k];
+  START[k] = () => pool().length ? f() : (document.getElementById(k).innerHTML =
+    `<p class="hint" style="text-align:center;margin-top:40px">${cat === "Missed" ? "Nothing to review yet. Cards you miss in the quiz, or mark “New to me” in the deck, show up here." : "No cards here yet."}</p>`);
+}
 startQuiz();
 </script>
 </body>
