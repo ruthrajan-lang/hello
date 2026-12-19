@@ -1,7 +1,7 @@
 // Offline support for Reference Cards. App files: network first, falling back to the last copy saved.
 // Wikipedia lookups and pictures: saved the first time they load, so cards you've seen keep their images offline.
-const APP = "refcards-app-v2", PICS = "refcards-pics-v1", MAX_PICS = 400;
-const SHELL = ["./", "shell.css", "icons.js", "cards.js", "difficulty.js", "myths.js", "quotes.js", "truths.js", "chains.js", "places.js", "world.js", "cards-packs.js", "threads.js", "games.js", "games.css", "icon.svg", "manifest.webmanifest"];
+const APP = "refcards-app-v3", PICS = "refcards-pics-v1", MAX_PICS = 400;
+const SHELL = ["./", "shell.css", "icons.js", "cards.js", "difficulty.js", "myths.js", "quotes.js", "truths.js", "chains.js", "places.js", "world.js", "cards-packs.js", "threads.js", "games.js", "games.css", "g-bet.css", "g-bet.js", "g-clues.css", "g-clues.js", "g-cross.css", "g-cross.js", "g-dinner.css", "g-dinner.js", "g-dive.css", "g-dive.js", "g-headsup.css", "g-headsup.js", "g-rabbit.css", "g-rabbit.js", "g-signal.css", "g-signal.js", "g-tlgame.css", "g-tlgame.js", "g-twenty.css", "g-twenty.js", "dives.js", "icon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(

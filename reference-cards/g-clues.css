@@ -1,0 +1,97 @@
+/* Six clues (g-clues.js) */
+.cl { max-width: 640px; }
+.cl-how { margin: 0 0 14px; }
+.cl-card { padding: 22px 24px 24px; transition: border-color .3s, box-shadow .3s; }
+.cl-card.solved { border-color: var(--good); box-shadow: 0 0 0 3px rgba(47,122,79,.14), 0 10px 30px rgba(0,0,0,.07); }
+.cl button:focus-visible, .cl-done button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* What a right guess is worth now */
+.cl-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.cl-pips { display: flex; gap: 5px; margin-top: 8px; }
+.cl-pips i { width: 22px; height: 8px; border-radius: 99px; background: var(--line); transition: background .3s, transform .3s; transform: scaleX(.55); transform-origin: left; }
+.cl-pips i.on { background: #e0b23c; transform: none; }
+.cl-card.solved .cl-pips i.on { background: var(--good); animation: cl-pip .5s cubic-bezier(.2, 1.8, .4, 1) backwards; }
+.cl-card.solved .cl-pips i:nth-child(2) { animation-delay: .06s; } .cl-card.solved .cl-pips i:nth-child(3) { animation-delay: .12s; } .cl-card.solved .cl-pips i:nth-child(4) { animation-delay: .18s; } .cl-card.solved .cl-pips i:nth-child(5) { animation-delay: .24s; } .cl-card.solved .cl-pips i:nth-child(6) { animation-delay: .3s; }
+@keyframes cl-pip { 50% { transform: translateY(-7px) scale(1.15); } }
+.cl-worth { display: flex; align-items: baseline; gap: 8px; font-family: var(--sans); background: #f6d98f; border-radius: 99px; padding: 6px 16px 6px 14px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.1); overflow: hidden; }
+.cl-worth small { font: 700 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.cl-worth b { display: inline-block; font: 800 28px/1.1 var(--sans); letter-spacing: -.02em; min-width: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+.cl-worth b.tick { animation: cl-tick .45s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes cl-tick { 0% { transform: translateY(-110%); opacity: 0; } 60% { transform: translateY(8%); opacity: 1; } }
+.cl-card.missed .cl-worth { background: var(--hover); } .cl-card.solved .cl-worth { background: #cfe6d6; }
+
+/* Guess box with suggestions */
+.cl-guess .label { display: block; margin-bottom: 6px; }
+.cl-box { position: relative; }
+.cl-box input { width: 100%; font: 400 20px/1.2 var(--serif); color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 14px; outline: none; transition: border-color .15s, box-shadow .15s; -webkit-appearance: none; appearance: none; }
+.cl-box input::placeholder { color: var(--muted); opacity: .8; }
+.cl-box input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(180,68,47,.22); background: var(--card); }
+.cl-box.nope input { animation: shake .35s; border-color: var(--bad); }
+.cl-box.empty::after { content: "No card by that name. Try another word."; display: block; font: 13px var(--sans); color: var(--muted); margin-top: 6px; }
+.cl-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 8; list-style: none; margin: 0; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.16); animation: fade .15s; }
+.cl-list[hidden] { display: none; }
+.cl-list li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; min-height: 46px; }
+.cl-list li[aria-selected="true"], .cl-list li:hover { background: var(--hover); }
+.cl-list b { flex: 1; min-width: 0; font: 400 17px/1.2 var(--serif); overflow-wrap: anywhere; }
+.cl-list small { font: 12px var(--sans); color: var(--muted); flex: none; max-width: 40%; text-align: right; }
+.cl-dot { width: 28px; height: 28px; border-radius: 8px; flex: none; display: grid; place-items: center; } .cl-dot .i { width: 15px; height: 15px; opacity: .65; }
+.cl-said { font: 13.5px var(--sans); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-height: 0; } .cl-said:empty { display: none; }
+.cl-miss { display: contents; } .cl-miss s { background: #f9ece8; border: 1px solid #e6c7bf; color: var(--bad); border-radius: 99px; padding: 3px 10px; text-decoration-thickness: 1px; }
+.cl-note { color: var(--muted); flex-basis: 100%; }
+
+/* The clues: face down until you turn them */
+.cl-clues { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; perspective: 900px; }
+.cl-clue .cl-face { display: none; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px 14px; }
+.cl-clue.up .cl-face { display: block; animation: cl-flip .5s cubic-bezier(.2, 1.2, .4, 1) backwards; transform-origin: 50% 0; }
+.cl-clue.first .cl-face { animation: rise .4s backwards; }
+.cl-clue.up .cl-back { display: none; }
+@keyframes cl-flip { from { transform: rotateX(-88deg); opacity: 0; } 55% { opacity: 1; } }
+.cl-face .label { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.cl-clue .n { width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--card); display: inline-grid; place-items: center; font: 700 11px/1 var(--sans); letter-spacing: 0; flex: none; }
+.cl-text { font-size: 17.5px; line-height: 1.45; } .cl-text.q { font-style: italic; }
+.cl-clue.first .cl-text { font-size: 22px; }
+.cl-blank { display: inline-block; width: 3.1em; height: .95em; border-radius: 5px; vertical-align: -.12em; margin: 0 1px; background: repeating-linear-gradient(-45deg, #d9d0bf 0 4px, #e9e3d7 4px 8px); }
+.cl-shape { font: 700 21px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; margin-top: 8px; overflow-wrap: anywhere; color: var(--accent); }
+.cl-back { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; font: 600 13.5px var(--sans); color: var(--ink); background: repeating-linear-gradient(-45deg, transparent 0 7px, rgba(0,0,0,.022) 7px 14px), var(--card); border: 1px dashed #cfc7b6; border-radius: 12px; padding: 10px 14px; cursor: pointer; transition: border-color .15s, transform .12s; }
+.cl-back em { margin-left: auto; font: 600 12px var(--sans); font-style: normal; color: var(--accent); }
+.cl-back:disabled { cursor: default; opacity: .5; } .cl-back:disabled .n { background: var(--muted); }
+.cl-back:not(:disabled):hover { border-color: var(--ink); border-style: solid; transform: translateY(-1px); }
+.cl-foot { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; } .cl-foot .btn:disabled { opacity: .45; cursor: default; }
+.cl-foot [data-a="give"] { margin-left: auto; color: var(--muted); }
+
+/* The answer */
+.cl-answer { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: start; animation: cl-answer .5s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes cl-answer { from { opacity: 0; transform: scale(.92) translateY(10px); } }
+.cl-pic { position: relative; aspect-ratio: 1; border-radius: 14px; display: grid; place-items: center; background: #e9e3d7 center 25% / cover no-repeat; }
+.cl-pic .i { width: 46px; height: 46px; opacity: .5; stroke-width: 1.4; } .cl-pic.has .i { display: none; }
+.cl-stamp { position: absolute; right: -8px; top: -10px; min-width: 46px; height: 46px; padding: 0 8px; border-radius: 99px; background: var(--good); color: #fff; font: 800 20px/46px var(--sans); text-align: center; box-shadow: 0 6px 14px rgba(47,122,79,.35); transform: rotate(8deg); animation: cl-stamp .55s .2s cubic-bezier(.2, 1.9, .4, 1) backwards; }
+@keyframes cl-stamp { from { transform: scale(0) rotate(-40deg); } }
+.cl-ans { min-width: 0; }
+.cl-ans .verdict { font: 700 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; } .cl-ans .verdict.good { color: var(--good); } .cl-ans .verdict.bad { color: var(--bad); }
+.cl-ans h2 { margin: 6px 0 2px; font: 400 29px/1.15 var(--serif); }
+.cl-meta { font: 13.5px var(--sans); color: var(--muted); }
+.cl-ans p { margin: 10px 0 14px; font-size: 16px; }
+.cl-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.cl-card.solved .cl-clues, .cl-card.missed .cl-clues { opacity: .75; }
+
+/* Result */
+.cl-done { max-width: 560px; margin: 0 auto 64px; }
+.cl-done .big small { font-size: 26px; color: var(--muted); margin-left: 2px; }
+.cl-recap { list-style: none; margin: 16px auto 20px; padding: 0; display: grid; gap: 6px; max-width: 400px; text-align: left; }
+.cl-recap li { animation: rise .4s backwards; } .cl-recap li:nth-child(2) { animation-delay: .07s; } .cl-recap li:nth-child(3) { animation-delay: .14s; } .cl-recap li:nth-child(4) { animation-delay: .21s; } .cl-recap li:nth-child(5) { animation-delay: .28s; }
+.cl-recap button { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 8px 8px; cursor: pointer; color: var(--ink); }
+.cl-recap button:hover { border-color: var(--ink); }
+.cl-recap b { flex: 1; min-width: 0; font: 400 17px/1.2 var(--serif); }
+.cl-got { font: 800 15px var(--sans); color: var(--good); } .cl-got.zero { color: var(--muted); }
+
+@media (max-width: 600px) {
+  .cl-card { padding: 16px 16px 18px; }
+  .cl-box input { font-size: 18px; }
+  .cl-text { font-size: 16.5px; } .cl-clue.first .cl-text { font-size: 19px; }
+  .cl-shape { font-size: 17px; letter-spacing: .1em; }
+  .cl-answer { grid-template-columns: 1fr; gap: 14px; } .cl-pic { aspect-ratio: auto; height: 120px; } .cl-stamp { right: 10px; top: -12px; }
+  .cl-ans h2 { font-size: 25px; }
+  .cl .tl-keys { display: none; }
+  .cl-back em { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .cl-worth b.tick, .cl-clue.up .cl-face, .cl-answer, .cl-stamp, .cl-box.nope input, .cl-card.solved .cl-pips i.on, .cl-recap li, .cl-list { animation: none !important; } }

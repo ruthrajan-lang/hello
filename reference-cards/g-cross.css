@@ -1,0 +1,72 @@
+/* Mini crossword */
+.cx { max-width: 900px; }
+.cx .bar { margin-bottom: 6px; }
+.cx-time { display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 99px; padding: 5px 10px; cursor: pointer; }
+.cx-time:hover { border-color: var(--line); color: var(--ink); } .cx-time .i { width: 16px; height: 16px; }
+.cx-time:focus-visible, .cx-nav:focus-visible, .cx-li:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cx-hint { margin: 0 0 12px; }
+.cx-main { display: grid; gap: 18px; }
+.cx-left { min-width: 0; }
+
+/* The active clue stays pinned under the app bar, so it is still in view above a phone keyboard. */
+.cx-clue { position: sticky; top: calc(57px + env(safe-area-inset-top)); z-index: 5; display: flex; align-items: stretch; gap: 6px; background: #f6d98f; border-radius: 14px; padding: 6px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.08), inset 0 -3px 0 rgba(0,0,0,.08); }
+.cx-nav { flex: none; width: 38px; border: 0; border-radius: 10px; background: rgba(255,253,248,.55); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.cx-nav:hover { background: var(--card); } .cx-nav:active { transform: scale(.94); } .cx-nav .i { width: 20px; height: 20px; }
+.cx-cur { flex: 1; min-width: 0; min-height: 46px; padding: 3px 4px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; }
+.cx-cur b { font: 700 11px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.cx-cur span { font: 16px/1.25 var(--serif); }
+
+.cx-board { display: flex; justify-content: center; }
+.cx-grid { --cell: 44px; position: relative; display: grid; gap: 3px; grid-template-columns: repeat(var(--w), var(--cell)); grid-template-rows: repeat(var(--h), var(--cell)); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.cx-c { position: relative; display: grid; place-items: center; background: var(--card); border: 1px solid #cfc6b4; border-radius: 7px; box-shadow: 0 2px 0 rgba(0,0,0,.07); cursor: pointer; transition: background .12s, border-color .12s; animation: cx-deal .35s cubic-bezier(.2, 1.4, .4, 1) backwards; animation-delay: calc(var(--d) * 22ms); }
+.cx-c small { position: absolute; top: 2px; left: 4px; font: 700 calc(var(--cell) * .22) / 1 var(--sans); color: var(--muted); }
+.cx-c b { font: 700 calc(var(--cell) * .5) / 1 var(--sans); text-transform: uppercase; }
+.cx-c.in { background: #fbefcb; border-color: #e0c787; }
+.cx-c.sel { background: #f6d98f; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink), 0 2px 0 rgba(0,0,0,.12); z-index: 1; }
+.cx-grid.typing .cx-c.sel { box-shadow: 0 0 0 2px var(--ink), 0 3px 8px rgba(0,0,0,.18); }
+.cx-c.rev b { color: #3d6b8c; } .cx-c.rev::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: #3d6b8c; }
+.cx-c.bad b { color: var(--bad); } .cx-c.bad::before { content: ""; position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--bad) calc(50% - 1px), var(--bad) calc(50% + 1px), transparent calc(50% + 1px)); opacity: .55; pointer-events: none; }
+.cx-c.pop b { animation: cx-pop .2s cubic-bezier(.2, 1.8, .4, 1); }
+.cx-c.turn { animation: cx-turn .45s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.cx-grid.nope { animation: shake .35s; }
+.cx-grid.won .cx-c { animation: cx-win .7s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--d) * 55ms); }
+.cx-grid.solved .cx-c { background: #e9f4ed; border-color: #b5d6c2; cursor: default; }
+.cx-grid.solved .cx-c.rev { background: #e8f0f6; border-color: #bcd6ea; }
+@keyframes cx-deal { from { opacity: 0; transform: translateY(8px) scale(.8); } }
+@keyframes cx-pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes cx-turn { from { transform: rotateX(90deg); } }
+@keyframes cx-win { 0% { background: var(--card); transform: none; } 40% { background: #f6d98f; transform: translateY(-9px) scale(1.06); } }
+/* One entry field, laid over the active square: invisible, but it holds focus so the keyboard stays up. */
+.cx-in { z-index: 2; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; background: none; opacity: 0; font-size: 16px; color: transparent; caret-color: transparent; pointer-events: none; outline: none; }
+
+.cx-say { min-height: 21px; margin: 10px 0 8px; text-align: center; font: 14px var(--sans); color: var(--muted); }
+.cx-help { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.cx-help .btn { padding: 10px 14px; font-size: 14px; } .cx-help .btn small { font-weight: 600; color: var(--muted); margin-left: 4px; font-size: 12px; }
+.cx.over .cx-help, .cx.over .cx-in, .cx.over .cx-clue, .cx.over .cx-say, .cx.over .cx-lists, .cx-end:empty { display: none; }
+
+.cx-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-content: start; }
+.cx-lists h3 { margin: 0 0 6px 10px; } .cx-lists ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.cx-li { display: flex; gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-radius: 9px; padding: 7px 10px; font: 15px/1.3 var(--serif); color: var(--ink); cursor: pointer; }
+.cx-li b { flex: none; min-width: 16px; font: 700 13px/1.5 var(--sans); } .cx-li small { color: var(--muted); font: 12px var(--sans); white-space: nowrap; }
+.cx-li:hover { background: var(--hover); } .cx-li.full { color: var(--muted); } .cx-li.on { background: #f6d98f; color: var(--ink); }
+
+.cx-res { display: grid; gap: 14px; justify-items: center; margin-top: 4px; }
+.cx-res.fresh { animation: rise .5s .5s backwards; }
+.cx-score { display: flex; align-items: center; gap: 14px; font: 15px/1.4 var(--sans); color: var(--muted); } .cx-score b { color: var(--ink); font-size: 17px; }
+.cx-score .big { font: 800 46px/1 var(--sans); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cx-res.fresh .big { animation: pop-in .5s .6s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+.cx-res > .label { justify-self: start; margin: 6px 0 -6px; }
+.cx-ans { list-style: none; margin: 0; padding: 0; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.cx-ans li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px 9px 14px; border-top: 1px solid var(--line); } .cx-ans li:first-child { border-top: 0; }
+.cx-ans span { min-width: 0; } .cx-ans b { display: block; font: 700 14px/1.3 var(--sans); letter-spacing: .08em; }
+.cx-ans small { display: block; font: 15px/1.3 var(--serif); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-ans li.helped b { color: #3d6b8c; }
+.cx-ans .btn { flex: none; padding: 8px 12px; font-size: 13px; }
+
+@media (min-width: 860px) {
+  .cx-main { grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .cx-lists { grid-template-columns: 1fr; gap: 20px; }
+  .cx-res { justify-items: start; margin-top: 0; } .cx-res .done-btns { justify-content: flex-start; }
+}
+@media (max-width: 520px) { .cx-lists { grid-template-columns: 1fr; } .cx-help { flex-wrap: nowrap; } .cx-help .btn { flex: 1 1 0; padding: 8px 4px; font-size: 13.5px; } .cx-help .btn small { display: block; margin: 1px 0 0; } }
+@media (prefers-reduced-motion: reduce) { .cx-c, .cx-c b, .cx-grid.nope, .cx-grid.won .cx-c, .cx-res.fresh, .cx-res.fresh .big { animation: none !important; } }

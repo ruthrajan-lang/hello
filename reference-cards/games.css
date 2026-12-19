@@ -87,3 +87,6 @@ a.stat { text-decoration: none; color: var(--ink); transition: transform .15s; }
 .obsc.got { color: var(--good); } .obsc.got .i { width: 14px; height: 14px; stroke-width: 2.6; }
 .topic .new { font: 700 10px var(--sans); font-style: normal; letter-spacing: .06em; text-transform: uppercase; background: var(--accent); color: #fff; border-radius: 99px; padding: 2px 6px; margin-left: 6px; vertical-align: 2px; }
 @media (prefers-reduced-motion: reduce) { .run-n .i, .run-n.bump, .thr-tile, .thr-group.in, .col-card, .col-chip, .col-card::after, .ord-item.ok, .ord-item.no, .run-end .big { animation: none !important; } }
+
+/* The quiz answer panel waits off to the side before sliding in; keep it from adding a sideways scroll. */
+#game { overflow-x: clip; }
