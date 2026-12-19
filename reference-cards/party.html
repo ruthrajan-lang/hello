@@ -113,6 +113,30 @@
   @keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
   .banner { font: 14px var(--sans); background: #fbeed6; border: 1px solid #ecd6a8; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; }
   .fade { animation: fadein .3s; } @keyframes fadein { from { opacity: 0; transform: translateY(6px); } }
+  /* Bluff */
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .modes input { position: absolute; opacity: 0; }
+  .modes span { display: block; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; cursor: pointer; font-family: var(--sans); background: var(--card); transition: border-color .15s, background .15s; }
+  .modes b { display: block; } .modes small { color: var(--muted); font-size: 13px; }
+  .modes input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--card); } .modes input:checked + span small { color: inherit; opacity: .75; }
+  .modes input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .lie-form { display: grid; gap: 10px; margin-top: 6px; }
+  .lie-form textarea { font: 18px/1.4 Georgia, serif; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); width: 100%; resize: none; }
+  .lie-form textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  #lienote.warn { color: var(--bad); font-weight: 600; }
+  .lie-done { background: var(--bg); border-radius: 12px; padding: 14px 16px; } .lie-done p { margin: 4px 0 0; }
+  .ballot { display: grid; gap: 8px; }
+  .vote { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; font: 17px/1.35 Georgia, serif; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
+    animation: fadein .35s backwards; transition: border-color .15s, transform .1s; }
+  button.vote:hover:not(:disabled) { border-color: var(--ink); } button.vote:active:not(:disabled) { transform: scale(.99); }
+  .vote .k { font: 700 12px var(--sans); color: var(--muted); flex: none; }
+  .vote small { display: block; font: 13px var(--sans); color: var(--muted); margin-top: 2px; }
+  button.vote small { margin: 0 0 0 auto; flex: none; }
+  .vote.own { opacity: .55; cursor: default; } .vote.mine { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+  .vote:disabled { cursor: default; }
+  .ballot.shown .vote { cursor: default; justify-content: space-between; animation-duration: .5s; }
+  .ballot.shown .vote.truth { background: #e3f1e8; border-color: var(--good); } .ballot.shown .vote.truth small { color: var(--good); font-weight: 700; }
+  .vote .who { display: flex; align-items: center; gap: 2px; flex: none; } .vote .who b { font: 700 14px var(--sans); color: var(--good); margin-left: 6px; }
 </style>
 <link rel="stylesheet" href="shell.css">
 <style>
@@ -145,6 +169,7 @@
 <div class="confetti" id="confetti"></div>
 
 <script src="cards.js"></script>
+<script src="cards-packs.js"></script>
 <script src="quotes.js"></script>
 <script src="truths.js"></script>
 <script src="myths.js"></script>
@@ -229,6 +254,7 @@ function connect(c) {
     const m = JSON.parse(e.data);
     if (m.type === "error") { leaving = true; S = null; joinScreen(m.text); }
     if (m.type === "state") { S = m; render(); }
+    if (m.type === "note") { const n = $("#lienote"); if (n) { n.textContent = m.text; n.classList.add("warn"); } }
   };
   ws.onclose = e => {
     if (leaving) return;
@@ -275,6 +301,12 @@ function buildQuestions(src, n) {
   return shuffle(makers).slice(0, n).map(f => f());
 }
 
+// Bluff rounds use the “overheard” line from a card: players invent what it means.
+function buildBluffs(src, n) {
+  const pool = CARDS.filter(c => CARD_CATS.includes(src) ? c.cat === src : true);
+  return shuffle(pool).slice(0, n).map(c => ({ kind: c.cat, prompt: "What do they mean?", quote: `“${c.quote}”`, truth: c.means, decoys: c.decoys, title: c.t, ex: c.gist, img: c.img || c.w, link: wiki(c.w) }));
+}
+
 /* ---------- Rendering ---------- */
 let shownKey = "", tick = null;
 const me = () => S.players.find(p => p.id === S.you);
@@ -287,8 +319,8 @@ function render() {
   const key = `${S.phase}:${S.q?.i ?? ""}`;
   const fresh = key !== shownKey;
   shownKey = key;
-  if (S.phase !== "question") clearInterval(tick);
-  ({ lobby, question, reveal, final })[S.phase](fresh);
+  if (!["question", "write", "vote"].includes(S.phase)) clearInterval(tick);
+  ({ lobby, question, reveal: S.mode === "bluff" ? bluffReveal : reveal, final, write, vote })[S.phase](fresh);
 }
 
 function lobby(fresh) {
@@ -329,6 +361,10 @@ function lobby(fresh) {
       setup.dataset.host = 1;
       setup.innerHTML = `<div class="stack" style="gap:10px;border-top:1px solid var(--line);padding-top:18px">
         <div class="label">You're the host</div>
+        <div class="modes" role="radiogroup" aria-label="Game">
+          <label><input type="radio" name="mode" value="quiz"><span><b>Quiz</b><small>Fastest right answer wins</small></span></label>
+          <label><input type="radio" name="mode" value="bluff"><span><b>Bluff</b><small>Invent a meaning, fool your friends</small></span></label>
+        </div>
         <div class="settings">
           <label><span class="hint">Questions from</span><select id="src">${SOURCES.map(s => `<option>${esc(s)}</option>`).join("")}</select></label>
           <label><span class="hint">How many</span><select id="n">${[5, 10, 15, 20].map(n => `<option value="${n}">${n}</option>`).join("")}</select></label>
@@ -336,16 +372,24 @@ function lobby(fresh) {
         </div>
         <div class="row" style="justify-content:space-between"><p class="hint" id="startnote"></p><button class="btn primary big" id="start">Start game</button></div>
       </div>`;
-      const push = () => send({ type: "settings", cat: $("#src").value, n: +$("#n").value, secs: +$("#secs").value });
+      const modeNow = () => setup.querySelector("input[name=mode]:checked")?.value || "quiz";
+      const push = () => send({ type: "settings", cat: $("#src").value, n: +$("#n").value, secs: +$("#secs").value, mode: modeNow() });
       ["#src", "#n", "#secs"].forEach(s => $(s).onchange = push);
-      $("#start").onclick = () => send({ type: "start", qs: buildQuestions($("#src").value, +$("#n").value) });
+      setup.querySelectorAll("input[name=mode]").forEach(r => r.onchange = push);
+      $("#start").onclick = () => modeNow() === "bluff"
+        ? send({ type: "start", mode: "bluff", qs: buildBluffs($("#src").value, +$("#n").value) })
+        : send({ type: "start", qs: buildQuestions($("#src").value, +$("#n").value) });
     }
     $("#src").value = st.cat; $("#n").value = st.n; $("#secs").value = st.secs;
-    $("#startnote").textContent = S.players.length < 2 ? "Waiting for others to join. You can also start alone." : "Everyone's ready when you are.";
+    const bluff = st.mode === "bluff";
+    setup.querySelector(`input[name=mode][value=${bluff ? "bluff" : "quiz"}]`).checked = true;
+    $("#secs").closest("label").hidden = bluff; // bluff rounds run on their own clock
+    [...$("#src").options].forEach(o => o.hidden = bluff && !["Mix", ...CARD_CATS].includes(o.value));
+    $("#startnote").textContent = bluff && S.players.length < 3 ? "Bluff is best with three or more players." : S.players.length < 2 ? "Waiting for others to join. You can also start alone." : "Everyone's ready when you are.";
   } else {
     delete setup.dataset.host;
     const hostName = S.players.find(p => p.id === S.hostId)?.name || "the host";
-    setup.innerHTML = `<p class="hint" style="border-top:1px solid var(--line);padding-top:18px">Waiting for ${esc(hostName)} to start: ${st.n} questions from ${esc(st.cat)}, ${st.secs} seconds each.</p>`;
+    setup.innerHTML = `<p class="hint" style="border-top:1px solid var(--line);padding-top:18px">Waiting for ${esc(hostName)} to start: ${st.mode === "bluff" ? `Bluff, ${st.n} rounds from ${esc(st.cat)}.` : `${st.n} questions from ${esc(st.cat)}, ${st.secs} seconds each.`}</p>`;
   }
 }
 
@@ -390,6 +434,95 @@ function question(fresh) {
   }
   const done = S.players.filter(p => p.answered), live = S.players.filter(p => p.online);
   $("#answered").innerHTML = `${done.map(p => av(p.avatar, 32)).join("")}<span>${done.length} of ${live.length} answered${S.q.yours != null ? " · locked in" : ""}</span>`;
+}
+
+/* ---------- Bluff: write a fake meaning, then vote for the real one ---------- */
+function runTimer(q) {
+  const end = performance.now() + q.left, bar = app.querySelector(".timer i");
+  clearInterval(tick);
+  tick = setInterval(() => {
+    const f = Math.max(0, (end - performance.now()) / (q.secs * 1000));
+    bar.style.transform = `scaleX(${f})`; bar.style.background = f < .25 ? "var(--bad)" : "var(--ink)";
+    if (f <= 0) clearInterval(tick);
+  }, 100);
+}
+const waitLine = (verb) => { const done = S.players.filter(p => p.answered), live = S.players.filter(p => p.online); return `${done.map(p => av(p.avatar, 32)).join("")}<span>${done.length} of ${live.length} ${verb}</span>`; };
+function write(fresh) {
+  const q = S.q;
+  if (fresh) {
+    app.innerHTML = `<div class="card fade">
+      <div class="timer"><i></i></div>
+      ${questionHead(q)}
+      <div id="liebox"></div>
+      <div class="answered" id="answered"></div>
+    </div>`;
+    runTimer(q);
+  }
+  const box = $("#liebox");
+  if (q.wrote && box.dataset.s !== "done") {
+    box.dataset.s = "done";
+    box.innerHTML = `<div class="lie-done"><div class="label">Your bluff</div><p>${esc(q.wrote)}</p><p class="hint">Now look innocent while the others finish.</p></div>`;
+  } else if (!q.wrote && box.dataset.s !== "form") {
+    box.dataset.s = "form";
+    box.innerHTML = `<form class="lie-form"><label class="label" for="lie">Make up a meaning that sounds real</label>
+      <textarea id="lie" maxlength="140" rows="2" placeholder="They mean…" autocomplete="off"></textarea>
+      <div class="row" style="justify-content:space-between"><p class="hint" id="lienote">Fool a friend: 500 points each. Spot the real one: 1,000.</p><button class="btn primary">Submit</button></div></form>`;
+    const f = box.querySelector("form"), ta = $("#lie");
+    f.onsubmit = e => { e.preventDefault(); const text = ta.value.trim(); if (text) send({ type: "lie", i: q.i, text }); };
+    ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } };
+    setTimeout(() => ta.focus({ preventScroll: true }), 50);
+  }
+  $("#answered").innerHTML = waitLine("written");
+}
+function vote(fresh) {
+  const q = S.q;
+  if (fresh) {
+    app.innerHTML = `<div class="card fade">
+      <div class="timer"><i></i></div>
+      ${questionHead(q)}
+      <p class="hint" style="margin:0 0 10px">One of these is the real meaning. Which?</p>
+      <div class="ballot">${q.opts.map((o, k) => `<button class="vote ${o.mine ? "own" : ""} ${q.yours === k ? "mine" : ""}" data-k="${k}" ${o.mine || q.yours != null ? "disabled" : ""} style="animation-delay:${k * 60}ms">
+        <span class="k">${k + 1}</span><span>${esc(o.text)}</span>${o.mine ? `<small>yours</small>` : ""}</button>`).join("")}</div>
+      <div class="answered" id="answered"></div>
+    </div>`;
+    app.querySelectorAll(".vote").forEach(b => b.onclick = () => {
+      if (S.q.yours != null) return;
+      S.q.yours = +b.dataset.k; b.classList.add("mine");
+      app.querySelectorAll(".vote").forEach(x => x.disabled = true);
+      send({ type: "vote", i: q.i, choice: +b.dataset.k });
+    });
+    runTimer(q);
+  }
+  $("#answered").innerHTML = waitLine("voted") + (q.yours != null ? "<span> · locked in</span>" : "");
+}
+function bluffReveal(fresh) {
+  const q = S.q, you = me(), byId = id => S.players.find(p => p.id === id);
+  const right = q.opts[q.yours]?.truth;
+  if (fresh) {
+    // Bluffs first, most successful last; the real meaning closes the list.
+    const order = q.opts.map((o, k) => ({ ...o, k })).sort((a, b) => a.truth - b.truth || a.votes.length - b.votes.length);
+    app.innerHTML = `<div class="card fade">
+      ${questionHead(q)}
+      <div class="ballot shown">${order.map((o, n) => `<div class="vote ${o.truth ? "truth" : ""} ${q.yours === o.k ? "mine" : ""}" style="animation-delay:${n * 350}ms">
+        <div><span>${esc(o.text)}</span>
+          <small>${o.truth ? "The real meaning" : o.by.length ? `Bluff by ${o.by.map(id => esc(byId(id)?.name || "someone")).join(" and ")}` : "A decoy from the deck"}</small></div>
+        ${o.votes.length ? `<div class="who">${o.votes.map(id => av(byId(id)?.avatar, 26)).join("")}<b>${o.truth ? "" : o.by.length ? `+${o.votes.length * 500}` : ""}</b></div>` : ""}</div>`).join("")}</div>
+      <div class="result ${right || you?.gained ? "good" : "bad"}"><span class="pts">+${you?.gained ?? 0}</span>
+        <span class="hint">${right ? "You spotted the real one." : q.yours == null ? "You didn't vote." : "You fell for a bluff."}${q.fooled ? ` Your bluff fooled ${q.fooled}.` : ""}</span></div>
+      <div class="about"><div class="pic"></div><div><b>${esc(q.title)}</b><p>${esc(q.ex)}</p>
+        ${q.link ? `<a class="link" href="${esc(q.link)}" target="_blank" rel="noopener">Read more</a>` : ""}</div></div>
+      <div id="board"></div>
+      <div class="foot"><span class="hint" id="nextnote"></span><button class="btn primary big" id="next" hidden></button></div>
+    </div>`;
+    const pic = app.querySelector(".about .pic");
+    if (q.img) wikiImage(q.img).then(src => src ? pic.style.backgroundImage = `url("${src}")` : pic.classList.add("none")); else pic.classList.add("none");
+    $("#next").onclick = () => send({ type: "next" });
+  }
+  $("#board").innerHTML = board(5);
+  $("#next").hidden = !isHost();
+  $("#next").textContent = q.i + 1 === q.n ? "Final scores" : "Next round →";
+  $("#nextnote").textContent = isHost() ? "" : "The host moves to the next round.";
+  if (isHost() && fresh) setTimeout(() => $("#next")?.focus({ preventScroll: true }), 50);
 }
 
 function board(n) {
@@ -456,6 +589,7 @@ document.addEventListener("keydown", e => {
   if (!S || e.target.matches("input, select") || e.metaKey || e.ctrlKey) return;
   const k = "abcd1234".indexOf(e.key.toLowerCase());
   if (S.phase === "question" && k >= 0) app.querySelectorAll(".opt")[k % 4]?.click();
+  if (S.phase === "vote" && /^[1-9]$/.test(e.key)) app.querySelectorAll(".vote")[e.key - 1]?.click();
 });
 
 document.getElementById("pleave").onclick = () => { if (confirm("Leave this game?")) leave(); };

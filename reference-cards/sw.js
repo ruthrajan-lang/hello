@@ -1,7 +1,7 @@
 // Offline support for Reference Cards. App files: network first, falling back to the last copy saved.
 // Wikipedia lookups and pictures: saved the first time they load, so cards you've seen keep their images offline.
-const APP = "refcards-app-v1", PICS = "refcards-pics-v1", MAX_PICS = 400;
-const SHELL = ["./", "shell.css", "icons.js", "cards.js", "difficulty.js", "myths.js", "quotes.js", "truths.js", "chains.js", "places.js", "world.js", "icon.svg", "manifest.webmanifest"];
+const APP = "refcards-app-v2", PICS = "refcards-pics-v1", MAX_PICS = 400;
+const SHELL = ["./", "shell.css", "icons.js", "cards.js", "difficulty.js", "myths.js", "quotes.js", "truths.js", "chains.js", "places.js", "world.js", "cards-packs.js", "threads.js", "games.js", "games.css", "icon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(
