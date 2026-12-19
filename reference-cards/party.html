@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reference Cards: Party</title>
+<meta name="theme-color" content="#f4f1ea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root {
     --bg: #f4f1ea; --card: #fffdf8; --ink: #1d1b18; --muted: #6b655b;
@@ -13,7 +17,7 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Georgia, "Times New Roman", serif; padding: 28px 18px 60px; min-height: 100svh; }
-  .wrap { max-width: 860px; margin: 0 auto; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 18px 60px; }
   header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
   h1 { font-size: 28px; margin: 0; font-weight: normal; }
   header a, .link { color: var(--muted); font: 14px var(--sans); }
@@ -110,14 +114,24 @@
   .banner { font: 14px var(--sans); background: #fbeed6; border: 1px solid #ecd6a8; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; }
   .fade { animation: fadein .3s; } @keyframes fadein { from { opacity: 0; transform: translateY(6px); } }
 </style>
+<link rel="stylesheet" href="shell.css">
 </head>
 <body>
-<div class="wrap">
-  <header><h1>Reference Cards: Party</h1><a href="play">← Play alone</a></header>
+<nav class="tabbar" aria-label="Main">
+  <a class="brand" href="./#/home"><i>R</i>Reference Cards</a>
+  <a class="tab-link" data-tab="home" href="./#/home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span>Home</span></a>
+  <a class="tab-link" data-tab="learn" href="./#/learn"><svg viewBox="0 0 24 24"><path d="M4 19V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Learn</span></a>
+  <a class="tab-link" data-tab="play" href="./#/play"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M17.5 13.5h.01"/></svg><span>Play</span></a>
+  <a class="tab-link" data-tab="party" href="party" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg><span>Party</span></a>
+  <a class="tab-link" data-tab="you" href="./#/you"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>You</span><span class="badge" data-badge="missed"></span></a>
+</nav>
+<div class="main"><div class="wrap">
+  <div class="eyebrow">Play with friends</div><h1 class="lt">Party</h1>
   <div id="banner"></div>
   <main id="app"></main>
-</div>
+</div></div>
 <div class="confetti" id="confetti"></div>
+<script>try { document.querySelector("[data-badge=missed]").textContent = JSON.parse(localStorage.getItem("refcards.missed") || "[]").length || ""; } catch {}</script>
 
 <script src="cards.js"></script>
 <script src="quotes.js"></script>
@@ -147,6 +161,7 @@ const newCode = () => Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"
 
 /* ---------- Join screen ---------- */
 function joinScreen(err) {
+  document.body.classList.remove("in-game");
   const [emoji, color] = profile.avatar.split("|");
   app.innerHTML = `<div class="card stack fade">
     ${err ? `<div class="banner">${esc(err)}</div>` : ""}
@@ -260,6 +275,7 @@ function render() {
   const fresh = key !== shownKey;
   shownKey = key;
   if (S.phase !== "question") clearInterval(tick);
+  document.body.classList.toggle("in-game", S.phase !== "lobby"); // the nav hides during a game
   ({ lobby, question, reveal, final })[S.phase](fresh);
 }
 
