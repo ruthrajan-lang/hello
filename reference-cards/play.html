@@ -27,6 +27,11 @@
   .tab:hover { border-color: var(--ink); }
   .tab[aria-selected="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
   .tab small { display: block; font-weight: 400; opacity: .7; font-size: 12px; }
+  @media (max-width: 640px) {
+    .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px 20px; padding: 0 20px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: none; }
+  }
   .panel[hidden] { display: none; }
   .hint { font: 14px var(--sans); color: var(--muted); margin: 0 0 20px; }
 
@@ -121,8 +126,10 @@
   .tally { display: flex; justify-content: center; gap: 24px; font: 14px var(--sans); color: var(--muted); margin-top: 14px; }
 
   /* Category filter */
-  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-  .filter { font: 13px var(--sans); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+  .filters { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter { flex: none; white-space: nowrap; font: 13px var(--sans); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
   .filter span { color: var(--muted); }
   .filter:hover { border-color: var(--ink); }
   .filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -395,6 +402,7 @@ missedChip.onclick = () => {
   START[mode]();
 };
 filters.append(missedChip);
+filters.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && filters.scrollWidth > filters.clientWidth) { e.preventDefault(); filters.scrollLeft += e.deltaY; } }, { passive: false });
 function updateMissedChip() {
   missedChip.querySelector("span").textContent = missedSet.size;
   missedChip.hidden = !missedSet.size && cat !== "Missed";
