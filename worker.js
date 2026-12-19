@@ -4,6 +4,10 @@ const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, header
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Multiplayer rooms for the reference-cards party game: /reference-cards/api/room/ABCD
+    const room = url.pathname.match(/^\/reference-cards\/api\/room\/([A-Z]{4})$/);
+    if (room) return env.ROOMS.get(env.ROOMS.idFromName(room[1])).fetch(request);
+    if (url.pathname.startsWith('/reference-cards/api/')) return new Response('Not found', { status: 404 });
     // The divorce planner is no longer published; its API stays closed. Saved state in KV is untouched.
     if (url.pathname.startsWith('/divorce-planner/')) return new Response('Not found', { status: 404 });
     if (url.pathname !== '/divorce-planner/api/state') return env.ASSETS.fetch(request);
@@ -22,3 +26,5 @@ export default {
     return json({ error: 'method' }, 405);
   },
 };
+
+export { Room } from './reference-cards/room.js';
