@@ -14,7 +14,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* Navigation: a sidebar on wide screens, a tab bar on phones */
 .tabbar { position: fixed; z-index: 50; display: flex; }
-.tabbar .brand { display: none; font: 700 17px var(--sans); padding: 4px 12px 22px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+.tabbar .brand { display: none; white-space: nowrap; font: 700 16px var(--sans); padding: 4px 12px 22px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
 .tabbar .brand i { font-style: normal; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--ink); color: var(--card); margin-right: 10px; font: 700 15px var(--serif); vertical-align: -1px; }
 .tabbar a.tab-link { display: flex; align-items: center; gap: 12px; color: var(--muted); text-decoration: none; font: 600 15px var(--sans); border-radius: 12px; position: relative; transition: color .15s, background .15s; }
 .tabbar a.tab-link svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
