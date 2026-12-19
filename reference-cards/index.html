@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reference Cards</title>
 <meta name="theme-color" content="#f4f1ea">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ref Cards">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
   :root {
     --bg: #f4f1ea; --card: #fffdf8; --ink: #1d1b18; --muted: #6b655b;
@@ -23,6 +24,21 @@
   .sub { margin: 0 0 24px; color: var(--muted); font: 14px var(--sans); }
   .sub a { color: var(--muted); }
 
+  /* Mode tabs */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .tab {
+    font: 600 14px var(--sans); padding: 10px 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .tab:hover { border-color: var(--ink); }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .tab small { display: block; font-weight: 400; opacity: .7; font-size: 12px; }
+  @media (max-width: 640px) {
+    .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px 20px; padding: 0 20px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: none; }
+  }
   .panel[hidden] { display: none; }
   .hint { font: 14px var(--sans); color: var(--muted); margin: 0 0 20px; }
 
@@ -146,7 +162,7 @@
   .dcard.open .ask-line { display: none; }
 
   /* Quiz: Book card. The answer page swings open to the right on a hinge, with Next always in view. */
-  #quiz { --q: 520px; --a: 400px; --h: clamp(440px, calc(100svh - 210px), 600px); --ease: cubic-bezier(.2,.7,.2,1); }
+  #quiz { --q: 520px; --a: 400px; --h: clamp(470px, calc(100svh - 170px), 600px); --ease: cubic-bezier(.2,.7,.2,1); }
   #quiz .qwrap { width: var(--q); margin: 0 auto 64px; transition: width .5s var(--ease); scroll-margin: 16px; }
   #quiz .qwrap.answered { width: calc(var(--q) + var(--a)); }
   #quiz .stage { display: flex; height: var(--h); }
@@ -332,26 +348,175 @@
   }
 </style>
 <link rel="stylesheet" href="shell.css">
+<style>
+  /* ===== App screens (see shell.css for the shared chrome) ===== */
+  .backlink { display: inline-block; font: 600 16px var(--sans); color: var(--accent); text-decoration: none; margin-bottom: 4px; }
+  /* Home: card of the day */
+  .hero { display: block; width: 100%; padding: 0; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0,0,0,.07); font: inherit; color: inherit; transition: transform .15s; }
+  .hero:active { transform: scale(.99); }
+  .hero .pic { height: 210px; background: #e9e4da center 25% / cover no-repeat; }
+  .hero .hb { padding: 18px 20px 20px; display: grid; gap: 8px; }
+  .hero h2 { margin: 0; font: 400 31px/1.12 var(--serif); }
+  .hero .line { margin: 0; font-size: 17px; }
+  .hero .more { font: 600 15px var(--sans); color: var(--accent); }
+  /* Learn: topics */
+  .topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; }
+  .topic { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; text-decoration: none; color: var(--ink); font-family: var(--sans); transition: transform .15s, box-shadow .15s; }
+  .topic:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.06); }
+  .topic b { display: block; font-weight: 700; } .topic small { color: var(--muted); font-size: 13px; }
+  /* Library */
+  .lib-chips { margin: 14px -20px 4px; padding: 0 20px; }
+  .lib-row .thumb { width: 48px; height: 48px; border-radius: 10px; background: #e9e4da center / cover no-repeat; flex: none; }
+  .lib-row .thumb.none { background: #efe9dd; }
+  .lib-row .chip { flex: none; border: 1px solid var(--line); }
+  .lib-row .rt b { font-family: var(--serif); font-weight: 400; font-size: 17px; }
+  @media (max-width: 560px) { .lib-row .chip { display: none; } }
+  /* You */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; font-family: var(--sans); }
+  .stat b { display: block; font: 800 28px/1.1 var(--sans); letter-spacing: -.02em; }
+  .stat small { color: var(--muted); font-size: 13px; }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr 1fr; } }
+  .bar-row { cursor: default; } .bar-row:hover { background: none; }
+  .obsc { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; font: 600 12px var(--sans); color: var(--muted); vertical-align: middle; }
+  .pips { letter-spacing: 1px; font-size: 9px; color: var(--accent); } .pips i { font-style: normal; color: var(--line); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--line); border-radius: 12px; padding: 3px; gap: 3px; font-family: var(--sans); }
+  .seg input { position: absolute; opacity: 0; } .seg span { display: block; text-align: center; padding: 9px 4px; border-radius: 9px; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--muted); }
+  .seg input:checked + span { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); } .seg input:focus-visible + span { outline: 2px solid var(--accent); }
+  .strengths { padding-top: 8px; } .radar { position: relative; max-width: 480px; margin: 0 auto; }
+  .radar svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sans); }
+  .rd-ring { fill: none; stroke: var(--line); stroke-width: 1; } .rd-area { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  .rd-dot { fill: var(--accent); stroke: var(--card); stroke-width: 2; } .rd-pt { cursor: pointer; } .rd-pt:hover .rd-dot { r: 7; }
+  .rd-label { font-size: 12.5px; font-weight: 700; fill: var(--ink); } .rd-label.off { fill: var(--muted); font-weight: 500; } .rd-tick { font-size: 10px; fill: var(--muted); }
+  .rd-tip { position: absolute; transform: translate(-50%, -100%); background: var(--ink); color: var(--card); padding: 7px 10px; border-radius: 9px; font: 13px/1.35 var(--sans); pointer-events: none; white-space: nowrap; }
+  .rd-tip b { display: block; } .rd-tip small { display: block; opacity: .7; }
+  .rd-note { margin: 4px 14px 10px; } .muted-s { font: 600 13px var(--sans); color: var(--muted); }
+  .meter { display: block; height: 6px; background: var(--line); border-radius: 9px; margin-top: 6px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--good); border-radius: 9px; }
+  /* Card sheet */
+  .card-sheet { padding-top: 0; }
+  .card-sheet .grab { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); margin: 0; z-index: 2; background: rgba(255,255,255,.8); }
+  .cs-pic { height: 240px; margin: 0 -22px; background: #e9e4da center 25% / cover no-repeat; }
+  .cs-body { display: grid; gap: 10px; justify-items: start; padding-top: 18px; }
+  .cs-body .chip { border: 1px solid var(--line); }
+  .cs-body h2 { margin: 0; font: 400 32px/1.12 var(--serif); }
+  .cs-body p { margin: 0; }
+  .cs-acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .cs-acts .btn { text-decoration: none; }
+  /* Full-screen activities */
+  .gbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background: rgba(244,241,234,.88); -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px); border-bottom: 1px solid var(--line); }
+  .g-x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 15px; cursor: pointer; flex: none; }
+  .g-x:hover { border-color: var(--ink); }
+  .g-title { flex: 1; font: 700 17px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g-topic { font: 600 13px var(--sans); padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .g-topic::after { content: " ▾"; color: var(--muted); }
+  .gbody { max-width: 980px; margin: 0 auto; padding: 22px 18px 48px; }
+  #game .subtabs { display: none; }
+  #view[hidden], #game[hidden] { display: none; }
+  /* ===== Icons, progress rings, rank, celebrations and motion ===== */
+.cs-body .chip { background: var(--hover); }
+a.bar-row { cursor: pointer; }
+/* Topic tiles with a progress ring */
+.topic { display: flex; align-items: center; gap: 12px; }
+.ring-wrap { position: relative; width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center; }
+.ring-wrap .i { width: 20px; height: 20px; }
+.ring { position: absolute; inset: -3px; width: 50px; height: 50px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke: transparent; stroke-width: 3; }
+.ring .on { stroke: var(--good); stroke-linecap: round; transition: stroke-dasharray .6s ease; }
+.chips-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips-pick .filter { font-size: 15px; padding: 9px 14px; }
+
+/* A picture that didn't load shows its topic's icon on a tint instead of a blank box */
+.hero .pic, .lib-row .thumb { display: grid; place-items: center; }
+.hero .pic .i, .lib-row .thumb .i { display: none; opacity: .55; }
+.hero .pic.none, .lib-row .thumb.none { background-image: none; }
+.hero .pic.none .i { display: block; width: 72px; height: 72px; stroke-width: 1.2; }
+.lib-row .thumb.none .i { display: block; width: 22px; height: 22px; }
+
+/* Home header, streak chip */
+.home-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.home-h .lt { margin-bottom: 0; }
+.streak { display: inline-flex; align-items: center; gap: 5px; font: 700 15px var(--sans); color: var(--ink); text-decoration: none; background: #f6d98f; border-radius: 99px; padding: 6px 12px; white-space: nowrap; box-shadow: inset 0 -2px 0 rgba(0,0,0,.1); }
+
+/* Rank card */
+.rank { position: relative; background: var(--ink); color: var(--card); border-radius: 20px; padding: 18px 20px 18px 84px; margin-bottom: 12px; font-family: var(--sans); min-height: 84px; }
+.rank .rank-e { position: absolute; left: 18px; top: 50%; translate: 0 -50%; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; color: #f6d98f; animation: pop-in .6s .1s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+.rank .rank-e .i { width: 26px; height: 26px; }
+.rank .eyebrow { color: inherit; opacity: .65; }
+.rank b { display: block; font: 800 22px/1.2 var(--sans); letter-spacing: -.01em; }
+.rank .meter { background: rgba(255,255,255,.18); margin: 10px 0 6px; }
+.rank .meter i { background: #f6d98f; }
+.rank small { opacity: .75; font-size: 13px; }
+a.bar-row { cursor: pointer; }
+
+/* Card sheet extras, daily result, sync */
+.cs-rel { width: 100%; margin-top: 8px; display: grid; gap: 8px; }
+.squares { display: flex; justify-content: center; gap: 5px; margin: 0; }
+.squares i { width: 22px; height: 22px; border-radius: 6px; animation: flip-in .45s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.squares .y { background: var(--good); } .squares .n { background: #d9b3aa; }
+@keyframes flip-in { from { transform: rotateX(90deg) scale(.6); opacity: 0; } }
+.sync-row { display: flex; gap: 8px; }
+.sync-row input { flex: 1; min-width: 0; font: 600 18px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+.code { font-family: ui-monospace, Menlo, monospace; letter-spacing: .08em; }
+
+/* Toasts and confetti */
+.toast { position: fixed; z-index: 200; left: 50%; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 18px); translate: -50% 0; max-width: min(440px, calc(100% - 32px)); background: var(--ink); color: var(--card);
+  display: flex; align-items: center; gap: 10px; font: 600 15px/1.35 var(--sans); padding: 11px 18px 11px 14px; border-radius: 99px; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: toast 4.2s ease forwards; }
+.toast .i { width: 20px; height: 20px; color: #f6d98f; animation: pop-in .5s .15s cubic-bezier(.2, 1.8, .4, 1) backwards; }
+body.in-game .toast { bottom: calc(env(safe-area-inset-bottom) + 24px); }
+@keyframes toast { 0% { opacity: 0; transform: translateY(16px) scale(.96); } 7%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(8px); } }
+@keyframes pop-in { from { transform: scale(0) rotate(-30deg); } }
+.party { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 190; pointer-events: none; }
+
+/* Answer feedback */
+.opt.right, .mf-b.right, .tl-card.right { animation: pop .35s cubic-bezier(.2, 1.6, .4, 1); }
+.mf-b.wrong, .tl-card.wrong { animation: shake .3s; }
+@keyframes pop { 40% { transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) { .screen, .sheet, .toast, .opt.right, .mf-b.right, .tl-card.right, .mf-b.wrong { animation: none !important; } }
+
+/* Icons */
+.i { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic .i { width: 20px; height: 20px; color: var(--ink); }
+.ic.lg .i { width: 25px; height: 25px; }
+.streak .i { width: 17px; height: 17px; color: var(--accent); fill: #f0a868; transform-origin: 50% 90%; animation: flicker 1.6s ease-in-out infinite; }
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(-2deg); } 35% { transform: scale(1.08, 1.14) rotate(2deg); } 65% { transform: scale(.97, 1.05) rotate(-1deg); } }
+.row .end.ok .i { color: var(--good); stroke-width: 2.6; }
+
+/* Motion: things arrive in sequence, and bars and rings fill */
+.tiles > *, .topics > *, .stats > *, .screen .group > .row { animation: rise .4s cubic-bezier(.2, .8, .3, 1) backwards; }
+.tiles > :nth-child(2), .topics > :nth-child(2), .stats > :nth-child(2), .screen .group > :nth-child(2) { animation-delay: 40ms; }
+.tiles > :nth-child(3), .topics > :nth-child(3), .stats > :nth-child(3), .screen .group > :nth-child(3) { animation-delay: 80ms; }
+.tiles > :nth-child(4), .topics > :nth-child(4), .stats > :nth-child(4), .screen .group > :nth-child(4) { animation-delay: 120ms; }
+.tiles > :nth-child(n+5), .topics > :nth-child(n+5), .screen .group > :nth-child(n+5) { animation-delay: 160ms; }
+.lib .row { animation: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.meter i { animation: grow .8s .15s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes grow { from { width: 0; } }
+.ring .on { animation: ring-fill .9s .2s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes ring-fill { from { stroke-dasharray: 0 100; } }
+.tile:hover .ic, .row:hover .ic { animation: wiggle .5s ease; }
+@keyframes wiggle { 30% { transform: rotate(-8deg) scale(1.08); } 60% { transform: rotate(6deg) scale(1.08); } }
+.hero .pic { transition: transform .5s ease; } .hero:hover .pic { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) { .tiles > *, .topics > *, .stats > *, .screen .group > .row, .meter i, .ring .on, .streak .i, .squares i, .rank .rank-e, .tile:hover .ic, .row:hover .ic { animation: none !important; } }
+</style>
 </head>
 <body>
 <nav class="tabbar" aria-label="Main">
   <a class="brand" href="./#/home"><i>R</i>Reference Cards</a>
-  <a class="tab-link" data-tab="home" href="./#/home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span>Home</span></a>
-  <a class="tab-link" data-tab="learn" href="./#/learn"><svg viewBox="0 0 24 24"><path d="M4 19V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Learn</span></a>
-  <a class="tab-link" data-tab="play" href="./#/play"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M17.5 13.5h.01"/></svg><span>Play</span></a>
-  <a class="tab-link" data-tab="party" href="party"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg><span>Party</span></a>
-  <a class="tab-link" data-tab="you" href="./#/you"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>You</span><span class="badge" data-badge="missed"></span></a>
+  <a class="tab-link" data-tab="home" href="./#/home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a class="tab-link" data-tab="learn" href="./#/learn"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Learn</a>
+  <a class="tab-link" data-tab="play" href="./#/play"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="15.5" cy="8.5" r="1.2"/><circle cx="8.5" cy="15.5" r="1.2"/></svg>Play</a>
+  <a class="tab-link" data-tab="party" href="party"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>Party</a>
+  <a class="tab-link" data-tab="you" href="./#/you"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5"/></svg>You<span class="badge" data-badge="missed"></span></a>
 </nav>
 <main class="main">
   <div id="view"></div>
   <div id="game" hidden>
-    <header class="gbar">
-      <button class="g-x" aria-label="Close">✕</button>
-      <div class="g-title"></div>
-      <button class="g-topic" aria-label="Change topic"></button>
-    </header>
+    <header class="gbar"><button class="g-x" aria-label="Close">✕</button><div class="g-title"></div><button class="g-topic" hidden></button></header>
     <div class="gbody">
-      <section class="panel" id="quiz"></section>
+      <section class="panel" id="quiz" hidden></section>
       <section class="panel" id="flip" hidden></section>
       <section class="panel deck" id="deck" hidden></section>
       <section class="panel" id="timeline" hidden></section>
@@ -368,6 +533,7 @@
 
 <script src="icons.js"></script>
 <script src="cards.js"></script>
+<script src="difficulty.js"></script>
 <script src="myths.js"></script>
 <script src="quotes.js"></script>
 <script src="truths.js"></script>
@@ -433,7 +599,8 @@ let challenge = null;
 {
   const q = new URLSearchParams(location.search);
   if (q.has("c")) {
-    challenge = { seed: +q.get("c") || 1, score: Math.min(10, +q.get("s") || 0) };
+    challenge = { seed: +q.get("c") || 1, score: Math.min(10, +q.get("s") || 0),
+      cards: (q.get("q") || "").split(".").filter(Boolean).map(x => ALL[parseInt(x, 36)]).filter(Boolean) };
     const k = q.get("k");
     if (k && ALL.some(c => c.cat === k)) cat = k;
     history.replaceState(null, "", location.pathname + location.hash);
@@ -449,10 +616,12 @@ function startQuiz() {
     // Every round is built from a seed, so a friend opening the challenge link gets the same 10 questions.
     seed = challenge ? challenge.seed : Math.floor(Math.random() * 1e9);
     rival = challenge ? challenge.score : null;
+    // The cards come from your level (or the challenger's list); the seed picks the same questions for both of you.
+    const cards = challenge?.cards.length ? challenge.cards : challenge ? null : pickCards(pool(), 10);
     daily = !!challenge?.daily; // today's quiz: the same 10 questions for everyone
     challenge = null;
     const real = Math.random; Math.random = seeded(seed);
-    order = shuffle(pool()).slice(0, 10).map(c => pick(questionsFor(c)));
+    order = (cards || shuffle(pool()).slice(0, 10)).map(c => pick(questionsFor(c)));
     Math.random = real;
     i = 0; score = 0; missed = []; marks = []; next();
   };
@@ -518,7 +687,7 @@ function startQuiz() {
     root.append(wrap);
     // Keep the whole card on screen so Next never needs a scroll.
     const top = wrap.getBoundingClientRect().top, bottom = wrap.getBoundingClientRect().bottom;
-    if (top < 110 || bottom > innerHeight - 24) scrollBy(0, Math.min(top - 110, bottom - innerHeight + 32)); // leave room for the sticky game bar and the progress row
+    if (top < 60 || bottom > innerHeight - 32) scrollBy(0, Math.min(top - 72, bottom - innerHeight + 40));
   }
   let busy = false; // a picture question can take a moment to arrive; ignore extra presses of Next meanwhile
   const go = () => { if (busy) return; busy = true; i++; next().finally(() => busy = false); };
@@ -539,12 +708,12 @@ function startQuiz() {
       ${daily ? `<p class="squares">${marks.map((m, n) => `<i class="${m ? "y" : "n"}" style="animation-delay:${n * 70}ms"></i>`).join("")}</p>${first !== score ? `<p class="hint">Your first try today was ${first}/10.</p>` : ""}` : ""}
       ${rival != null ? `<p><b>${score > rival ? "You won." : score === rival ? "A tie." : "Your friend won."}</b> They scored ${rival}/10.</p>` : ""}
       ${missed.length ? `<p>Worth a second look:</p><ul>${missed.map(m => `<li>${m.t}</li>`).join("")}</ul>` : "<p>Perfect. You know your references.</p>"}
-      <div class="done-btns"><button class="btn primary">${daily ? "Play a random round" : "New round"}</button>${cat === "Missed" || cat === "Mine" ? "" : `<button class="btn share">${daily ? "Share result" : "Challenge a friend"}</button>`}</div>
+      <div class="done-btns"><button class="btn primary">${daily ? "Play a round at my level" : "New round"}</button>${cat === "Missed" ? "" : `<button class="btn share">${daily ? "Share result" : "Challenge a friend"}</button>`}</div>
       <p class="hint share-note" hidden></p></div>`);
     d.querySelector(".btn.primary").onclick = reset;
     const sh = d.querySelector(".share");
     if (sh) sh.onclick = async () => {
-      const url = daily ? `${location.origin}${location.pathname}#/go/daily` : `${location.origin}${location.pathname}?c=${seed}&s=${score}${cat === "All" ? "" : `&k=${encodeURIComponent(cat)}`}`;
+      const url = daily ? `${location.origin}${location.pathname}#/go/daily` : `${location.origin}${location.pathname}?c=${seed}&s=${score}&q=${order.map(q => ALL.indexOf(q.c).toString(36)).join(".")}${cat === "All" ? "" : `&k=${encodeURIComponent(cat)}`}`;
       const text = daily ? `Reference Cards daily, ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${score}/10\n${marks.map(m => m ? "🟩" : "🟥").join("")}\n` : `I got ${score}/10 on this culture quiz. Can you beat me?`;
       const note = d.querySelector(".share-note");
       try {
@@ -592,7 +761,7 @@ function startFlip() {
 function startDeck() {
   const root = document.getElementById("deck");
   let order, i, known, fresh;
-  const reset = () => { order = shuffle(pool()); i = 0; known = 0; fresh = []; draw(); };
+  const reset = () => { order = pickCards(pool()); i = 0; known = 0; fresh = []; draw(); };
   function cardEl(c) {
     const el = h(`<div class="dcard"><div class="img"><span class="chip">${c.cat}</span></div>
       <div class="dbody"><h3>${c.t}</h3><div class="meta">${c.m}</div>
@@ -1156,14 +1325,15 @@ const mine = () => stats.topics?.length ? stats.topics.filter(k => CAT_N[k]) : [
 const STATS_KEY = "refcards.stats";
 let stats;
 try { stats = JSON.parse(localStorage.getItem(STATS_KEY)) || null; } catch {}
-const freshStats = () => ({ answered: 0, right: 0, cats: {}, days: [], games: {}, known: [], daily: {}, topics: null });
+const freshStats = () => ({ answered: 0, right: 0, cats: {}, days: [], skill: {}, games: {}, known: [], daily: {}, topics: null });
 stats = { ...freshStats(), ...stats }; // games: right/total per game; known: cards you've got right once; topics: your favorites (null until you pick)
 let knownSet = new Set(stats.known), curGame = "";
 const saveStats = () => { stats.t = Date.now(); try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {} syncSoon(); };
 const dayKey = (d = new Date()) => d.toLocaleDateString("en-CA");
 function logDay() { const d = dayKey(); if (stats.days.at(-1) !== d) { stats.days.push(d); stats.days = stats.days.slice(-400); saveStats(); } }
 let run = 0; // right answers in a row, for a little fanfare
-function logAnswer(c, ok) {
+// rated: quiz and Know it or not move your level; the other games count toward totals and cards known only.
+function logAnswer(c, ok, rated = true) {
   stats.answered++; if (ok) stats.right++;
   run = ok ? run + 1 : 0;
   if ([3, 5, 10, 20].includes(run)) toast(`${run} in a row`, "flame");
@@ -1173,10 +1343,19 @@ function logAnswer(c, ok) {
     const k = stats.cats[c.cat] ||= [0, 0]; k[1]++; if (ok) k[0]++;
     if (ok && !knownSet.has(c.t)) { knownSet.add(c.t); stats.known.push(c.t); cheer(c); }
   }
+  if (c && rated) {
+    // Skill: an Elo-style estimate on the 1–5 obscurity scale, per area and overall. Early answers move it most.
+    const sk = stats.skill ||= {};
+    for (const key of [AREA_OF[c.cat], "all"]) {
+      const r = sk[key] ||= [2.5, 0];
+      r[0] = Math.max(0.5, Math.min(5.5, r[0] + (0.2 + 0.8 / (1 + r[1] / 6)) * ((ok ? 1 : 0) - expect(r[0], c.d))));
+      r[1]++;
+    }
+  }
   logDay(); saveStats();
 }
 // Games that aren't about one card (myths, quotes…) still count toward your totals.
-const logGame = (ok, c) => logAnswer(c, ok);
+const logGame = (ok, c) => logAnswer(c, ok, false);
 
 /* Small celebrations: a rank that grows with the cards you know, and a toast when you level up or finish a topic. */
 const RANKS = [[0, "Curious newcomer", "sprout"], [10, "Good listener", "ear"], [40, "Dinner-party regular", "wine"], [100, "Trivia-night ringer", "target"], [250, "Walking footnote", "paperclip"], [500, "Human encyclopedia", "library-big"], [ALL.length, "Knows every reference", "crown"]];
@@ -1219,6 +1398,70 @@ function party() {
     ++frame < 190 ? requestAnimationFrame(tick) : cv.remove();
   })();
 }
+const AREAS = [
+  ["History", ["History", "War", "Ancient World", "Politics"]], ["Science", ["Science"]], ["Psychology", ["Psychology"]],
+  ["Books", ["Books"]], ["Arts", ["Art", "Music", "Film", "Pop Culture", "Design", "Style"]], ["Ideas", ["Philosophy", "Religion", "Myth"]],
+  ["Words & Places", ["Word Origins", "Places"]], ["Money & Life", ["Money", "Food", "Sports"]],
+];
+const AREA_OF = Object.fromEntries(AREAS.flatMap(([a, cs]) => cs.map(c => [c, a])));
+const OBSCURITY = ["", "Everyone knows it", "Common", "Well-read", "Deep cut", "Obscure"];
+const LEVELS = ["", "Starter", "Curious", "Well-read", "Expert", "Scholar"];
+const levelName = v => LEVELS[Math.max(1, Math.min(5, Math.round(v)))];
+const expect = (skill, d) => 1 / (1 + Math.exp(-1.2 * (skill - d)));
+const skillFor = key => {
+  if (key === "all") { // overall = the areas you've been measured in, weighted by how much you've played them
+    const t = AREAS.map(([a]) => stats.skill?.[a]).filter(r => r && r[1] >= 3), n = t.reduce((s, r) => s + r[1], 0);
+    if (n) return t.reduce((s, r) => s + r[0] * r[1], 0) / n;
+  }
+  const r = stats.skill?.[key]; return r && r[1] >= 3 ? r[0] : null;
+};
+const DIFF_KEY = "refcards.level", DIFF_SHIFT = { easier: -0.9, auto: 0.3, harder: 1.2 };
+const diffPref = () => DIFF_SHIFT[localStorage.getItem(DIFF_KEY)] != null ? localStorage.getItem(DIFF_KEY) : "auto";
+/* Adaptive order: cards near (just above) your level come first. Weighted random, so rounds still vary. */
+function pickCards(list, n = list.length) {
+  if (cat === "Missed") return shuffle(list).slice(0, n);
+  const base = skillFor("all") ?? 2.5, shift = DIFF_SHIFT[diffPref()];
+  return list.map(c => {
+    const target = (skillFor(AREA_OF[c.cat]) ?? base) + shift;
+    return [-Math.log(Math.random()) / Math.exp(-((c.d - target) ** 2) / 1.6), c];
+  }).sort((a, b) => a[0] - b[0]).slice(0, n).map(p => p[1]);
+}
+const obscurity = c => `<span class="obsc" title="Obscurity ${c.d} of 5"><span class="pips">${"●".repeat(c.d)}<i>${"●".repeat(5 - c.d)}</i></span>${OBSCURITY[c.d]}</span>`;
+function radar() {
+  const W = 460, H = 300, cx = W / 2, cy = H / 2 + 2, R = 104, N = AREAS.length;
+  const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [cx + Math.cos(a) * R * v / 5, cy + Math.sin(a) * R * v / 5]; };
+  const vals = AREAS.map(([a]) => skillFor(a));
+  const rings = [1, 2, 3, 4, 5].map(v => `<polygon points="${AREAS.map((_, i) => pt(i, v).join(",")).join(" ")}" class="rd-ring"/>`).join("");
+  const spokes = AREAS.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, 5)[0]}" y2="${pt(i, 5)[1]}" class="rd-ring"/>`).join("");
+  const labels = AREAS.map(([a], i) => {
+    const [x, y] = pt(i, 5.95), anchor = Math.abs(x - cx) < 4 ? "middle" : x > cx ? "start" : "end";
+    return `<text x="${x}" y="${y + 4}" text-anchor="${anchor}" class="rd-label${vals[i] == null ? " off" : ""}">${esc(a)}</text>`;
+  }).join("");
+  const tried = vals.filter(v => v != null).length;
+  const poly = tried >= 3 ? `<polygon points="${vals.map((v, i) => pt(i, Math.max(0.15, Math.min(5, v ?? 0))).join(",")).join(" ")}" class="rd-area"/>` : "";
+  const dots = vals.map((v, i) => {
+    if (v == null) return "";
+    const [x, y] = pt(i, Math.max(0.15, Math.min(5, v)));
+    return `<g class="rd-pt" data-i="${i}"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/><circle cx="${x}" cy="${y}" r="5" class="rd-dot"/></g>`;
+  }).join("");
+  return `<div class="radar"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Strength by area, on a 1 to 5 scale">${rings}${spokes}${poly}${dots}${labels}
+    <text x="${cx + 4}" y="${cy - R - 2 + 14}" class="rd-tick">5</text><text x="${cx + 4}" y="${cy - R * 3 / 5 + 12}" class="rd-tick">3</text></svg><div class="rd-tip" hidden></div></div>`;
+}
+function wireRadar(root) {
+  const box = root.querySelector(".radar"), tip = box?.querySelector(".rd-tip");
+  if (!box) return;
+  box.querySelectorAll(".rd-pt").forEach(g => {
+    const show = () => {
+      const [a] = AREAS[g.dataset.i], [v, n] = stats.skill[a], c = g.querySelector(".rd-dot").getBoundingClientRect(), b = box.getBoundingClientRect();
+      tip.innerHTML = `<b>${esc(a)}</b>${levelName(v)} · ${v.toFixed(1)} of 5<small>${n} answer${n === 1 ? "" : "s"}</small>`;
+      tip.hidden = false;
+      tip.style.left = Math.max(70, Math.min(b.width - 70, c.left - b.left + c.width / 2)) + "px";
+      tip.style.top = (c.top - b.top - 8) + "px";
+    };
+    g.addEventListener("mouseenter", show); g.addEventListener("click", show);
+    g.addEventListener("mouseleave", () => tip.hidden = true);
+  });
+}
 function streak() {
   const set = new Set(stats.days); let n = 0; const d = new Date();
   if (!set.has(dayKey(d))) d.setDate(d.getDate() - 1); // yesterday still counts until today ends
@@ -1231,7 +1474,7 @@ function updateMissedChip() { document.querySelectorAll("[data-badge=missed]").f
 /* Activities: everything that opens full screen */
 const ACTS = {
   daily:    { name: "Daily quiz", sub: "Today's 10, the same for everyone", icon: "sun", color: "#f6d98f", panel: "quiz", daily: true },
-  quiz:     { name: "Quiz", sub: "10 mixed questions", icon: "circle-help", color: "#f3c5b6", topic: true, panel: "quiz" },
+  quiz:     { name: "Quiz", sub: "10 questions at your level", icon: "circle-help", color: "#f3c5b6", topic: true, adapt: true, panel: "quiz" },
   myths:    { name: "Myth or fact", sub: "Things you were told", icon: "glasses", color: "#bcdbe6", panel: "myths" },
   quotes:   { name: "Who said it?", sub: "Famous lines", icon: "quote", color: "#f3dfae", panel: "quotes" },
   first:    { name: "Which came first?", sub: "Put two events in order", icon: "scale", color: "#cfe0c3", topic: true, panel: "timeline", tl: "game" },
@@ -1241,17 +1484,12 @@ const ACTS = {
   truths:   { name: "Two truths and a lie", sub: "Spot the lie", icon: "venetian-mask", color: "#ecc8d6", panel: "truths" },
   story:    { name: "Story", sub: "Walk through time, card by card", icon: "book-open", color: "#c9d6ea", topic: true, panel: "story" },
   flip:     { name: "Flip cards", sub: "Answer in your head, then flip", icon: "refresh-cw", color: "#ddd8e6", topic: true, panel: "flip" },
-  deck:     { name: "Know it or not", sub: "Sort what you know from what's new", icon: "layers", color: "#e8d5c8", topic: true, panel: "deck" },
+  deck:     { name: "Know it or not", sub: "Sort what you know from what's new", icon: "layers", color: "#e8d5c8", topic: true, adapt: true, panel: "deck" },
   timeline: { name: "Timeline", sub: "Every dated card, by era", icon: "hourglass", color: "#cbd8ec", topic: true, panel: "timeline", tl: "list" },
 };
 const svg = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${window.ICONS[name] || ""}</svg>`;
 const icon = (a, lg) => `<span class="ic${lg ? " lg" : ""}" style="background:${a.color}">${svg(a.icon)}</span>`;
-let viaLink = false; // set when a game is opened from inside the app, so ✕ can simply go back
-function go(id, topic) {
-  const to = `#/go/${id}${topic ? `?t=${encodeURIComponent(topic)}` : ""}`;
-  if (!gameEl.hidden) return location.replace(to); // changing topic mid-game shouldn't add a history entry
-  viaLink = true; location.hash = to;
-}
+const go = (id, topic) => location.hash = `#/go/${id}${topic ? `?t=${encodeURIComponent(topic)}` : ""}`;
 function launch(id) { ACTS[id].topic ? topicSheet(id) : go(id); }
 
 /* Sheets */
@@ -1277,12 +1515,17 @@ function topicSheet(id) {
   const opts = ["All", ...(mine().length ? ["Mine"] : []), ...(missedSet.size ? ["Missed"] : []), ...CATS];
   const count = k => k === "All" ? ALL.length : k === "Missed" ? missedSet.size : k === "Mine" ? mine().reduce((n, t) => n + CAT_N[t], 0) : CAT_N[k];
   const s = openSheet(`<div class="sheet-head">${icon(a, true)}<div><h2>${a.name}</h2><small>${a.sub}</small></div></div>
+    ${a.adapt ? `<div class="eyebrow" style="margin:0 0 8px 4px">Difficulty</div>
+    <div class="seg" role="radiogroup">${[["easier", "Easier"], ["auto", "Just right"], ["harder", "Harder"]].map(([v, l]) =>
+      `<label><input type="radio" name="diff" value="${v}" ${diffPref() === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
+    <p class="note" style="margin:8px 4px 18px">${skillFor("all") == null ? "Just right starts in the middle and learns your level as you play." : `Your level: ${levelName(skillFor("all"))}. Just right picks cards a little above it.`}</p>` : ""}
     <div class="eyebrow" style="margin:0 0 8px 4px">Choose a topic</div>
     <div class="group">${opts.map(k => `<label class="row pick"><input type="radio" name="topic" value="${esc(k)}" ${k === (opts.includes(last) ? last : "All") ? "checked" : ""}><span class="dot"></span>
       <span class="rt"><b>${esc(topicName(k))}</b></span><span class="end">${count(k)}</span></label>`).join("")}</div>
     <div class="sheet-foot"><button class="btn-block">Start</button></div>`);
+  s.querySelectorAll("input[name=diff]").forEach(r => r.onchange = () => localStorage.setItem(DIFF_KEY, r.value));
   s.querySelector(".btn-block").onclick = () => {
-    const t = s.querySelector("input:checked").value;
+    const t = s.querySelector("input[name=topic]:checked").value;
     localStorage.setItem("refcards.topic", t);
     closeSheet(true); go(id, t);
   };
@@ -1303,7 +1546,7 @@ const surprise = () => openCard(pick(mine().length ? ALL.filter(c => mine().incl
 function openCard(c, again) {
   const rel = related(c);
   const s = openSheet(`<div class="cs-pic"></div>
-    <div class="cs-body"><span class="chip">${c.cat}</span><h2>${c.t}</h2><div class="meta">${c.m}</div>
+    <div class="cs-body"><span class="chip">${c.cat}</span>${obscurity(c)}<h2>${c.t}</h2><div class="meta">${c.m}</div>
       ${details(c)}
       <div class="cs-acts"><a class="btn" href="https://en.wikipedia.org/wiki/${c.w}" target="_blank" rel="noopener">Read more on Wikipedia</a>
       <button class="btn" id="cs-review">${missedSet.has(c.t) ? "Remove from review" : "Add to review pile"}</button>
@@ -1324,12 +1567,12 @@ function openCard(c, again) {
 }
 
 /* Full-screen activities */
-let returnTo = "#/play", fromScreen = false; // fromScreen: the history entry before this game is the screen it was opened from
+let returnTo = "#/play", inApp = false;
 function openGame(id, topic) {
   const a = ACTS[id];
   cat = topic && (topic === "All" || topic === "Missed" || CAT_N[topic] || (topic === "Mine" && mine().length)) ? topic : "All";
   curGame = id; run = 0;
-  if (a.daily) { const d = new Date(); challenge = { seed: d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), score: null, daily: true }; }
+  if (a.daily) { const d = new Date(); challenge = { seed: d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), score: null, cards: [], daily: true }; }
   document.body.classList.add("in-game");
   view.hidden = true; gameEl.hidden = false;
   gameEl.querySelector(".g-title").textContent = a.name;
@@ -1345,7 +1588,7 @@ function closeGame(nav) {
   document.body.classList.remove("in-game");
   gameEl.hidden = true; view.hidden = false; mode = "";
   gameEl.querySelectorAll(".panel").forEach(p => p.innerHTML = "");
-  if (nav) fromScreen ? history.back() : location.replace(returnTo);
+  if (nav) inApp ? history.back() : (location.hash = returnTo);
 }
 gameEl.querySelector(".g-x").onclick = () => closeGame(true);
 
@@ -1371,7 +1614,7 @@ function storyPlace() {
 function topicTile(k) {
   const n = knownIn(k), p = n / CAT_N[k], R = 15, C = 2 * Math.PI * R;
   return `<a class="topic" href="#/library?t=${encodeURIComponent(k)}"><span class="ring-wrap" style="background:${tint(k)}"><svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="${R}"/>${n ? `<circle class="on" cx="18" cy="18" r="${R}" stroke-dasharray="${(p * C).toFixed(1)} ${C.toFixed(1)}"/>` : ""}</svg>${svg(emo(k))}</span>
-    <span><b>${esc(k)}</b><small>${n ? `${n} of ${CAT_N[k]} known` : `${CAT_N[k]} cards`}</small></span></a>`;
+    <span><b>${esc(k)}</b><small>${n ? `${n} of ${CAT_N[k]}` : `${CAT_N[k]} cards`}</small></span></a>`;
 }
 // Pick favorite topics: shown on first run and from Home and You.
 function topicsSheet(first) {
@@ -1435,7 +1678,7 @@ const SCREENS = {
   library(root, q) {
     let topic = q.get("t") && (CAT_N[q.get("t")] || q.get("t") === "Missed") ? q.get("t") : "All", text = "";
     root.innerHTML = `<div class="screen">
-      <a class="back-link" href="#/learn">‹ Learn</a>
+      <a class="backlink" href="#/learn">‹ Learn</a>
       <h1 class="lt">Library</h1>
       <label class="search">${SEARCH_ICON}<input type="search" placeholder="Search ${ALL.length} cards" aria-label="Search cards"></label>
       <div class="filters lib-chips">${["All", ...(missedSet.size ? ["Missed"] : []), ...CATS].map(k => `<button class="filter" data-k="${esc(k)}" aria-pressed="${k === topic}">${esc(topicName(k))}</button>`).join("")}</div>
@@ -1485,8 +1728,8 @@ const SCREENS = {
     wire(root);
   },
   you(root) {
-    const acc = stats.answered ? Math.round(stats.right / stats.answered * 100) : null, kn = knownSet.size;
-    const rank = rankOf(kn), nextRank = RANKS[RANKS.indexOf(rank) + 1];
+    const acc = stats.answered ? Math.round(stats.right / stats.answered * 100) : null;
+    const kn = knownSet.size, rank = rankOf(kn), nextRank = RANKS[RANKS.indexOf(rank) + 1];
     const byCat = CATS.map(k => [k, knownIn(k)]).filter(([, n]) => n).sort((a, b) => b[1] / CAT_N[b[0]] - a[1] / CAT_N[a[0]]);
     const byGame = Object.entries(stats.games).filter(([id, [, n]]) => ACTS[id] && n).sort((a, b) => b[1][1] - a[1][1]);
     root.innerHTML = `<div class="screen">
@@ -1499,6 +1742,13 @@ const SCREENS = {
         <div class="stat"><b>${acc == null ? "–" : acc + "%"}</b><small>right, of ${stats.answered.toLocaleString()} answers</small></div>
         <div class="stat"><b>${stats.days.length}</b><small>days played</small></div>
       </div>
+      <div class="section-h"><h2>Strengths</h2>${skillFor("all") != null ? `<span class="muted-s">Overall: ${levelName(skillFor("all"))}</span>` : ""}</div>
+      <div class="group strengths">${radar()}
+        <p class="note rd-note">${AREAS.filter(([a]) => skillFor(a) != null).length >= 3
+          ? "Each point is your level in that area, from 1 (cards everyone knows) to 5 (deep cuts). It goes up faster when you get obscure cards right."
+          : "Answer a few questions in three or more areas and your shape fills in. Gray areas aren't measured yet."}</p>
+        ${AREAS.map(([a]) => { const v = skillFor(a), n = stats.skill?.[a]?.[1] || 0; return `<div class="row bar-row"><span class="rt"><b>${esc(a)}</b>
+          <span class="meter"><i style="width:${v == null ? 0 : Math.round(Math.min(5, v) / 5 * 100)}%;background:var(--accent)"></i></span></span><span class="end">${v == null ? (n ? `${n}/3 to go` : "Not yet") : `${levelName(v)} · ${v.toFixed(1)}`}</span></div>`; }).join("")}</div>
       <div class="section-h"><h2>Review pile</h2>${missedSet.size ? `<a href="#/library?t=Missed">See cards</a>` : ""}</div>
       ${missedSet.size
         ? `<div class="group"><button class="row" id="rev">${icon({ color: "#f3c5b6", icon: "rotate-ccw" })}<span class="rt"><b>Review ${missedSet.size} card${missedSet.size === 1 ? "" : "s"}</b><small>Quiz yourself on what you missed. Get one right and it leaves the pile.</small></span><span class="chev">›</span></button></div>`
@@ -1521,6 +1771,7 @@ const SCREENS = {
       </div>
       <p class="note">${syncCode ? "Progress is saved in this browser and synced with your code." : "Progress is saved in this browser only."}</p>
     </div>`;
+    wireRadar(root);
     root.querySelectorAll(".stat b").forEach(countUp);
     root.querySelector("#rev")?.addEventListener("click", () => go("quiz", "Missed"));
     root.querySelector("#edit-topics").onclick = () => topicsSheet();
@@ -1555,6 +1806,7 @@ function mergeIn(r, joining) {
   const pairs = (a = {}, b = {}) => { for (const k in b) a[k] = [mx(a[k]?.[0], b[k][0]), mx(a[k]?.[1], b[k][1])]; return a; };
   stats.answered = mx(stats.answered, o.answered); stats.right = mx(stats.right, o.right);
   stats.cats = pairs(stats.cats, o.cats); stats.games = pairs(stats.games, o.games);
+  for (const k in o.skill || {}) if ((o.skill[k]?.[1] || 0) > (stats.skill[k]?.[1] || 0)) stats.skill[k] = o.skill[k]; // your level: trust whichever device has answered more
   stats.days = [...new Set([...stats.days, ...(o.days || [])])].sort().slice(-400);
   stats.known = [...new Set([...stats.known, ...(o.known || [])])]; knownSet = new Set(stats.known);
   stats.daily = { ...(o.daily || {}), ...stats.daily };
@@ -1598,17 +1850,17 @@ function route() {
   const [path, qs] = location.hash.replace(/^#\/?/, "").split("?");
   const parts = (path || "home").split("/"), q = new URLSearchParams(qs || "");
   closeSheet(true);
-  if (parts[0] === "go" && ACTS[parts[1]]) { if (gameEl.hidden) fromScreen = viaLink; viaLink = false; return openGame(parts[1], q.get("t")); }
-  viaLink = false;
+  if (parts[0] === "go" && ACTS[parts[1]]) return openGame(parts[1], q.get("t"));
   closeGame(false);
   const name = SCREENS[parts[0]] ? parts[0] : "home";
   returnTo = "#/" + name + (qs ? "?" + qs : "");
+  document.querySelectorAll(".tab-link").forEach(a => a.toggleAttribute("aria-current", a.dataset.tab === TAB_OF[name]) || a.setAttribute("aria-current", a.dataset.tab === TAB_OF[name] ? "page" : ""));
   document.querySelectorAll(".tab-link").forEach(a => a.dataset.tab === TAB_OF[name] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.title = `Reference Cards: ${name[0].toUpperCase() + name.slice(1)}`;
   SCREENS[name](view, q);
   scrollTo(0, 0);
 }
-addEventListener("hashchange", route);
+addEventListener("hashchange", () => { inApp = true; route(); });
 updateMissedChip();
 // Challenge links (?c=…) open straight into that quiz.
 if (challenge) history.replaceState(null, "", `#/go/quiz${cat !== "All" ? `?t=${encodeURIComponent(cat)}` : ""}`);

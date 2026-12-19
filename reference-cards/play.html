@@ -2,13 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reference Cards</title>
 <script>
-  // The app moved to the main page. Challenge links (?c=seed&s=score&k=topic) still open straight into that quiz.
-  const q = new URLSearchParams(location.search);
-  location.replace("./" + (q.has("c") ? location.search + "#/go/quiz" : "#/play"));
+  // The games now live in the app. Old links (and challenge links, ?c=…) still land in the right place.
+  location.replace("./" + location.search + (/[?&]c=/.test(location.search) ? "#/go/quiz" : "#/play"));
 </script>
 </head>
-<body><p style="font-family: system-ui, sans-serif">Moved to <a href="./">Reference Cards</a>.</p></body>
+<body><a href="./#/play">Open Reference Cards</a></body>
 </html>
