@@ -356,7 +356,7 @@
     <button class="tab" role="tab" data-mode="story" aria-selected="false">Story<small>Walk through time</small></button>
     <button class="tab" role="tab" data-mode="timeline" aria-selected="false">Timeline<small>When did it happen?</small></button>
     <button class="tab" role="tab" data-mode="map" aria-selected="false">Map<small>Where did it happen?</small></button>
-    <button class="tab" role="tab" data-mode="myths" aria-selected="false">Myth or fact<small>History you were told</small></button>
+    <button class="tab" role="tab" data-mode="myths" aria-selected="false">Myth or fact<small>Things you were told</small></button>
     <button class="tab" role="tab" data-mode="quotes" aria-selected="false">Who said it?<small>Famous lines</small></button>
     <button class="tab" role="tab" data-mode="truths" aria-selected="false">Two truths<small>Spot the lie</small></button>
     <button class="tab" role="tab" data-mode="chains" aria-selected="false">Cause &amp; effect<small>What happened next?</small></button>
@@ -871,7 +871,7 @@ function startMyths() {
   function draw() {
     if (i === order.length) {
       root.innerHTML = `<div class="qcard done" style="max-width:560px;margin:0 auto 64px"><div class="label">Myth or fact</div>
-        <div class="big">${score}/${order.length}</div><p>${score >= 8 ? "Hard to fool." : "History is full of good stories that aren't true."}</p>
+        <div class="big">${score}/${order.length}</div><p>${score >= 8 ? "Hard to fool." : "Plenty of good stories aren't true."}</p>
         <div><button class="btn primary">New round</button></div></div>`;
       root.querySelector("button").onclick = () => { order = shuffle(window.MYTHS).slice(0, ROUNDS); i = 0; score = 0; draw(); };
       return;
